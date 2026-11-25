@@ -11,4 +11,8 @@
 <li>後日の初回転送はgit push rcnp --allとgit push rcnp --tags。通常のgit pushの送信先は既存のoriginを維持する。</li>
 </ul>
 <p>論文PDFのビルドは行っていない。</p>
+<h2>学外用pushコマンドの短縮</h2>
+<p>login-1.rcnp.osaka-u.ac.jpを踏み台にしたSSH接続はユーザー側で成功。学外では入口のパスワード認証が必要。</p>
+<p>このリポジトリのローカルGit設定にalias.push-rcnpを追加した。git push-rcnp mainで、ssh -J kashima@login-1.rcnp.osaka-u.ac.jpを指定してrcnpへpushする。学内では従来どおりgit push rcnp mainを使う。</p>
+<p>短縮設定の追加時にはpushを実行していない。ユーザー側で開始した先行pushの完了状況は未確認。</p>
 </html>
