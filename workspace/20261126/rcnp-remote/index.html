@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><title>RCNPリモートの追加</title>
+<h1>RCNPリモートの追加</h1>
+<p>作業日：2026年11月26日。</p>
+<p>VPN経由の帯域を考慮し、pushを行わず、リモートの作成と登録だけを実施した。</p>
+<ul>
+<li>GitHubのorigin：git@github.com:SATSUKIUM/MasterThesis.git。mainの追跡先はorigin/mainのまま。</li>
+<li>RCNP側：ssh miho-1で接続し、/home/kashima/git/MasterThesis.gitに空のbareリポジトリを作成。HEADはmain。</li>
+<li>ローカルの追加リモート：rcnp、URLはmiho-1:git/MasterThesis.git。</li>
+<li>pushは未実施のため、RCNP側には原稿・データ・コミット履歴はまだ保存されていない。</li>
+<li>後日の初回転送はgit push rcnp --allとgit push rcnp --tags。通常のgit pushの送信先は既存のoriginを維持する。</li>
+</ul>
+<p>論文PDFのビルドは行っていない。</p>
+</html>
