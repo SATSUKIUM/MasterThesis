@@ -48,6 +48,37 @@
 \end{itemize}
 \end{tcolorbox}
 
+
+\begin{tcolorbox}[
+  title=計測システム研究会に向けて,
+  colback=yellow!8,
+  colframe=black!30,
+  breakable
+]
+\begin{itemize}
+  \item MARQ1.0への適用を考える
+  \begin{itemize}
+    \item データレートとANDサブグループ数が違うし、それが要求性能を決める
+    \item データレートの変化で何が変わるか
+    \begin{itemize}
+      \item CPU: HBF building, Markの数
+      \item GPU: HBF packing(連続メモリへのコピー), H2Dコピー, Markのスレッド数, Stream Compactionの個数依存性
+      \begin{itemize}
+        \item 副次的な効果: GPU占有率が上がって、1GPUあたりで処理できるLFのキャパシティも変わる
+      \end{itemize}
+    \end{itemize}
+    \item スケーリングの基本に立ち返る。GPU使用率に余裕があればスケーリングが成り立つという仮定のもと議論する
+    \item MARQ1.0では1GPU1LFでどんなGPU使用率になるか調べたい
+    \begin{itemize}
+      \item 現状足りていないサブグループ数の応答(48までしか計測してない)
+      \item データレートの応答
+    \end{itemize}
+  \end{itemize}
+\end{itemize}
+\end{tcolorbox}
+
+
+
 \subsection{GPUを用いたLogicFilterの実装}
 
 \subsection{処理性能の評価方法}
