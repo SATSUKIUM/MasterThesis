@@ -12,6 +12,7 @@
   \node[draw=gray,rounded corners,align=left,inner sep=7pt]
     (preparation) at (0,-1.65)
     {事前準備：全ビットパターンについて\\検出器0 $\land$ 検出器1を評価し、LUTへ保存};
+  \draw[->,thick,dashed] (initialize.south) -- (preparation.north);
   \draw[->,thick,dashed] (preparation.south) -- (0,-3.7);
 
   \node at (0.15,-7.95) {LUT};
