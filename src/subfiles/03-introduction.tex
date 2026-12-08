@@ -9,12 +9,7 @@
 E50が提案されていて準備が進んでいる、どんな実験で、どんなことを目的としているか
 \subsection{実験ビームラインとMARQスペクトロメータ}
 高運動量ビームラインとMARQスペクトロメータの構成要素と、それらを用いて計画されている他の実験についても述べることでこの研究がE50だけじゃなく、pi20+MARQを用いて行われるストリーミングDAQを用いた実験の基礎を支える研究であると主張する
-\begin{tcolorbox}[
-  title=執筆メモ,
-  colback=yellow!8,
-  colframe=black!30,
-  breakable
-]
+\begin{writingmemo}
 \begin{itemize}
   \item MARQスペクトロメータの現状
   \begin{itemize}
@@ -28,16 +23,11 @@ E50が提案されていて準備が進んでいる、どんな実験で、ど�
   \end{itemize}
   \item 合計チャンネル数(あとで確認)
 \end{itemize}
-\end{tcolorbox}
+\end{writingmemo}
 
 \subsection{MARQスペクトロメータで用いるデータ収集システム}
 連続読み出し式DAQについて述べ、なぜ連続読み出し式DAQ(+ オンラインフィルタ on it)なのか述べる
-\begin{tcolorbox}[
-  title=執筆メモ,
-  colback=yellow!8,
-  colframe=black!30,
-  breakable
-]
+\begin{writingmemo}
 \begin{itemize}
   \item \sout{フルストリーミングDAQ}
   \item その利点(トリガービジーによるデッドタイムがないシステムにできること、物理の面ではアンバイアスな測定ができること、実験遂行の面ではハードウェアトリガーを作るためのコストがかからないこと)
@@ -54,7 +44,7 @@ E50が提案されていて準備が進んでいる、どんな実験で、ど�
     \end{itemize}
   \end{itemize}
 \end{itemize}
-\end{tcolorbox}
+\end{writingmemo}
 
 \subsection{MARQスペクトロメータのためのDAQシステム}
 MARQスペクトロメータのためのDAQシステムは全(あとで\footnote{あとで})チャンネルをフルストリーミングで読み出すことを計画している。(次章\footnote{ref追加})で述べる連続読み出し式DAQに対応した読み出し基板やでデータ収集ソフトウェアを用いる。
@@ -64,19 +54,14 @@ MARQスペクトロメータのためのDAQシステムは全(あとで\footnote
 フロントエンドの読み出し基板から受け取ったデータの処理にはNestDAQを採用する。\footnote{\textgt{なんか引用しなきゃな。}}NestDAQは分散型連続読み出し式DAQのデータ処理を管理するためのソフトウェアフレームワークであり、複数のデータ処理プロセスや複数のコンピューティングノードが協調して動作することを可能にする。つまりスケーラビリティのあるシステムを構築することができ、システム全体のスループットを理論上限りなく上げることができる。しかしながら、実際に用意できる計算資源は有限である。実験に必要とされる計算資源を見積もることや、限られた計算資源の中でどのようなフィルタリングを行うことができるかといった基礎的な研究は、実験を遂行する上で重要な課題である。
 
 \subsection{研究目的}
-\begin{tcolorbox}[
-  title=執筆メモ,
-  colback=yellow!8,
-  colframe=black!30,
-  breakable
-]
+\begin{writingmemo}
 \begin{itemize}
   \item E50を遂行するためにどれくらいの計算資源が必要かを見積もる
   \item ソフトウェアによるデータリダクション
   \item どんなオンラインフィルタが有効か?
   \item それにはどれくらいの計算資源が必要か?
 \end{itemize}
-\end{tcolorbox}
+\end{writingmemo}
 
 本研究の内容と目的について改めて述べる。J-PARC E50実験で効率的にデータ収集を行うために用いられる基本的なオンラインフィルターの開発とその処理性能評価を行い、必要とされる計算資源を見積もることである。過去に行われた連続読み出し式DAQシステムのテスト実験T103\footnote{論文引用}で取得したデータを用いてオンラインフィルターの処理性能評価を行い、その結果を用いてJ-PARC E50実験で想定される負荷へとスケーリングすることで必要とされる計算資源を見積もる。
 

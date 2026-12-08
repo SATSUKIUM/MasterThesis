@@ -1,0 +1,19 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><title>執筆メモ環境の整理</title>
+<h1>執筆メモ環境の整理</h1>
+<p>2026年12月8日。共通のtcolorbox設定をmain.texのwritingmemo環境へ集約し、6ファイルの18個のメモを置換した。本文と独自タイトルは保持した。</p>
+<pre>\begin{writingmemo}
+メモ本文
+\end{writingmemo}
+
+\begin{writingmemo}[独自タイトル]
+メモ本文
+\end{writingmemo}
+
+\skipnextmemo
+\begin{writingmemo}
+このメモだけ非表示
+\end{writingmemo}</pre>
+<p>全体を非表示にするにはmain.texの\writingmemostrueを\writingmemosfalseへ変更する。本文も実行しないため、メモ内の参照やカウンター操作も実行されない。通常のtcolorboxとは別の環境とし、メモ以外の枠には影響させない。</p>
+<p>環境本文を引数として取り込む方式のため、verbatimやlstlistingなどの逐語環境は内部に置かない。現行メモのlstinlineと本文は保持した。</p>
+<p>置換前後の本文一致をスクリプトで確認した。PDF生成とTeXのコンパイルは依頼に従い実施していない。作業開始時から03-introduction.texと06-evaluate-LogicFilter-with-T103-data.texにあった変更は保持し、今回のコミットには含めない。</p>
+</html>

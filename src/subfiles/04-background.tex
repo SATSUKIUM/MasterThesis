@@ -2,26 +2,16 @@
 \begin{document}
 \section{連続読み出し式データ収集とオンラインフィルター}
 \label{sec:background}
-\begin{tcolorbox}[
-  title=執筆メモ,
-  colback=yellow!8,
-  colframe=black!30,
-  breakable
-]
+\begin{writingmemo}
 \begin{itemize}
   \item なぜ従来のトリガー型DAQシステムではなく連続読み出し式DAQを用いるか述べる
   \item 従来のシステムとの違いに触れつつ、連続読み出し式DAQシステムとはなにか、どんな原理か、どんなFEEを用いるかについてまとめる
 \end{itemize}
-\end{tcolorbox}
+\end{writingmemo}
 MARQスペクトロメータのデータ収集システムには連続読み出し式データ収取システムを用いる。この章では研究の背景として従来より原子核・素粒子実験で採用され続けてきたトリガー型DAQシステムと連続読み出し式DAQシステムとの違いについて述べたのちに、MARQスペクトロメータがなぜ連続読み出し式DAQを採用したのか述べる。
 
 \subsection{トリガー型DAQシステムと連続読み出し式DAQとの違い}
-\begin{tcolorbox}[
-  title=執筆メモ,
-  colback=yellow!8,
-  colframe=black!30,
-  breakable
-]
+\begin{writingmemo}
 \begin{itemize}
   \item (トリガー型DAQについてちゃんと勉強しなければならない...)
   \item とりあえず違いを書き出してみる
@@ -29,7 +19,7 @@ MARQスペクトロメータのデータ収集システムには連続読み出�
   \item {$\uparrow$}事実だけ見ればこれが違いの中核にあることは間違いないが、思想とかそれに伴う変更が見えてこない
   \item 切り口としてはトリガードでは厳しい環境で実験をしたいところにあるのだろうか。(高い反応レートをハードウェアでトリガーするのが厳しいから代替の手法が欲しい)
 \end{itemize}
-\end{tcolorbox}
+\end{writingmemo}
 
 \subsection{連続読み出し式DAQシステム}
 フロントエンド回路が外部のトリガー信号を受けてヒット信号を転送するのではなく、
@@ -37,28 +27,18 @@ MARQスペクトロメータのデータ収集システムには連続読み出�
 連続読み出し式DAQ+オンラインフィルタ on it
 \subsubsection{ハードウェア}
 どんなFEEを使うか
-\begin{tcolorbox}[
-  title=執筆メモ,
-  colback=yellow!8,
-  colframe=black!30,
-  breakable
-]
+\begin{writingmemo}
 \begin{itemize}
   \item AMANEQ
   \item CIRASAME
   \item ASAGI
   \item T103で用いたFEEと同じかどうか確認しなきゃいけない
 \end{itemize}
-\end{tcolorbox}
+\end{writingmemo}
 
 \subsubsection{ソフトウェア}
 どんなソフトウェア(フレームワーク)を使うか
-\begin{tcolorbox}[
-  title=執筆メモ,
-  colback=yellow!8,
-  colframe=black!30,
-  breakable
-]
+\begin{writingmemo}
 \begin{itemize}
   \item NestDAQ
   \begin{itemize}
@@ -98,6 +78,6 @@ MARQスペクトロメータのデータ収集システムには連続読み出�
     \end{itemize}
   \end{itemize}
 \end{itemize}
-\end{tcolorbox}
+\end{writingmemo}
 \subsection{NestDAQ上に実装できるオンラインフィルタ}
 \end{document}

@@ -49,6 +49,26 @@
 \usepackage{flafter}
 \tcbuselibrary{breakable,skins,theorems}
 
+% 執筆メモ：全体を隠す場合は次の true を false に変更する。
+\newif\ifwritingmemos
+\writingmemostrue
+% 1個だけ隠す場合は、その \begin{writingmemo} の直前に置く。
+\newif\ifskipnextmemo
+\newcommand{\skipnextmemo}{\global\skipnextmemotrue}
+% タイトルは省略可能。本文を先に取り込み、非表示時は実行しない。
+\NewDocumentEnvironment{writingmemo}{O{執筆メモ} +b}{%
+  \ifskipnextmemo
+    \global\skipnextmemofalse
+  \else
+    \ifwritingmemos
+      \begin{tcolorbox}[title={#1},colback=yellow!8,colframe=black!30,breakable]
+        #2
+      \end{tcolorbox}%
+    \fi
+  \fi
+}{}
+
+
 \usepackage{mhchem}
 \numberwithin{equation}{section}
 \numberwithin{table}{section}
