@@ -60,9 +60,25 @@
     \item スケーリングの基本に立ち返る。GPU使用率に余裕があればスケーリングが成り立つという仮定のもと議論する
     \item MARQ1.0では1GPU1LFでどんなGPU使用率になるか調べたい
     \begin{itemize}
-      \item 現状足りていないサブグループ数の応答(48までしか計測してない)
+      \item サブグループ数を変えたときの応答
+      \begin{itemize}
+        \item CPUだとかなりジリ貧の戦いを強いられる
+        \item GPUだとサブグループが増えることより、後述するデータ転送の問題に埋もれそう
+      \end{itemize}
       \item データレートの応答
     \end{itemize}
+  \end{itemize}
+\end{itemize}
+\end{writingmemo}
+
+\begin{writingmemo}[スループットの測定で苦労したポイント]
+\begin{itemize}
+  \item GPUのLogicFilterが速すぎて従来のリプレイヤーだとスループットの計測はできても負荷をかけることができなかった
+  \begin{itemize}
+    \item リプレイヤーは生データを1ワードづつ読んでTF区切りでパッキングして送っていたが、それはそこそこ重い処理
+    \item RUN前に読み込むデータの索引を生成しておき、RUN中は索引に沿ってファイルを送るだけの方式にした
+    \item しかし単体でも数GB/sのスループットが出ることがあるから、SATAのSSDに置いてるデータだとLogicFilterに負荷をかけることができない
+    \item 複数台LogicFilterを立ち上げてGPUの競合を見ようとしたときに顕著な問題になった
   \end{itemize}
 \end{itemize}
 \end{writingmemo}
