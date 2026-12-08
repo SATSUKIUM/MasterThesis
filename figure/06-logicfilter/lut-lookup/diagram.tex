@@ -16,7 +16,7 @@
 
   \node at (0.15,-7.95) {LUT};
   \node at (-0.8,-4.1) {インデックス};
-  \node at (1.4,-4.1) {判定結果};
+  \node at (1.4,-4.1) {値};
   \foreach \address/\bits/\value/\y in {
     0/00/0/-4.75,
     1/01/0/-5.55,
@@ -39,7 +39,7 @@
   \draw[->,thick] (lookup) -- (6,-7.15) -- (2.25,-7.15);
   \node[anchor=west] at (6.3,-2.8) {参照};
   \begin{scope}[shift={(6.3,-5.25)},x=1cm]
-    \node[anchor=west] at (0,1.85) {\texttt{TimeRegion[6]}};
+    \node[anchor=west] at (0,1.55) {\texttt{TimeRegion[6]}};
     \foreach \x/\bit/\value in {0/31/0,2/2/0,3/1/1,4/0/1} {
       \ifnum\value=1
         \fill[blue!15] (\x,0) rectangle +(1,0.65);
@@ -51,6 +51,4 @@
     \node at (1.5,0.325) {$\cdots$};
     \node at (1.5,1.05) {$\cdots$};
   \end{scope}
-  \node[align=center] at (4.2,-8.1)
-    {\texttt{LUT[3] = 1}\\コインシデンス成立};
 \end{tikzpicture}
