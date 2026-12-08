@@ -1,44 +1,65 @@
-% 同じトリガー条件に対するビット割り当てとLUT要素数の比較。
+% 同じ入力例（A=1, B=0, C=1, D=0）と論理条件を比較する。
 \begin{tikzpicture}[x=1cm,y=1cm,font=\small]
-  \node at (7,2) {トリガー条件：$A \land (B \lor C \lor D)$};
   \foreach \offset/\heading in {0/従来版,8/ORのグループ化} {
-    \node at (\offset+3,1.2) {\heading};
+    \node at (\offset+3,1.5) {\heading};
     \foreach \x/\detector in {0/A,2/B,4/C,6/D} {
       \node[draw,minimum width=0.8cm,minimum height=0.6cm]
-        (\detector\offset) at (\offset+\x,0) {$\detector$};
+        (\detector\offset) at (\offset+\x,0.5) {$\detector$};
     }
   }
-  % 従来版：1検出器に1ビット。
-  \foreach \x/\detector/\bit in {0/A/0,2/B/1,4/C/2,6/D/3} {
-    \node[draw,minimum width=1.1cm,minimum height=0.65cm]
-      (old\detector) at (\x,-1.65) {bit \bit};
-    \draw[->] (\detector0.south) -- (old\detector.north);
+  % 上位ビットを左へ、箱を隙間なく配置する。
+  \foreach \x/\detector/\bit/\value in {1/D/3/0,2/C/2/1,3/B/1/0,4/A/0/1} {
+    \ifnum\value=1
+      \fill[blue!15] (\x,-2) rectangle +(1,0.65);
+    \fi
+    \draw (\x,-2) rectangle +(1,0.65);
+    \node at (\x+0.5,-1.675) {\texttt{\value}};
+    \node at (\x+0.5,-2.4) {bit \bit};
+    \coordinate (old\detector) at (\x+0.5,-1.35);
+    \draw[->] (\detector0.south) -- (old\detector);
   }
-  \node at (3,-2.45) {4ビットをインデックスに使用};
-  \draw[->,thick] (3,-2.85) -- (3,-3.45);
-  % LUTは要素数をセル数で示す。セル内の値は説明用に省略。
+  \node[anchor=east] at (0.8,-1.675) {\texttt{TimeRegion[i]}};
+  \node at (3,-3.05) {4ビットをインデックスに使用};
+  \draw[->,thick] (3,-3.35) -- (3,-3.9);
+  \node at (3,-4.35) {$A\land(B\lor C\lor D)$};
+  % インデックス0から15を左から右、上から下に並べる。
   \foreach \row in {0,1,2,3} {
     \foreach \col in {0,1,2,3} {
-      \draw (1.6+0.7*\col,-3.7-0.55*\row) rectangle +(0.7,-0.55);
+      \pgfmathtruncatemacro{\index}{4*\row+\col}
+      \pgfmathtruncatemacro{\value}{(mod(\index,2)==1) && (\index>1)}
+      \ifnum\value=1
+        \fill[blue!15] (1.4+0.8*\col,-4.85-0.65*\row) rectangle +(0.8,-0.65);
+      \fi
+      \draw (1.4+0.8*\col,-4.85-0.65*\row) rectangle +(0.8,-0.65);
+      \node at (1.8+0.8*\col,-5.175-0.65*\row) {\texttt{\value}};
     }
   }
-  \node at (3,-6.4) {LUT：$2^4=16$要素};
-  % グループ化：B、C、Dは同じビットを立てる。
-  \node[draw,minimum width=1.1cm,minimum height=0.65cm]
-    (groupA) at (8,-1.65) {bit 0};
-  \node[draw,fill=blue!15,minimum width=1.1cm,minimum height=0.65cm]
-    (groupBCD) at (12,-1.65) {bit 1};
-  \draw[->] (A8.south) -- (groupA.north);
-  \foreach \detector in {B,C,D} {
-    \draw[->] (\detector8.south) -- (groupBCD.north);
+  \node at (3,-8) {LUT：$2^4=16$要素};
+
+  % B,C,Dがbit 1を共有。A=1、B OR C OR D=1の例。
+  \foreach \x/\bit in {10/1,11/0} {
+    \fill[blue!15] (\x,-2) rectangle +(1,0.65);
+    \draw (\x,-2) rectangle +(1,0.65);
+    \node at (\x+0.5,-1.675) {\texttt{1}};
+    \node at (\x+0.5,-2.4) {bit \bit};
   }
-  \node at (12,-2.45) {$G=B\lor C\lor D$};
-  \node at (11,-3.1) {2ビットで$A\land G$を判定};
-  \draw[->,thick] (11,-3.45) -- (11,-4.05);
+  \node[anchor=east] at (9.8,-1.675) {\texttt{TimeRegion[i]}};
+  \draw[->] (A8.south) -- (11.5,-1.35);
+  \foreach \detector in {B,C,D} {
+    \draw[->] (\detector8.south) -- (10.5,-1.35);
+  }
+  \node at (11,-3.05) {$G=B\lor C\lor D$};
+  \draw[->,thick] (11,-3.35) -- (11,-3.9);
+  \node at (11,-4.35) {$A\land G$};
   \foreach \row in {0,1} {
     \foreach \col in {0,1} {
-      \draw (10.3+0.7*\col,-4.3-0.55*\row) rectangle +(0.7,-0.55);
+      \pgfmathtruncatemacro{\value}{\row*\col}
+      \ifnum\value=1
+        \fill[blue!15] (10.2+0.8*\col,-4.85-0.65*\row) rectangle +(0.8,-0.65);
+      \fi
+      \draw (10.2+0.8*\col,-4.85-0.65*\row) rectangle +(0.8,-0.65);
+      \node at (10.6+0.8*\col,-5.175-0.65*\row) {\texttt{\value}};
     }
   }
-  \node at (11,-6.4) {LUT：$2^2=4$要素};
+  \node at (11,-8) {LUT：$2^2=4$要素};
 \end{tikzpicture}
