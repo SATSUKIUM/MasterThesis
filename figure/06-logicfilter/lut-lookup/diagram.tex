@@ -7,12 +7,12 @@
     (run) at (6,0) {Run};
   \draw[->,thick] (initialize.east) -- (run.west);
 
-  % 説明をInitializeに結びつけ、その直下に置く。
-  \draw[densely dotted] (initialize.south) -- (0,-0.9);
+  % 事前準備の説明はInitialize直下に配置する。
+  % 実線矢印は状態遷移、破線矢印はLUTへの保存・参照。
   \node[draw=gray,rounded corners,align=left,inner sep=7pt]
     (preparation) at (0,-1.65)
     {事前準備：全ビットパターンについて\\検出器0 $\land$ 検出器1を評価し、LUTへ保存};
-  \draw[->,thick] (preparation.south) -- (0,-3.7);
+  \draw[->,thick,dashed] (preparation.south) -- (0,-3.7);
 
   \node at (0.15,-7.95) {LUT};
   \node at (-0.8,-4.1) {インデックス};
@@ -36,7 +36,7 @@
     .. controls (9,-2.4) and (3,-2.4) .. (run.south west)
     coordinate[pos=0.5] (lookup);
   \fill (lookup) circle (1.5pt);
-  \draw[->,thick] (lookup) -- (6,-7.15) -- (2.25,-7.15);
+  \draw[->,thick,dashed] (lookup) -- (6,-7.15) -- (2.25,-7.15);
   \node[anchor=west] at (6.3,-2.8) {参照};
   \begin{scope}[shift={(6.3,-5.25)},x=1cm]
     \node[anchor=west] at (0,1.55) {\texttt{TimeRegion[6]}};
