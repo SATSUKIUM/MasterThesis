@@ -1,0 +1,27 @@
+% 説明用に設定したビットパターン。測定結果ではない。
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+  \node at (8.2,2) {判定条件：検出器0 AND 検出器1};
+  \foreach \offset/\index/\one/\zero/\result in {
+    0/10/0/1/不成立,
+    5.8/11/1/1/成立,
+    11.6/12/1/0/不成立} {
+    \begin{scope}[shift={(\offset,0)}]
+      \node at (2.4,1.35) {\texttt{TimeRegion[\index]}};
+      \foreach \x/\bit/\value in {0/31/0,2/2/0,3/1/\one,4/0/\zero} {
+        \ifnum\value=1
+          \fill[blue!15] (\x,0) rectangle +(1,0.65);
+        \fi
+        \draw (\x,0) rectangle +(1,0.65);
+        \node at (\x+0.5,0.325) {\texttt{\value}};
+        \node at (\x+0.5,0.95) {bit \bit};
+      }
+      \node at (1.5,0.325) {$\cdots$};
+      \node at (1.5,0.95) {$\cdots$};
+      \draw[thick] (3,-0.08) -- (3,-0.25) -- (5,-0.25) -- (5,-0.08);
+      \draw[->] (4,-0.25) -- (4,-0.75);
+      \node at (4,-1.05) {\texttt{\zero} AND \texttt{\one}};
+      \node at (4,-1.65) {\result};
+    \end{scope}
+  }
+  \node at (8.3,-2.35) {bit 0：検出器0\qquad bit 1：検出器1};
+\end{tikzpicture}
