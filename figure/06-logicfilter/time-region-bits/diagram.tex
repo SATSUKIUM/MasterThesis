@@ -1,6 +1,6 @@
 % TimeRegionの1要素を示す概念図。測定データではない。
 \begin{tikzpicture}[x=1cm,y=1cm,font=\small]
-  \node[anchor=west] at (-0.5,1.45) {\texttt{TimeRegion[i]}：4 nsの時間ビンに対応する32ビット};
+  \node[anchor=west] at (-0.5,1.45) {\texttt{TimeRegion[i]}};
   \foreach \x/\bit/\value in {0/31/0,1/30/0,3/3/0,4/2/1,5/1/0,6/0/1} {
     \ifnum\value=1
       \fill[blue!15] (\x,0) rectangle +(1,0.65);
@@ -14,7 +14,7 @@
   \draw[->] (4.5,-0.8) -- (4.5,-0.05);
   \draw[->] (5.5,-1.45) -- (5.5,-0.05);
   \draw[->] (6.5,-2.1) -- (6.5,-0.05);
-  \node[anchor=east] at (4.35,-0.8) {登録信号2：ヒットあり};
+  \node[anchor=east] at (4.35,-0.8) {検出器2：ヒットあり};
   \node[anchor=east] at (5.35,-1.45) {登録信号1：ヒットなし};
   \node[anchor=east] at (6.35,-2.1) {登録信号0：ヒットあり};
   \node at (3.5,-2.75) {各ビットは登録した検出器チャンネルに対応し、1はヒットあり、0はヒットなしを表す};
