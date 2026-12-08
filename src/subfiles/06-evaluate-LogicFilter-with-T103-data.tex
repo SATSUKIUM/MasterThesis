@@ -6,15 +6,6 @@
 \begin{itemize}
   \item \sout{(03-イントロで連続読み出し式DAQとオンラインフィルターの一連の処理のためには、解析をするイベントパケットを定義する必要があってそれを担当するのがLogicFilterであることを述べておかないといけない)}
   \item \ref{sec:introduction}で述べたようにNestDAQ上で動作するLogicFilterというプロセスが提供されている。これは連続読み出し式DAQのデータから検出器のコインシデンスを探し、ハイレベルフィルターが解析するイベントパケットを切り出すための時刻の基準を与えるものである\cite{shirotori:t103}。
-  \item 歴史的経緯
-  \begin{itemize}
-    \item すでにSPADI-AによってLogicFilterの実装が提供されていたが、コインシデンスロジックに組み込めるチャンネル数に実質的な制限があった
-    \begin{itemize}
-      \item LUTを用いた処理速度の担保と$2^{\text{\# ch}}$で増えるメモリ使用量のトレードオフ
-    \end{itemize}
-    \item それに対してチャンネルのグループ化という概念を導入し、検出器内のANDロジックはLUTに頼らず実行時評価することで扱えるチャンネル数を増やした
-    \item それに伴って、ANDサブグループの数が多いロジックでは処理の負荷が増加し、本番データレートをCPUで処理するのが現実的ではなくなってきた
-  \end{itemize}
   \item CUDAを用いたLogicFilterの処理の実装
   \begin{itemize}
     \item 処理の流れ
@@ -43,7 +34,7 @@
 \end{itemize}
 \end{writingmemo}
 
-
+\skipnextmemo
 \begin{writingmemo}[計測システム研究会に向けて]
 \begin{itemize}
   \item MARQ1.0への適用を考える
@@ -71,6 +62,7 @@
 \end{itemize}
 \end{writingmemo}
 
+\skipnextmemo
 \begin{writingmemo}[スループットの測定で苦労したポイント]
 \begin{itemize}
   \item GPUのLogicFilterが速すぎて従来のリプレイヤーだとスループットの計測はできても負荷をかけることができなかった
@@ -82,6 +74,128 @@
   \end{itemize}
 \end{itemize}
 \end{writingmemo}
+
+この章ではその役割から2段階に分けられるオンラインフィルターの前段部分であるFirst Level Filterとその性能評価について述べる。\ref{sec:marq-daq-introduction}節で述べた通り、MARQスペクトロメータの読み出しにはSPADI-Allianceの開発する連続読み出し式DAQソフトウェアフレームワークNestDAQを中心としたシステムを用いる。NestDAQ上で動作するユーザープロセスもSPADI-Allianceが提供しており、その中にFirst Level Filterの役割を担うLogicFilterというプロセスがある。LogicFilterは連続読み出し式DAQのデータから検出器のコインシデンスを探し、High Level Filterが解析するイベントパケットを切り出すための時刻の基準を与えるものである\cite{shirotori:t103}。本研究では従来版\footnote{\url{https://github.com/spadi-alliance/nestdaq-user-impl} コミットハッシュ fc24bf4624a875047c513cb3419300d268878cbe}のLogicFilterの機能拡張とGPUオフロードによるパフォーマンス改善を行い、その性能評価を行った。
+
+以下ではコミットハッシュ fc24bf4624a875047c513cb3419300d268878cbeを従来版と呼ぶ。
+
+\subsection{従来版のLogicFilterのコインシデンス判定アルゴリズムとその実装}
+\skipnextmemo
+\begin{writingmemo}
+  \begin{itemize}
+    \item LUTの活用を中心とした判定処理であること
+    \item ベストなパフォーマンスを目的としたアルゴリズムだけど、そうする理由はソフトウェアでのコインシデンス判定には時間方向のbinningを非常に細かくしなければならないという背景
+  \end{itemize}
+\end{writingmemo}
+
+LogicFilterに期待される仕事は、実験を行うユーザーが設定した検出器のヒットの論理組み合わせを満たす時刻を出力することである。そのためにどのようなアルゴリズムでLogicFilterがコインシデンス判定を行っているかについて述べる。
+
+まず、LogicFilterは検出器のヒット情報を細かい時間間隔のビンに丸め込む。LogicFilterではそれぞれのビンの内容は検出器のヒットの有無の情報である。次にすべてのビンの内容についてコインシデンスが成立しているかどうか判定することで、コインシデンスが成立する時刻の集合を得る。LogicFilterのコインシデンス判定時間間隔は4 nsとしている。ビンの内容のコインシデンスの成立可否には、事前に生成したルックアップテーブル(以降、LUTと表記する)を用いている。実行時に評価するのではなく事前に評価することで、非常に細かい時間間隔のコインシデンス判定によって発生するであろう負荷を回避する設計である。
+
+\subsubsection{従来版LogicFilterの実装}
+上記のアルゴリズムの従来版の実装について簡潔に述べる。実装の詳細はspadi-alliance/nestdaq-user-implのコミットハッシュ fc24bf4624a875047c513cb3419300d268878cbe にある。
+\subsubsubsection{ヒット情報の記録方法}
+LogicFilterは内部に、検出器のヒットの有無の情報を持つTimeRegionという名前の\lstinline|uint32_t|型の配列がある。その配列の要素1つ(\lstinline|uint32_t|型の\lstinline|TimeRegion[i]|)が4 nsのビンに対応し、その各ビットが検出器のヒットの有無に相当する（図\ref{fig:logicfilter-time-region-bits}）。このようなTimeRegionの要素に対して例えば検出器0と検出器1のANDの条件でコインシデンス判定を行う際は図\ref{fig:logicfilter-time-region-and}に示したように\lstinline|TimeRegion[i]|の下位2ビットがどちらも立っている場合にコインシデンスが成立しているとみなすことができる。
+% ↑IMEは「見なす」っていってるけど、「みなす」に統一したい
+
+\begin{figure}[H]
+  \centering
+  \makebox[\linewidth][c]{\resizebox{0.80\linewidth}{!}{\input{\subfix{../../figure/06-logicfilter/time-region-bits/diagram.tex}}}}
+  \caption[TimeRegionの各ビットと検出器ヒットの対応]{\texttt{TimeRegion[i]}の各ビットと検出器ヒットの対応例。例では検出器0と2に対応するビットが1、検出器1に対応するビットが0であり、TimeRegion[i]の担当する時間には検出器0と2のヒットがあったことを示す。}
+  \label{fig:logicfilter-time-region-bits}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \makebox[\linewidth][c]{\resizebox{0.95\linewidth}{!}{\input{\subfix{../../figure/06-logicfilter/time-region-and/diagram.tex}}}}
+  \caption[検出器0と検出器1のAND条件によるコインシデンス判定の例]{検出器0と検出器1のAND条件によるコインシデンス判定の例。\texttt{TimeRegion[5]}と\texttt{TimeRegion[7]}では片方のビットだけが1であるため不成立となり、\texttt{TimeRegion[6]}では両ビットが1であるため成立する。}
+  \label{fig:logicfilter-time-region-and}
+\end{figure}
+
+\subsubsubsection{Mark処理}
+\label{sec:logicfilter-mark}
+ヒット情報をTimeRegionに記録する処理について説明する。図\ref{fig:logicfilter-coincidence-algorithm}に例として検出器Aと検出器Bのヒット情報をTimeRegionに記録する処理を示した。ヒット時刻に対応するビンを$i$、その前後にヒット情報を記録するビン数をそれぞれ$T$とすると、\lstinline|TimeRegion[i-T]|, \lstinline|TimeRegion[i-(T-1)]|, $\cdots$, \lstinline|TimeRegion[i-1]|, \lstinline|TimeRegion[i]|, \lstinline|TimeRegion[i+1]|, $\cdots$, \lstinline|TimeRegion[i+(T-1)]|, \lstinline|TimeRegion[i+T]|の各要素について、その検出器に対応するビットに論理和演算を行う。$T$はハードウェアトリガーのDAQにおけるコインシデンスウィンドウの幅に対応する。この処理をMarkと呼ぶ。
+
+\begin{figure}[htbp]
+  \centering
+  \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/06-logicfilter/coincidence-algorithm/mark.pdf}}}
+  \caption[Mark処理の模式図]{Mark処理の模式図。検出器A、Bのヒットに対応する時間領域を配列TimeRegionへ記録する。}
+  \label{fig:logicfilter-coincidence-algorithm}
+\end{figure}
+
+\FloatBarrier
+\subsubsubsection{LUT}
+TimeRegionに丸め込まれたヒット情報からコインシデンスの判定を行う処理について説明する。データ取得の開始前に、すべての入力ビットパターンに対して設定された論理式を満たすかどうか評価し、その結果をbool型のLUTに保存する。データ収集中には、\lstinline|TimeRegion[i]|に格納されたビット列を整数値として読み取り、その値をインデックスとしてLUTを参照することで、コインシデンスの成立可否を得る。このようにすれば、データ収集を行っている最中には各時間ビンについて論理式を繰り返し評価する必要がないため負荷が軽減される。
+
+図\ref{fig:logicfilter-lut-lookup}に、検出器0と検出器1のAND条件を用いた例を示す。ここでは入力は2信号なので$\mathrm{high/low}\times\mathrm{high/low}=2\times2$通りでLUTのサイズは4である。例えば、\lstinline|TimeRegion[6]|の値が二進数で$11$、すなわち整数値で3であれば\lstinline|LUT[3]|に保存された1を読み出し、コインシデンス成立と判定する。
+
+\begin{figure}[H]
+  \centering
+  \makebox[\linewidth][c]{\resizebox{0.95\linewidth}{!}{\input{\subfix{../../figure/06-logicfilter/lut-lookup/diagram.tex}}}}
+  \caption[LUTを用いたコインシデンス判定の原理]{LUTを用いたコインシデンス判定の原理。LogicFilterの状態遷移機械のうち、InitializeとRunの状態のみ抜粋して図上部に示している。2信号の全ビットパターンについて論理式の評価結果を事前(Initializeの状態)にLUTに保存し、Run時にはTimeRegionの整数値をインデックスとしてLUTを参照する。}
+  \label{fig:logicfilter-lut-lookup}
+\end{figure}
+
+\subsubsubsection{Scan処理}
+\ref{sec:logicfilter-mark}節のMark処理に続いてTimeRegionを走査し、コインシデンスの成立するRising edgeを抽出する処理をScanと呼ぶ。この処理ではTimeRegionの第$i-1$要素がlowで第$i$要素がhighのときにコインシデンスが成立したと判定し、時刻$i$をコインシデンス時刻として抽出する。第$i$要素がhighかlowかの判定にはLUTを参照している。
+
+図\ref{fig:logicfilter-scan}に、配列TimeRegionを走査し、例えば検出器Aと検出器BのAND条件が成立する領域の立ち上がりを抽出するScan処理の模式図を示す。
+
+\begin{figure}[H]
+  \centering
+  \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/06-logicfilter/coincidence-algorithm/scan.pdf}}}
+  \caption[Scan処理の模式図]{Scan処理の模式図。例として、検出器AとBのAND条件の場合を示している。配列TimeRegionの各要素について判定し、立ち上がりをコインシデンス時刻として抽出する。}
+  \label{fig:logicfilter-scan}
+\end{figure}
+
+
+\subsection{従来版のLogicFilterの問題点とその解決策}
+\skipnextmemo
+\begin{writingmemo}
+  \begin{itemize}
+  \item 歴史的経緯
+  \begin{itemize}
+    \item すでにSPADI-AによってLogicFilterの実装が提供されていたが、コインシデンスロジックに組み込めるチャンネル数に実質的な制限があった
+    \begin{itemize}
+      \item LUTを用いた処理速度の担保と$2^{\text{\# ch}}$で増えるメモリ使用量のトレードオフ
+    \end{itemize}
+    \item それに対してチャンネルのグループ化という概念を導入し、検出器内のANDロジックはLUTに頼らず実行時評価することで扱えるチャンネル数を増やした
+    \item それに伴って、ANDサブグループの数が多いロジックでは処理の負荷が増加し、本番データレートをCPUで処理するのが現実的ではなくなってきた
+  \end{itemize}
+  \end{itemize}
+\end{writingmemo}
+
+この章では従来版のLogicFilterの問題点を解決するために考察したアルゴリズムとその実装について述べ、次にその処理性能の評価方法と測定結果について述べる。
+
+TimeRegionによるヒット情報の丸め込みとLUT参照を特徴とした従来版のLogicFilterはRun中のパフォーマンスに優れる反面、実用上扱えるチャンネル数に制限があった。LUTのサイズは入力チャンネル数$N$に対して指数関数的に増加し、大規模なトリガー条件を課すにはLUT自体がコンピュータのRAMに収まらなくなることが想定されたからである。
+
+LUTを用いたコインシデンス判定アルゴリズムのパフォーマンスが優れていることはすでに連続読み出し式データ収集のテスト実験で確認されていたため、LUTを用いながらもLUTのサイズを抑えることで扱えるチャンネル数を増やすことを検討した。次にその検討について述べる。
+
+\subsubsection{ORのグループ化}
+従来版のLogicFilterは短い時間間隔の間の検出器のヒットの有無をビット列(\lstinline|uint32_t|)で管理し、それぞれのビットに1つの検出器を割り当てていた。ここで、複数の検出器に同じビットを割り当てるだけでそれらの検出器の間には暗黙的なORロジックが適用されることに気付いた。
+
+
+
+% \skipnextmemo
+\begin{writingmemo}
+  \begin{itemize}
+  \item 着眼点はホドスコープであること。数百セグメントあるホドスコープをトリガーロジックに組み込む場合も、それぞれのノイズレートが大きくなければORの条件、つまり散乱粒子を少なくとも1つキャッチしていることを課すだろうと考えた。
+  \item 上記から生まれたのはORのグループ化
+  \item これ以前の章の図と同じような図で複数の検出器がTimeRegionの同じビットを共有して使うだけで、LUTのサイズを変えることなく多数のチャンネルのORの条件を達成できるという図を入れる。
+  \begin{itemize}
+    \item これをORグループと呼ぶ。
+  \end{itemize}
+  \item しかしながらセグメントの両読みのANDをとってセンサーのダークカウントをちゃんと落としてあげないとトリガーレートが高すぎる場合には「ANDのOR」が必要になる。これは単なるORのグループ化だけでは対処できない。
+  \item ここでとった解決策は、セグメント内のANDだけ実行時評価をするという手法である。
+  \begin{itemize}
+    \item これをANDサブグループと呼ぶ。
+  \end{itemize}
+  \end{itemize}
+\end{writingmemo}
+
+
+
+
 
 
 

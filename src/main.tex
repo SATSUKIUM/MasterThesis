@@ -51,7 +51,8 @@
 
 % 執筆メモ：全体を隠す場合は次の true を false に変更する。
 \newif\ifwritingmemos
-\writingmemostrue
+% \writingmemostrue
+\writingmemosfalse
 % 1個だけ隠す場合は、その \begin{writingmemo} の直前に置く。
 \newif\ifskipnextmemo
 \newcommand{\skipnextmemo}{\global\skipnextmemotrue}
@@ -174,6 +175,7 @@
 % 結論
 \subfile{subfiles/08-conclusion.tex}
 % 参照
+\clearpage
 \subfile{subfiles/09-references.tex}
 % 付録への切り替えはsubfile内で行う（単独ビルドにも対応）。
 \subfile{subfiles/10-0-appendix.tex}
