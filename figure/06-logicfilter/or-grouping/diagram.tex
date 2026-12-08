@@ -1,0 +1,44 @@
+% 同じトリガー条件に対するビット割り当てとLUT要素数の比較。
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+  \node at (7,2) {トリガー条件：$A \land (B \lor C \lor D)$};
+  \foreach \offset/\heading in {0/従来版,8/ORのグループ化} {
+    \node at (\offset+3,1.2) {\heading};
+    \foreach \x/\detector in {0/A,2/B,4/C,6/D} {
+      \node[draw,minimum width=0.8cm,minimum height=0.6cm]
+        (\detector\offset) at (\offset+\x,0) {$\detector$};
+    }
+  }
+  % 従来版：1検出器に1ビット。
+  \foreach \x/\detector/\bit in {0/A/0,2/B/1,4/C/2,6/D/3} {
+    \node[draw,minimum width=1.1cm,minimum height=0.65cm]
+      (old\detector) at (\x,-1.65) {bit \bit};
+    \draw[->] (\detector0.south) -- (old\detector.north);
+  }
+  \node at (3,-2.45) {4ビットをインデックスに使用};
+  \draw[->,thick] (3,-2.85) -- (3,-3.45);
+  % LUTは要素数をセル数で示す。セル内の値は説明用に省略。
+  \foreach \row in {0,1,2,3} {
+    \foreach \col in {0,1,2,3} {
+      \draw (1.6+0.7*\col,-3.7-0.55*\row) rectangle +(0.7,-0.55);
+    }
+  }
+  \node at (3,-6.4) {LUT：$2^4=16$要素};
+  % グループ化：B、C、Dは同じビットを立てる。
+  \node[draw,minimum width=1.1cm,minimum height=0.65cm]
+    (groupA) at (8,-1.65) {bit 0};
+  \node[draw,fill=blue!15,minimum width=1.1cm,minimum height=0.65cm]
+    (groupBCD) at (12,-1.65) {bit 1};
+  \draw[->] (A8.south) -- (groupA.north);
+  \foreach \detector in {B,C,D} {
+    \draw[->] (\detector8.south) -- (groupBCD.north);
+  }
+  \node at (12,-2.45) {$G=B\lor C\lor D$};
+  \node at (11,-3.1) {2ビットで$A\land G$を判定};
+  \draw[->,thick] (11,-3.45) -- (11,-4.05);
+  \foreach \row in {0,1} {
+    \foreach \col in {0,1} {
+      \draw (10.3+0.7*\col,-4.3-0.55*\row) rectangle +(0.7,-0.55);
+    }
+  }
+  \node at (11,-6.4) {LUT：$2^2=4$要素};
+\end{tikzpicture}
