@@ -2,7 +2,7 @@
 \begin{tikzpicture}[x=1cm,y=1cm,font=\small]
   \foreach \offset/\heading in {0/従来版,8/ORのグループ化} {
     \node at (\offset+3,1.5) {\heading};
-    \foreach \x/\detector in {0/A,2/B,4/C,6/D} {
+    \foreach \x/\detector in {1.5/D,2.5/C,3.5/B,4.5/A} {
       \node[draw,minimum width=0.8cm,minimum height=0.6cm]
         (\detector\offset) at (\offset+\x,0.5) {$\detector$};
     }
@@ -22,20 +22,37 @@
   \node at (3,-3.05) {4ビットをインデックスに使用};
   \draw[->,thick] (3,-3.35) -- (3,-3.9);
   \node at (3,-4.35) {$A\land(B\lor C\lor D)$};
-  % インデックス0から15を左から右、上から下に並べる。
-  \foreach \row in {0,1,2,3} {
-    \foreach \col in {0,1,2,3} {
-      \pgfmathtruncatemacro{\index}{4*\row+\col}
-      \pgfmathtruncatemacro{\value}{(mod(\index,2)==1) && (\index>1)}
-      \ifnum\value=1
-        \fill[blue!15] (1.4+0.8*\col,-4.85-0.65*\row) rectangle +(0.8,-0.65);
-      \fi
-      \draw (1.4+0.8*\col,-4.85-0.65*\row) rectangle +(0.8,-0.65);
-      \node at (1.8+0.8*\col,-5.175-0.65*\row) {\texttt{\value}};
-    }
+  % LUT：整数・二進数のインデックスと、その判定値を1行ずつ示す。
+  \node at (2.6,-4.95) {インデックス};
+  \node at (4.8,-4.95) {値};
+  \foreach \address/\bits/\value [count=\row from 0] in {
+    0/0000/0,
+    1/0001/0,
+    2/0010/0,
+    3/0011/1,
+    4/0100/0,
+    5/0101/1,
+    6/0110/0,
+    7/0111/1,
+    8/1000/0,
+    9/1001/1,
+    10/1010/0,
+    11/1011/1,
+    12/1100/0,
+    13/1101/1,
+    14/1110/0,
+    15/1111/1
+  } {
+    \pgfmathsetmacro{\y}{-5.6-0.7*\row}
+    \ifnum\value=1
+      \fill[blue!15] (1.4,\y-0.35) rectangle (5.5,\y+0.35);
+    \fi
+    \draw (1.4,\y-0.35) rectangle (5.5,\y+0.35);
+    \draw (4.1,\y-0.35) -- (4.1,\y+0.35);
+    \node at (2.6,\y) {$\address\ (= (\bits)_2)$};
+    \node at (4.8,\y) {\texttt{\value}};
   }
-  \node at (3,-8) {LUT：$2^4=16$要素};
-
+  \node at (3.45,-17) {LUT：$2^4=16$要素};
   % B,C,Dがbit 1を共有。A=1、B OR C OR D=1の例。
   \foreach \x/\bit in {10/1,11/0} {
     \fill[blue!15] (\x,-2) rectangle +(1,0.65);
@@ -51,15 +68,18 @@
   \node at (11,-3.05) {$G=B\lor C\lor D$};
   \draw[->,thick] (11,-3.35) -- (11,-3.9);
   \node at (11,-4.35) {$A\land G$};
-  \foreach \row in {0,1} {
-    \foreach \col in {0,1} {
-      \pgfmathtruncatemacro{\value}{\row*\col}
-      \ifnum\value=1
-        \fill[blue!15] (10.2+0.8*\col,-4.85-0.65*\row) rectangle +(0.8,-0.65);
-      \fi
-      \draw (10.2+0.8*\col,-4.85-0.65*\row) rectangle +(0.8,-0.65);
-      \node at (10.6+0.8*\col,-5.175-0.65*\row) {\texttt{\value}};
-    }
+  \node at (10.6,-4.95) {インデックス};
+  \node at (12.8,-4.95) {値};
+  \foreach \address/\bits/\value [count=\row from 0] in {
+    0/00/0,1/01/0,2/10/0,3/11/1} {
+    \pgfmathsetmacro{\y}{-5.6-0.7*\row}
+    \ifnum\value=1
+      \fill[blue!15] (9.4,\y-0.35) rectangle (13.5,\y+0.35);
+    \fi
+    \draw (9.4,\y-0.35) rectangle (13.5,\y+0.35);
+    \draw (12.1,\y-0.35) -- (12.1,\y+0.35);
+    \node at (10.6,\y) {$\address\ (= (\bits)_2)$};
+    \node at (12.8,\y) {\texttt{\value}};
   }
-  \node at (11,-8) {LUT：$2^2=4$要素};
+  \node at (11.45,-8.7) {LUT：$2^2=4$要素};
 \end{tikzpicture}
