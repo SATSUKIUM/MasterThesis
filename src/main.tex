@@ -78,12 +78,20 @@
 \newcommand{\ds}{\displaystyle}
 \newcommand{\Na}{$^{22}\text{Na}$}
 \newcommand{\Eu}{$^{152}\text{Eu}$}
-\newcounter{subsubsubsectioncounter}
-\setcounter{subsubsubsectioncounter}{0}
-\newcommand{\subsubsubsection}[1]{
-  \refstepcounter{subsubsubsectioncounter}
-  \paragraph{Subsubsubsection \thesubsubsubsectioncounter: #1}\mbox{}\\
-}
+% 第4階層の見出し：上位のsubsubsectionに従って番号を付ける。
+\newcounter{subsubsubsection}[subsubsection]
+\renewcommand{\thesubsubsubsection}{\thesubsubsection.\arabic{subsubsubsection}}
+\providecommand{\theHsubsubsubsection}{\theHsubsubsection.\arabic{subsubsubsection}}
+\setcounter{secnumdepth}{4}
+\makeatletter
+\newcommand{\subsubsubsection}{%
+  \@startsection{subsubsubsection}{4}{\z@}%
+    {1.5\Cvs \@plus.5\Cdp \@minus.2\Cdp}%
+    {.5\Cvs \@plus.3\Cdp}%
+    {\normalfont\normalsize\headfont}}
+\newcommand*{\l@subsubsubsection}{\@dottedtocline{4}{7em}{4.5em}}
+\def\toclevel@subsubsubsection{4}
+\makeatother
 
 \usepackage{amsthm,amsfonts,amssymb}
 
