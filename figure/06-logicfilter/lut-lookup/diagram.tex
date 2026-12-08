@@ -2,40 +2,44 @@
 % Initialize / Runは処理段階を示す模式的な状態名。
 \begin{tikzpicture}[x=1cm,y=1cm,font=\small]
   \node[draw,rounded corners,minimum width=2.4cm,minimum height=0.9cm]
-    (initialize) at (0,0.4) {Initialize};
+    (initialize) at (0,0) {Initialize};
   \node[draw,rounded corners,minimum width=2.4cm,minimum height=0.9cm]
-    (run) at (0,-2.8) {Run};
-  \draw[->,thick] (initialize.south) -- (run.north);
+    (run) at (6,0) {Run};
+  \draw[->,thick] (initialize.east) -- (run.west);
 
-  \node[align=left,anchor=west] at (1.7,1.9)
+  % 説明をInitializeに結びつけ、その直下に置く。
+  \draw[densely dotted] (initialize.south) -- (0,-0.9);
+  \node[draw=gray,rounded corners,align=left,inner sep=7pt]
+    (preparation) at (0,-1.65)
     {事前準備：全ビットパターンについて\\検出器0 $\land$ 検出器1を評価し、LUTへ保存};
-  \draw[->,thick] (initialize.east) -- (6.1,0.4)
-    node[midway,above] {生成・保存};
+  \draw[->,thick] (preparation.south) -- (0,-3.7)
+    node[midway,left] {生成・保存};
 
-  \node at (8.1,1.2) {LUT};
-  \node at (7.3,0.65) {インデックス};
-  \node at (9.5,0.65) {判定結果};
+  \node at (0,-3.4) {LUT};
+  \node at (-0.8,-4.1) {インデックス};
+  \node at (1.4,-4.1) {判定結果};
   \foreach \address/\bits/\value/\y in {
-    0/00/0/0,
-    1/01/0/-0.8,
-    2/10/0/-1.6,
-    3/11/1/-2.4} {
+    0/00/0/-4.75,
+    1/01/0/-5.55,
+    2/10/0/-6.35,
+    3/11/1/-7.15} {
     \ifnum\value=1
-      \fill[blue!15] (6.2,\y-0.4) rectangle (10.3,\y+0.4);
+      \fill[blue!15] (-1.9,\y-0.4) rectangle (2.2,\y+0.4);
     \fi
-    \draw (6.2,\y-0.4) rectangle (10.3,\y+0.4);
-    \draw (8.5,\y-0.4) -- (8.5,\y+0.4);
-    \node at (7.3,\y) {$\address\ (= (\bits)_2)$};
-    \node at (9.5,\y) {\texttt{\value}};
+    \draw (-1.9,\y-0.4) rectangle (2.2,\y+0.4);
+    \draw (0.4,\y-0.4) -- (0.4,\y+0.4);
+    \node at (-0.8,\y) {$\address\ (= (\bits)_2)$};
+    \node at (1.4,\y) {\texttt{\value}};
   }
 
-  % Runの自己ループと、そこから分岐するLUT参照。
-  \draw[->,thick] (run.east) -- (3,-2.8) -- (3,-5)
-    -- (0,-5) -- (run.south);
-  \fill (3,-3.8) circle (1.5pt);
-  \draw[->,thick] (3,-3.8) -- (4.8,-3.8) -- (4.8,-2.4) -- (6.15,-2.4);
-  \node[anchor=south,align=center] at (4.8,-3.8)
+  % Runから出てRunへ戻る曲線の自己ループ。
+  \draw[->,thick] (run.south east)
+    .. controls (9,-2.4) and (3,-2.4) .. (run.south west)
+    coordinate[pos=0.5] (lookup);
+  \fill (lookup) circle (1.5pt);
+  \draw[->,thick] (lookup) -- (6,-7.15) -- (2.25,-7.15);
+  \node[anchor=west,align=left] at (6.2,-4.5)
     {参照\\\texttt{TimeRegion[6]} $=3$};
-  \node[anchor=west,align=left] at (6.2,-4.15)
+  \node[align=center] at (4.2,-8.1)
     {\texttt{LUT[3] = 1}\\コインシデンス成立};
 \end{tikzpicture}
