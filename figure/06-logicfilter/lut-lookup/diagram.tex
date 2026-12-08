@@ -1,0 +1,29 @@
+% 2信号のAND条件を用いた説明用の例。測定データではない。
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+  \node[align=center] at (5.5,2.3) {事前準備：全ビットパターンについて\\検出器0 $\land$ 検出器1を評価し、LUTへ保存};
+  \draw[->,thick] (5.5,1.75) -- (5.5,1.2);
+  \node at (4,0.95) {添字};
+  \node at (5.5,0.95) {bit 1\quad bit 0};
+  \node at (7,0.95) {LUTの値};
+  \foreach \address/\one/\zero/\value/\y in {
+    0/0/0/0/0.3,
+    1/0/1/0/-0.4,
+    2/1/0/0/-1.1,
+    3/1/1/1/-1.8} {
+    \ifnum\value=1
+      \fill[blue!15] (3.5,\y-0.35) rectangle (7.6,\y+0.35);
+    \fi
+    \draw (3.5,\y-0.35) rectangle (7.6,\y+0.35);
+    \draw (4.5,\y-0.35) -- (4.5,\y+0.35);
+    \draw (6.5,\y-0.35) -- (6.5,\y+0.35);
+    \node at (4,\y) {\address};
+    \node at (5.5,\y) {\texttt{\one\ \zero}};
+    \node at (7,\y) {\texttt{\value}};
+  }
+  \node[align=center] at (0,-0.3) {実行時の入力\\\texttt{TimeRegion[6]}\\$= (\cdots 0011)_2 = 3$};
+  \draw[->,thick] (1.5,-0.65) -- (2.3,-0.65) -- (2.3,-1.8) -- (3.45,-1.8);
+  \node[align=center] at (1.5,-2.55) {ビット列の整数値を\\添字として参照};
+  \draw[->,thick] (7.65,-1.8) -- (8.5,-1.8);
+  \node[anchor=west,align=left] at (8.6,-1.8) {\texttt{LUT[3] = 1}\\コインシデンス成立};
+  \node[align=center] at (5.5,-3.55) {実行時には論理式を評価せず、対応するLUTの値を読み出す\\0：不成立\qquad 1：成立};
+\end{tikzpicture}
