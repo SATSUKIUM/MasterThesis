@@ -12,8 +12,7 @@
   \node[draw=gray,rounded corners,align=left,inner sep=7pt]
     (preparation) at (0,-1.65)
     {事前準備：全ビットパターンについて\\検出器0 $\land$ 検出器1を評価し、LUTへ保存};
-  \draw[->,thick] (preparation.south) -- (0,-3.7)
-    node[midway,left] {生成・保存};
+  \draw[->,thick] (preparation.south) -- (0,-3.7);
 
   \node at (0,-3.4) {LUT};
   \node at (-0.8,-4.1) {インデックス};
@@ -38,8 +37,20 @@
     coordinate[pos=0.5] (lookup);
   \fill (lookup) circle (1.5pt);
   \draw[->,thick] (lookup) -- (6,-7.15) -- (2.25,-7.15);
-  \node[anchor=west,align=left] at (6.2,-4.5)
-    {参照\\\texttt{TimeRegion[6]} $=3$};
+  \node[anchor=west] at (6.3,-3.25) {参照};
+  \begin{scope}[shift={(6.3,-4.5)},x=0.65cm]
+    \node[anchor=west] at (0,1.45) {\texttt{TimeRegion[6]}};
+    \foreach \x/\bit/\value in {0/31/0,2/2/0,3/1/1,4/0/1} {
+      \ifnum\value=1
+        \fill[blue!15] (\x,0) rectangle +(1,0.65);
+      \fi
+      \draw (\x,0) rectangle +(1,0.65);
+      \node at (\x+0.5,0.325) {\texttt{\value}};
+      \node at (\x+0.5,0.95) {bit \bit};
+    }
+    \node at (1.5,0.325) {$\cdots$};
+    \node at (1.5,0.95) {$\cdots$};
+  \end{scope}
   \node[align=center] at (4.2,-8.1)
     {\texttt{LUT[3] = 1}\\コインシデンス成立};
 \end{tikzpicture}
