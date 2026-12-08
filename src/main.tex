@@ -91,6 +91,8 @@
     {\normalfont\normalsize\headfont}}
 \newcommand*{\l@subsubsubsection}{\@dottedtocline{4}{7em}{4.5em}}
 \def\toclevel@subsubsubsection{4}
+% jsarticleが見出し後に呼ぶ柱用フック。第4階層は柱へ載せない。
+\newcommand{\subsubsubsectionmark}[1]{}
 \makeatother
 
 \usepackage{amsthm,amsfonts,amssymb}
