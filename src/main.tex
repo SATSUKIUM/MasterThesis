@@ -95,6 +95,15 @@
 \newcommand{\subsubsubsectionmark}[1]{}
 \makeatother
 
+
+% 各節の図表を次の節へ持ち越さない。必ず見出しより前で区切る。
+% sectionはplaceins[section]が担当する。
+\AddToHook{cmd/subsection/before}{\FloatBarrier}
+\AddToHook{cmd/subsubsection/before}{\FloatBarrier}
+\AddToHook{cmd/subsubsubsection/before}{\FloatBarrier}
+\AddToHook{cmd/paragraph/before}{\FloatBarrier}
+\AddToHook{cmd/subparagraph/before}{\FloatBarrier}
+
 \usepackage{amsthm,amsfonts,amssymb}
 
 % 柱：左に現在の章・付録、右にページ番号。
