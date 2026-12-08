@@ -1,27 +1,27 @@
-% 説明用に設定したビットパターン。測定結果ではない。
+% 説明用のビットパターン。測定結果ではない。
 \begin{tikzpicture}[x=1cm,y=1cm,font=\small]
-  \node at (8.2,2) {判定条件：検出器0 AND 検出器1};
-  \foreach \offset/\index/\one/\zero/\result in {
-    0/10/0/1/不成立,
-    5.8/11/1/1/成立,
-    11.6/12/1/0/不成立} {
-    \begin{scope}[shift={(\offset,0)}]
-      \node at (2.4,1.35) {\texttt{TimeRegion[\index]}};
-      \foreach \x/\bit/\value in {0/31/0,2/2/0,3/1/\one,4/0/\zero} {
+  \node at (3,1.65) {判定条件：検出器0 AND 検出器1};
+  \foreach \x/\bit in {0/31,2/2,3/1,4/0} {
+    \node at (\x+0.5,0.95) {bit \bit};
+  }
+  \node at (1.5,0.95) {$\cdots$};
+  \foreach \y/\index/\one/\zero/\result in {
+    0/5/0/1/不成立,
+    -1.2/6/1/1/成立,
+    -2.4/7/1/0/不成立} {
+    \begin{scope}[shift={(0,\y)}]
+      \node[anchor=east] at (-0.25,0.325) {\texttt{TimeRegion[\index]}};
+      \foreach \x/\value in {0/0,2/0,3/\one,4/\zero} {
         \ifnum\value=1
           \fill[blue!15] (\x,0) rectangle +(1,0.65);
         \fi
         \draw (\x,0) rectangle +(1,0.65);
         \node at (\x+0.5,0.325) {\texttt{\value}};
-        \node at (\x+0.5,0.95) {bit \bit};
       }
       \node at (1.5,0.325) {$\cdots$};
-      \node at (1.5,0.95) {$\cdots$};
-      \draw[thick] (3,-0.08) -- (3,-0.25) -- (5,-0.25) -- (5,-0.08);
-      \draw[->] (4,-0.25) -- (4,-0.75);
-      \node at (4,-1.05) {\texttt{\zero} AND \texttt{\one}};
-      \node at (4,-1.65) {\result};
+      \draw[->] (5.15,0.325) -- (5.8,0.325);
+      \node[anchor=west] at (6,0.325) {\texttt{\zero} AND \texttt{\one}：\result};
     \end{scope}
   }
-  \node at (8.3,-2.35) {bit 0：検出器0\qquad bit 1：検出器1};
+  \node at (3,-3) {bit 0：検出器0\qquad bit 1：検出器1};
 \end{tikzpicture}

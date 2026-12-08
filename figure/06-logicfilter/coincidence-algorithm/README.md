@@ -11,3 +11,7 @@ revision-20261128.htmlのP5の主図を無変更でコピー。SVGはフォン�
 rsvg-convert --format=pdf --output=figure/06-logicfilter/coincidence-algorithm/two-detector-time-region.pdf figure/06-logicfilter/coincidence-algorithm/two-detector-time-region.svg
 ```
 論文PDFのビルドとは独立。
+
+## MarkとScanの分割
+
+`python3 figure/06-logicfilter/coincidence-algorithm/split-diagram.py`で保存済みの原本SVGからmark.svg/pdfとscan.svg/pdfを生成する。図形・ビットパターンは原本を保持し、表示する要素とページ範囲を分ける。論文全体はビルドしない。
