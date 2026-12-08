@@ -1,0 +1,54 @@
+{
+  "cell_size": [
+    31,
+    47
+  ],
+  "n_cells": 24,
+  "detector_rows_y": [
+    95,
+    160
+  ],
+  "timeline_arrows_y": [
+    70
+  ],
+  "Time_labels_y": [
+    70
+  ],
+  "hit_bins_A": [
+    6,
+    17
+  ],
+  "hit_bins_B": [
+    9,
+    20
+  ],
+  "hit_label": "bold,insidecell,centered",
+  "array_title": "array TimeRegion",
+  "array_title_xy": [
+    267,
+    256
+  ],
+  "array_row_y": 274,
+  "overlap_bins": [
+    6,
+    7,
+    8,
+    9,
+    17,
+    18,
+    19,
+    20
+  ],
+  "coincidence_rising_bins": [
+    6,
+    17
+  ],
+  "bin_numbers_shown": false,
+  "removed": [
+    "Example title",
+    "Filled note"
+  ],
+  "labels": [
+    "A & B Coin."
+  ]
+}
