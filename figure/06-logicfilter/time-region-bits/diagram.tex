@@ -1,6 +1,6 @@
 % TimeRegionの1要素を示す概念図。測定データではない。
 \begin{tikzpicture}[x=1cm,y=1cm,font=\small]
-  \node[anchor=west] at (-0.5,1.45) {\texttt{TimeRegion[i]}};
+  \node[anchor=east] at (-0.25,0.325) {\texttt{TimeRegion[i]}};
   \foreach \x/\bit/\value in {0/31/0,1/30/0,3/3/0,4/2/1,5/1/0,6/0/1} {
     \ifnum\value=1
       \fill[blue!15] (\x,0) rectangle +(1,0.65);
