@@ -1,26 +1,41 @@
-% 所属関係を示す説明用の例。箱の包含は信号の所属を表す。
-\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
-  signal/.style={draw,fill=white,minimum width=1.15cm,minimum height=0.6cm},
-  subgroup/.style={draw,fill=orange!12,line width=0.6pt}]
+% Appendixのbuild_format.pyのTF/STF/HBF、文字色、罫線色を継承。
+\begingroup
+\definecolor{hierarchyGroup}{HTML}{B6D7A5}
+\definecolor{hierarchySubgroup}{HTML}{F9CFA0}
+\definecolor{hierarchySignal}{HTML}{ADB8C6}
+\definecolor{hierarchyText}{HTML}{142E42}
+\definecolor{hierarchyBorder}{HTML}{454E54}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,text=hierarchyText,
+  signal/.style={draw=hierarchyBorder,fill=hierarchySignal,minimum width=1.2cm,minimum height=0.6cm},
+  subgroup/.style={draw=hierarchyBorder,fill=hierarchySubgroup,line width=0.6pt}]
+  \node at (6.9,6.2) {入力信号の所属関係を設定する};
   \foreach \offset/\group in {0/1,4.8/2,9.6/3} {
-    \filldraw[fill=blue!8,draw=black,line width=0.8pt]
-      (\offset,0) rectangle +(4.2,4.8);
-    \node at (\offset+2.1,4.35) {ORグループ$G_\group$};
+    \filldraw[fill=hierarchyGroup,draw=hierarchyBorder,line width=0.8pt]
+      (\offset,0) rectangle +(4.2,5.5);
+    \node at (\offset+2.1,5.05) {ORグループ$G_\group$};
+    \node at (\offset+2.1,4.45) {メンバー間：OR};
   }
-  % 単一信号を直接所属させる例。
-  \node[signal] at (2.1,2.4) {$A$};
-  % 2つのANDサブグループを所属させる例。
-  \foreach \top/\j in {3.7/1,1.9/2} {
-    \draw[subgroup] (5.15,\top-1.45) rectangle (8.65,\top);
+  \node[signal] at (2.1,2.5) {信号$A$};
+  \foreach \top/\j in {3.9/1,2.0/2} {
+    \draw[subgroup] (5.15,\top-1.55) rectangle (8.65,\top);
     \node at (6.9,\top-0.35) {ANDサブグループ$S_\j$};
-    \node[signal] at (6.05,\top-1.0) {$B_{\j L}$};
-    \node[signal] at (7.75,\top-1.0) {$B_{\j R}$};
+    \node[signal] at (6.05,\top-1.05) {信号$B_{\j L}$};
+    \node at (6.9,\top-1.05) {$\land$};
+    \node[signal] at (7.75,\top-1.05) {信号$B_{\j R}$};
   }
-  % 直接所属する信号とANDサブグループを混在させる例。
-  \node[signal] at (10.85,3.15) {$C_1$};
-  \node[signal] at (12.55,3.15) {$C_2$};
-  \draw[subgroup] (9.95,0.45) rectangle (13.45,1.9);
-  \node at (11.7,1.55) {ANDサブグループ$S_3$};
-  \node[signal] at (10.85,0.9) {$C_{3L}$};
-  \node[signal] at (12.55,0.9) {$C_{3R}$};
+  \node[signal] at (10.85,3.2) {信号$C_1$};
+  \node[signal] at (12.55,3.2) {信号$C_2$};
+  \draw[subgroup] (9.95,0.45) rectangle (13.45,2.0);
+  \node at (11.7,1.65) {ANDサブグループ$S_3$};
+  \node[signal] at (10.85,0.95) {信号$C_{3L}$};
+  \node at (11.7,0.95) {$\land$};
+  \node[signal] at (12.55,0.95) {信号$C_{3R}$};
+  % 箱の包含によって得られる各グループの論理値を明記。
+  \node at (2.1,-0.6) {$G_1=A$};
+  \node at (6.9,-0.6) {$G_2=S_1\lor S_2$};
+  \node at (11.7,-0.6) {$G_3=C_1\lor C_2\lor S_3$};
+  \draw[hierarchyBorder] (0,-1.2) -- (13.8,-1.2);
+  \node at (6.9,-1.8) {グループ間の論理式を別に設定する};
+  \node at (6.9,-2.45) {記述例：$G_1\land(G_2\lor G_3)$};
 \end{tikzpicture}
+\endgroup
