@@ -1,36 +1,33 @@
 % 説明用の斜投影図。実機の寸法・位置・飛跡の測定結果を表さない。
-\begin{tikzpicture}[x={(1cm,0cm)},y={(0.45cm,0.28cm)},z={(0cm,1cm)},font=\small]
-  % 下流の散乱ホドスコープ：3本のストリップを上下に配置。
-  \foreach \j/\height in {1/1.5,2/0,3/-1.5} {
-    \begin{scope}[shift={(7,0,\height)}]
-      % 厚みを持つストリップの上面・側面・前面。
+% x：横方向、y：ビームの奥方向、z：鉛直方向。
+\begin{tikzpicture}[x={(1cm,0cm)},y={(0.7cm,0.45cm)},z={(0cm,1cm)},font=\small]
+  % 下流の縦ストリップ。幅1で中心間隔も1とし、隙間なく並べる。
+  \foreach \j/\center in {1/-1,2/0,3/1} {
+    \begin{scope}[shift={(\center,7,0)}]
       \filldraw[fill=blue!8,draw=blue!60!black]
-        (0,-3,0.35) -- (0,3,0.35) -- (0.25,3,0.35) -- (0.25,-3,0.35) -- cycle;
+        (-0.5,0,2) -- (0.5,0,2) -- (0.5,0.2,2) -- (-0.5,0.2,2) -- cycle;
       \filldraw[fill=blue!25,draw=blue!60!black]
-        (0.25,-3,-0.35) -- (0.25,3,-0.35) -- (0.25,3,0.35) -- (0.25,-3,0.35) -- cycle;
+        (0.5,0,-2) -- (0.5,0.2,-2) -- (0.5,0.2,2) -- (0.5,0,2) -- cycle;
       \filldraw[fill=blue!15,draw=blue!60!black]
-        (0,-3,-0.35) -- (0,3,-0.35) -- (0,3,0.35) -- (0,-3,0.35) -- cycle;
-      % 両端の読み出しセンサ。
+        (-0.5,0,-2) -- (0.5,0,-2) -- (0.5,0,2) -- (-0.5,0,2) -- cycle;
+      % 縦ストリップの上下端センサ。L/Rは既存の信号名を保持する。
       \filldraw[fill=orange!35,draw=black]
-        (0,-3.35,-0.35) -- (0,-3,-0.35) -- (0,-3,0.35) -- (0,-3.35,0.35) -- cycle;
+        (-0.5,0,-2.25) rectangle (0.5,0,-2);
       \filldraw[fill=orange!35,draw=black]
-        (0,3,-0.35) -- (0,3.35,-0.35) -- (0,3.35,0.35) -- (0,3,0.35) -- cycle;
-      \node[anchor=east] at (0,-3.6,0) {$B_{\j L}$};
-      \node[anchor=west] at (0,3.6,0) {$B_{\j R}$};
+        (-0.5,0,2) rectangle (0.5,0,2.25);
+      \node[anchor=south] at (0,0,2.45) {$B_{\j L}$};
+      \node[anchor=north] at (0,0,-2.45) {$B_{\j R}$};
     \end{scope}
   }
-  \node at (7,0,3.25) {散乱ホドスコープ（3セグメント）};
-  % ビーム軸と標的。下流のビーム延長は破線で示す。
-  \draw[->,thick] (-1.8,0,0) -- (3.3,0,0);
-  \node[anchor=south] at (-1.2,0,0.15) {ビーム};
-  \draw[dashed] (3.3,0,0) -- (6.5,0,0);
-  \filldraw[fill=gray!45] (3.3,0,0) circle (0.10cm);
-  \node[anchor=north] at (3.3,0,-0.25) {標的};
-  % A：標的上流の基準検出器。
+  \node at (0,7,3.2) {散乱ホドスコープ（3セグメント）};
+  \draw[->,thick] (0,-2,0) -- (0,3.3,0);
+  \node[anchor=east] at (0,-1,0) {ビーム};
+  \draw[dashed] (0,3.3,0) -- (0,6.7,0);
+  \filldraw[fill=gray!45] (0,3.3,0) circle (0.10cm);
+  \node[anchor=north west] at (0,3.3,-0.2) {標的};
   \filldraw[fill=green!20,fill opacity=0.8,draw=green!40!black]
-    (0,-0.8,-0.75) -- (0,0.8,-0.75) -- (0,0.8,0.75) -- (0,-0.8,0.75) -- cycle;
-  \node[align=center] at (0,0,1.65) {基準検出器$A$};
-  % 1つのセグメントへ到達する散乱粒子の例。
-  \draw[->,thick,red!70!black] (3.3,0,0) -- (7,0.9,1.5);
-  \node[text=red!70!black,anchor=south] at (4.8,0.5,0.95) {散乱粒子};
+    (-0.65,0,-0.75) -- (0.65,0,-0.75) -- (0.65,0,0.75) -- (-0.65,0,0.75) -- cycle;
+  \node[anchor=south] at (0,0,1) {リファレンス検出器$A$};
+  \draw[->,thick,red!70!black] (0,3.3,0) -- (-1,7,0.7);
+  \node[text=red!70!black,anchor=east] at (-0.6,5.1,0.65) {散乱粒子};
 \end{tikzpicture}
