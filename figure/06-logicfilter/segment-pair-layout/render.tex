@@ -4,6 +4,7 @@
 \setmainjfont{HaranoAjiMincho-Regular}
 \usepackage{amsmath}
 \usepackage{lua-tikz3dtools}
+\usetikzlibrary{shapes.gates.logic.US}
 \begin{document}
 \begin{tikzpicture}[font=\fontsize{10}{12}\selectfont]
 % Orthographic view: beam y points toward the upper right.
@@ -23,13 +24,13 @@
   ]%
   % Edges participate in the same occlusion calculation as the faces.
   \foreach \a in {#1,#2} {\foreach \b in {#3,#4} {
-    \ltdtappendcurve[uparams={return Vector:new{#5,#6,2}},v={return project(\a,\b,u)},draw options={return "draw=black!65,line width=.35pt"}]
+    \ltdtappendcurve[uparams={return Vector:new{#5,#6,2}},v={return project(\a,\b,u)},draw options={return "draw=black!65,line width=.7pt"}]
   }}%
   \foreach \a in {#1,#2} {\foreach \b in {#5,#6} {
-    \ltdtappendcurve[uparams={return Vector:new{#3,#4,2}},v={return project(\a,u,\b)},draw options={return "draw=black!65,line width=.35pt"}]
+    \ltdtappendcurve[uparams={return Vector:new{#3,#4,2}},v={return project(\a,u,\b)},draw options={return "draw=black!65,line width=.7pt"}]
   }}%
   \foreach \a in {#3,#4} {\foreach \b in {#5,#6} {
-    \ltdtappendcurve[uparams={return Vector:new{#1,#2,2}},v={return project(u,\a,\b)},draw options={return "draw=black!65,line width=.35pt"}]
+    \ltdtappendcurve[uparams={return Vector:new{#1,#2,2}},v={return project(u,\a,\b)},draw options={return "draw=black!65,line width=.7pt"}]
   }}%
 }
 % Reference detector, target, adjacent vertical scintillator strips, end sensors.
@@ -45,17 +46,54 @@
 % Beam and example track are also occluded by the solids.
 \ltdtappendcurve[uparams={return Vector:new{-2,6.98,16}},v={return project(0,u,0)},arrow tip={return {options="fill=black"}},draw options={return "draw=black,line width=.65pt"}]
 \ltdtappendcurve[uparams={return Vector:new{0,1,8}},v={return project(-u,3.3+3.7*u,0.7*u)},arrow tip={return {options="fill=red!70!black"}},draw options={return "draw=red!70!black,line width=.7pt"}]
-\ltdtdisplaysimplices
-% Labels are screen-facing annotations, kept outside detector silhouettes.
-\node[anchor=east] at (-0.8,-0.45) {ビーム};
-\node[anchor=south] at (0.2,1.05) {リファレンス検出器$A$};
-\node[anchor=north west] at (2.55,1.05) {標的};
-\node[anchor=south east,text=red!70!black] at (2.9,2.7) {散乱粒子};
-\node[anchor=south] at (4.97,6.4) {散乱ホドスコープ};
-\foreach \j/\center in {1/-1,2/0,3/1} {
-  \node[anchor=south] at (\center+4.9,5.65) {$B_{\j L}$};
-  \node[anchor=north] at (\center+4.9,0.65) {$B_{\j R}$};
+% 境界を前面の直前へ置き、隙間を作らず仕切りを明示する。
+\foreach \edge in {-0.5,0.5} {
+  \ltdtappendcurve[uparams={return Vector:new{-2.25,2.25,2}},v={return project(\edge,6.99,u)},draw options={return "draw=black!80,line width=.9pt"}]
 }
-\path (-2.7,-1.2) rectangle (7.1,6.9);
+\ltdtdisplaysimplices
+% 物体を明示する引き出し線。信号線とは線幅・色を区別する。
+\node[anchor=east] (refLabel) at (-0.95,0.9) {リファレンス検出器$A$};
+\draw[gray] (refLabel.east) -- (-0.35,0.4);
+\node[anchor=east] (targetLabel) at (1.85,2.1) {標的};
+\draw[gray] (targetLabel.east) -- (2.27,1.62);
+\node[anchor=east] at (-0.8,-0.65) {ビーム};
+\node[anchor=south east,text=red!70!black] at (3.05,2.9) {散乱粒子};
+\node[anchor=south] at (4.97,7.35) {散乱ホドスコープ};
+
+% 右側の論理回路：セグメント内AND、セグメント間OR、AとのAND。
+\tikzset{signal/.style={draw=black!80,line width=.6pt,preaction={draw=white,line width=2.4pt}},
+  logic/.style={draw,thick,logic gate inputs=nn,minimum width=1.05cm,minimum height=.85cm}}
+\foreach \j/\height in {1/5.4,2/3.2,3/1.0} {
+  \node[and gate US,logic] (and\j) at (10.4,\height) {};
+  \node[anchor=south] at (10.4,\height+0.55) {$S_\j$};
+}
+\node[or gate US,logic,logic gate inputs=nnn,minimum height=1.6cm] (or) at (13.3,3.2) {};
+\node[anchor=south] at (13.3,4.15) {$G_2$};
+\node[and gate US,logic] (final) at (16,3.2) {};
+\draw[signal] (and1.output) -- (11.7,5.4) |- (or.input 1);
+\draw[signal] (and2.output) -- (or.input 2);
+\draw[signal] (and3.output) -- (11.7,1) |- (or.input 3);
+\draw[signal] (or.output) -- (final.input 1);
+\draw[signal,->] (final.output) -- (18,3.2) node[anchor=west] {トリガー};
+
+% 6本の信号線。交差は白抜きし、接続点とは区別する。
+\foreach \j/\center in {1/-1,2/0,3/1} {
+  \coordinate (left\j) at (\center+4.9,5.4);
+  \coordinate (right\j) at (\center+4.9,0.9);
+  \pgfmathsetmacro{\toplane}{6.1+0.35*\j}
+  \pgfmathsetmacro{\bottomlane}{-0.2-0.35*\j}
+  \pgfmathsetmacro{\leftlane}{7.2+0.45*\j}
+  \pgfmathsetmacro{\rightlane}{8.5+0.3*\j}
+  \draw[signal] (left\j) -- (\center+4.9,\toplane) -- (\leftlane,\toplane) |- (and\j.input 1);
+  \draw[signal] (right\j) -- (\center+4.9,\bottomlane) -- (\rightlane,\bottomlane) |- (and\j.input 2);
+}
+\draw[signal] (0.65,-0.2) -- (1,-0.2) -- (1,-1.9) -- (14.6,-1.9) |- (final.input 2);
+\node[anchor=south,fill=white,inner sep=1pt] at (13,-1.9) {$A\ (=G_1)$};
+% 信号線の白抜きで文字が欠けないよう、注記を最後に描く。
+\foreach \j in {1,2,3} {
+  \node[anchor=south east,fill=white,inner sep=1pt,xshift=-2pt] at (and\j.input 1) {$B_{\j L}$};
+  \node[anchor=north east,fill=white,inner sep=1pt,xshift=-2pt] at (and\j.input 2) {$B_{\j R}$};
+}
+\path (-3,-2.2) rectangle (19.8,7.9);
 \end{tikzpicture}
 \end{document}

@@ -220,8 +220,8 @@ ORのグループ化は、例えばビームの標的よりも上流のタイミ
 図\ref{fig:logicfilter-segment-pair-layout}に、式\eqref{eq:logicfilter-segment-pair-trigger}に対応する検出器配置の模式図を示す。
 \begin{figure}[H]
   \centering
-  \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.75\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/06-logicfilter/segment-pair-layout/detector-layout.pdf}}}
-  \caption[リファレンス検出器と両端読み出しホドスコープの配置]{リファレンス検出器$A$と、3セグメントの両端読み出し散乱ホドスコープの配置を示す斜投影図。標的の上流に$A$、下流に縦ストリップ3本を隙間なく並べた説明用の例である。各ストリップの上下端のセンサを、式の信号名に合わせて$B_{jL}$, $B_{jR}$と表記する。散乱粒子がいずれかのセグメントに入射した際に、その両端のタイミング一致を要求する。寸法、位置関係および飛跡は模式的であり、実機の配置や測定結果を表すものではない。}
+  \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/06-logicfilter/segment-pair-layout/detector-layout.pdf}}}
+  \caption[検出器配置とトリガーロジック]{リファレンス検出器$A$と、3セグメントの両端読み出し散乱ホドスコープの配置と信号の論理組み合わせを示す模式図。標的の上流に$A$、下流に縦ストリップ3本を隙間なく並べた説明用の例である。各ストリップの上下端のセンサを、式の信号名に合わせて$B_{jL}$, $B_{jR}$と表記する。散乱粒子がいずれかのセグメントに入射した際に、その両端のタイミング一致を要求する。右側の回路は、各セグメントの両端AND、セグメント間OR、およびリファレンス検出器$A$とのANDを表す。寸法、位置関係および飛跡は模式的であり、実機の配置や測定結果を表すものではない。}
   \label{fig:logicfilter-segment-pair-layout}
 \end{figure}
 
