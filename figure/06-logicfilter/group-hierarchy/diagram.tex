@@ -12,13 +12,13 @@
   \foreach \offset/\group in {0/1,4.8/2,9.6/3} {
     \filldraw[fill=hierarchyGroup,draw=hierarchyBorder,line width=0.8pt]
       (\offset,0) rectangle +(4.2,5.5);
-    \node at (\offset+2.1,5.05) {ORグループ$G_\group$};
+    \node at (\offset+2.1,5.05) {$G_\group$};
     \node at (\offset+2.1,4.45) {メンバー間：OR};
   }
   \node[signal] at (2.1,2.5) {信号$A$};
   \foreach \top/\j in {3.9/1,2.0/2} {
     \draw[subgroup] (5.15,\top-1.55) rectangle (8.65,\top);
-    \node at (6.9,\top-0.35) {ANDサブグループ$S_\j$};
+    \node at (6.9,\top-0.35) {$S_\j$};
     \node[signal] at (6.05,\top-1.05) {信号$B_{\j L}$};
     \node at (6.9,\top-1.05) {$\land$};
     \node[signal] at (7.75,\top-1.05) {信号$B_{\j R}$};
@@ -26,7 +26,7 @@
   \node[signal] at (10.85,3.2) {信号$C_1$};
   \node[signal] at (12.55,3.2) {信号$C_2$};
   \draw[subgroup] (9.95,0.45) rectangle (13.45,2.0);
-  \node at (11.7,1.65) {ANDサブグループ$S_3$};
+  \node at (11.7,1.65) {$S_3$};
   \node[signal] at (10.85,0.95) {信号$C_{3L}$};
   \node at (11.7,0.95) {$\land$};
   \node[signal] at (12.55,0.95) {信号$C_{3R}$};
