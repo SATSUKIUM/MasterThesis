@@ -8,34 +8,37 @@
 \begin{tikzpicture}[x=1cm,y=1cm,font=\small,text=hierarchyText,
   signal/.style={draw=hierarchyBorder,fill=hierarchySignal,minimum width=0.8cm,minimum height=0.6cm,inner sep=1pt},
   subgroup/.style={draw=hierarchyBorder,fill=hierarchySubgroup,line width=0.6pt}]
-  \node at (7.35,4.5) {入力信号の所属関係を設定する};
-  \foreach \left/\right/\center/\group in {0/1.8/0.9/1,2.3/7.7/5/2,8.2/14.7/11.45/3} {
+  % 外箱と子箱の間に余白を確保し、演算子用の間隔を独立に設ける。
+  \foreach \left/\right/\center/\group in {0/1.6/0.8/1,2.1/8.1/5.1/2,8.6/15.4/12/3} {
     \filldraw[fill=hierarchyGroup,draw=hierarchyBorder,line width=0.8pt]
-      (\left,0) rectangle (\right,3.8);
-    \node at (\center,3.35) {$G_\group$};
+      (\left,0) rectangle (\right,3.7);
+    \node at (\center,3.2) {$G_\group$};
   }
-  \node[signal] at (0.9,1.3) {$A$};
-  % G2のサブグループも横に並べる。
-  \foreach \left/\center/\j in {2.55/3.7/1,5.15/6.3/2} {
-    \draw[subgroup] (\left,0.7) rectangle +(2.3,1.9);
-    \node at (\center,2.2) {$S_\j$};
-    \node[signal] at (\center-0.6,1.3) {$B_{\j L}$};
-    \node at (\center,1.3) {$\land$};
-    \node[signal] at (\center+0.6,1.3) {$B_{\j R}$};
+  \node[signal] at (0.8,1.55) {$A$};
+  % G2：2つの子箱と、その間のOR。
+  \foreach \left/\center/\j in {2.45/3.675/1,5.3/6.525/2} {
+    \draw[subgroup] (\left,0.55) rectangle +(2.45,2);
+    \node at (\center,2.1) {$S_\j$};
+    \node[signal] at (\center-0.65,1.25) {$B_{\j L}$};
+    \node at (\center,1.25) {$\land$};
+    \node[signal] at (\center+0.65,1.25) {$B_{\j R}$};
   }
-  % G3の直接信号とサブグループを同じ行に配置する。
-  \node[signal] at (8.95,1.3) {$C_1$};
-  \node[signal] at (10.2,1.3) {$C_2$};
-  \draw[subgroup] (11.15,0.7) rectangle (14.45,2.6);
-  \node at (12.8,2.2) {$S_3$};
-  \node[signal] at (12,1.3) {$C_{3L}$};
-  \node at (12.8,1.3) {$\land$};
-  \node[signal] at (13.6,1.3) {$C_{3R}$};
-  \node at (0.9,-0.6) {$G_1=A$};
-  \node at (5,-0.6) {$G_2=S_1\lor S_2$};
-  \node at (11.45,-0.6) {$G_3=C_1\lor C_2\lor S_3$};
-  \draw[hierarchyBorder] (0,-1.2) -- (14.7,-1.2);
-  \node at (7.35,-1.8) {グループ間の論理式を別に設定する};
-  \node at (7.35,-2.45) {記述例：$G_1\land(G_2\lor G_3)$};
+  \node[inner sep=0pt] at (5.1,1.55) {$\lor$};
+  % G3：直接信号2つと子箱をORで結ぶ。
+  \node[signal] at (9.35,1.55) {$C_1$};
+  \node at (10.1,1.55) {$\lor$};
+  \node[signal] at (10.85,1.55) {$C_2$};
+  \node at (11.6,1.55) {$\lor$};
+  \draw[subgroup] (11.95,0.55) rectangle (15.05,2.55);
+  \node at (13.5,2.1) {$S_3$};
+  \node[signal] at (12.7,1.25) {$C_{3L}$};
+  \node at (13.5,1.25) {$\land$};
+  \node[signal] at (14.3,1.25) {$C_{3R}$};
+  \node at (0.8,-0.6) {$G_1=A$};
+  \node at (5.1,-0.6) {$G_2=S_1\lor S_2$};
+  \node at (12,-0.6) {$G_3=C_1\lor C_2\lor S_3$};
+  \draw[hierarchyBorder] (0,-1.2) -- (15.4,-1.2);
+  \node at (7.7,-1.8) {グループ間の論理式を別に設定する};
+  \node at (7.7,-2.45) {記述例：$G_1\land(G_2\lor G_3)$};
 \end{tikzpicture}
 \endgroup
