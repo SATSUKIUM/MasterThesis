@@ -46,3 +46,5 @@
 - 第5章は05-0-evaluate-HLF-with-T103-data.texが入口、05-1-common-flat-or.texが結果部分。ファイル名を変えたらmain.texとinput参照、現行の原稿リンクを更新する。本文は保持し、PDFは依頼なしにビルドしない。
 
 - 付録は読み込み順に10-0-appendix.tex → 10-1-appendix-physical-lr.tex → 10-2-appendix-ltof-readout.tex → 10-3-appendix-nestdaq-dataformat.tex。10-3はmainから10-0の後に直接読み込む。
+
+- 列挙の区切りには半角カンマと半角空白「, 」を使う。通常の日本語本文の句読点は「、。」を維持する。
