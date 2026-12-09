@@ -8,8 +8,6 @@
     }
   }
   % 各ヒットを既存のビット列へビット論理和で記録する。
-  \node at (5.2,-0.55) {\lstinline!|=!};
-  \node at (13.2,-0.55) {\lstinline!|=!};
   % 上位ビットを左へ、箱を隙間なく配置する。
   \foreach \x/\detector/\bit/\value in {1/D/3/0,2/C/2/1,3/B/1/0,4/A/0/1} {
     \ifnum\value=1
@@ -19,7 +17,7 @@
     \node at (\x+0.5,-1.675) {\texttt{\value}};
     \node at (\x+0.5,-2.4) {bit \bit};
     \coordinate (old\detector) at (\x+0.5,-1.35);
-    \draw[->] (\detector0.south) -- (old\detector);
+    \draw[->] (\detector0.south) -- (old\detector) node[midway,fill=white,inner sep=1pt] {\lstinline!|=!};
   }
   % bit 4以上は省略する。
   \node at (0.5,-1.675) {$\cdots$};
@@ -67,9 +65,9 @@
   \node at (9.5,-1.675) {$\cdots$};
   \node at (9.5,-2.4) {$\cdots$};
   \node[anchor=east] at (8.8,-1.675) {\texttt{TimeRegion[i]}};
-  \draw[->] (A8.south) -- (11.5,-1.35);
+  \draw[->] (A8.south) -- (11.5,-1.35) node[pos=0.35,fill=white,inner sep=1pt] {\lstinline!|=!};
   \foreach \detector/\target in {D/10.2,C/10.5,B/10.8} {
-    \draw[->] (\detector8.south) -- (\target,-1.35);
+    \draw[->] (\detector8.south) -- (\target,-1.35) node[pos=0.35,fill=white,inner sep=1pt] {\lstinline!|=!};
   }
   \node at (10.5,1.05) {$G=B\lor C\lor D$};
   \node at (11,-4.35) {LUT: $A\land G$};
