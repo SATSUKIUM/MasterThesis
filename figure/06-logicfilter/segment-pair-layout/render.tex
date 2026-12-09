@@ -62,7 +62,8 @@
 \draw[gray] (targetLabel.east) -- (2.27,1.62);
 \node[anchor=east] at (-0.8,-0.65) {ビーム};
 \node[anchor=south east,text=red!70!black] at (3.05,2.9) {散乱粒子};
-\node[anchor=south] at (4.97,7.35) {散乱ホドスコープ};
+\node[anchor=east] (hodoscopeLabel) at (3.05,5.85) {散乱ホドスコープ};
+\draw[gray] (hodoscopeLabel.east) -- (3.85,4.9);
 
 % 右側の論理回路：セグメント内AND、セグメント間OR、AとのAND。
 \tikzset{signal/.style={draw=black!80,line width=.6pt,preaction={draw=white,line width=2.4pt}},
