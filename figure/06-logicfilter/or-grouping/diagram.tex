@@ -18,8 +18,10 @@
     \coordinate (old\detector) at (\x+0.5,-1.35);
     \draw[->] (\detector0.south) -- (old\detector);
   }
-  \node[anchor=east] at (0.8,-1.675) {\texttt{TimeRegion[i]}};
-  \draw[->,thick] (3,-3.35) -- (3,-3.9);
+  % bit 4以上は省略する。
+  \node at (0.5,-1.675) {$\cdots$};
+  \node at (0.5,-2.4) {$\cdots$};
+  \node[anchor=east] at (-0.2,-1.675) {\texttt{TimeRegion[i]}};
   \node at (3,-4.35) {LUT: $A\land(B\lor C\lor D)$};
   % LUT：整数・二進数のインデックスと、その判定値を1行ずつ示す。
   \node at (2.6,-4.95) {インデックス};
@@ -58,13 +60,15 @@
     \node at (\x+0.5,-1.675) {\texttt{1}};
     \node at (\x+0.5,-2.4) {bit \bit};
   }
-  \node[anchor=east] at (9.8,-1.675) {\texttt{TimeRegion[i]}};
+  % グループ化後も使用していない上位ビットは省略する。
+  \node at (9.5,-1.675) {$\cdots$};
+  \node at (9.5,-2.4) {$\cdots$};
+  \node[anchor=east] at (8.8,-1.675) {\texttt{TimeRegion[i]}};
   \draw[->] (A8.south) -- (11.5,-1.35);
   \foreach \detector/\target in {D/10.2,C/10.5,B/10.8} {
     \draw[->] (\detector8.south) -- (\target,-1.35);
   }
-  \node at (11,-3.05) {$G=B\lor C\lor D$};
-  \draw[->,thick] (11,-3.35) -- (11,-3.9);
+  \node at (10.5,1.05) {$G=B\lor C\lor D$};
   \node at (11,-4.35) {LUT: $A\land G$};
   \node at (10.6,-4.95) {インデックス};
   \node at (12.8,-4.95) {値};
