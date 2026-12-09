@@ -24,13 +24,13 @@
   ]%
   % Edges participate in the same occlusion calculation as the faces.
   \foreach \a in {#1,#2} {\foreach \b in {#3,#4} {
-    \ltdtappendcurve[uparams={return Vector:new{#5,#6,2}},v={return project(\a,\b,u)},draw options={return "draw=black!65,line width=.7pt"}]
+    \ltdtappendcurve[uparams={return Vector:new{#5,#6,2}},v={return project(\a,\b,u)},draw options={return "draw=black!80,line width=.8pt"}]
   }}%
   \foreach \a in {#1,#2} {\foreach \b in {#5,#6} {
-    \ltdtappendcurve[uparams={return Vector:new{#3,#4,2}},v={return project(\a,u,\b)},draw options={return "draw=black!65,line width=.7pt"}]
+    \ltdtappendcurve[uparams={return Vector:new{#3,#4,2}},v={return project(\a,u,\b)},draw options={return "draw=black!80,line width=.8pt"}]
   }}%
   \foreach \a in {#3,#4} {\foreach \b in {#5,#6} {
-    \ltdtappendcurve[uparams={return Vector:new{#1,#2,2}},v={return project(u,\a,\b)},draw options={return "draw=black!65,line width=.7pt"}]
+    \ltdtappendcurve[uparams={return Vector:new{#1,#2,2}},v={return project(u,\a,\b)},draw options={return "draw=black!80,line width=.8pt"}]
   }}%
 }
 % Reference detector, target, adjacent vertical scintillator strips, end sensors.
@@ -44,11 +44,15 @@
   \detectorbox{\leftedge}{\rightedge}{7}{7.2}{-2.25}{-2}{orange!35}
 }
 % Beam and example track are also occluded by the solids.
-\ltdtappendcurve[uparams={return Vector:new{-2,6.98,16}},v={return project(0,u,0)},arrow tip={return {options="fill=black"}},draw options={return "draw=black,line width=.65pt"}]
+\ltdtappendcurve[uparams={return Vector:new{-2,3.3,10}},v={return project(0,u,0)},draw options={return "draw=black,line width=.65pt"}]
+\ltdtappendcurve[uparams={return Vector:new{3.3,6.98,2}},v={return project(0,u,0)},arrow tip={return {options="fill=black"}},draw options={return "draw=black,densely dotted,line width=.65pt"}]
 \ltdtappendcurve[uparams={return Vector:new{0,1,8}},v={return project(-u,3.3+3.7*u,0.7*u)},arrow tip={return {options="fill=red!70!black"}},draw options={return "draw=red!70!black,line width=.7pt"}]
 % 境界を前面の直前へ置き、隙間を作らず仕切りを明示する。
-\foreach \edge in {-0.5,0.5} {
-  \ltdtappendcurve[uparams={return Vector:new{-2.25,2.25,2}},v={return project(\edge,6.99,u)},draw options={return "draw=black!80,line width=.9pt"}]
+\foreach \edge in {-1.5,-0.5,0.5,1.5} {
+  \ltdtappendcurve[uparams={return Vector:new{-2.25,2.25,2}},v={return project(\edge,6.99,u)},draw options={return "draw=black!80,line width=.8pt"}]
+}
+\foreach \height in {-2.25,-2,2,2.25} {
+  \ltdtappendcurve[uparams={return Vector:new{-1.5,1.5,2}},v={return project(u,6.99,\height)},draw options={return "draw=black!80,line width=.8pt"}]
 }
 \ltdtdisplaysimplices
 % 物体を明示する引き出し線。信号線とは線幅・色を区別する。
@@ -69,12 +73,12 @@
 }
 \node[or gate US,logic,logic gate inputs=nnn,minimum height=1.6cm] (or) at (13.3,3.2) {};
 \node[anchor=south] at (13.3,4.15) {$G_2$};
-\node[and gate US,logic] (final) at (16,3.2) {};
+\node[and gate US,logic,anchor=input 1] (final) at (16,3.2) {};
 \draw[signal] (and1.output) -- (11.7,5.4) |- (or.input 1);
 \draw[signal] (and2.output) -- (or.input 2);
 \draw[signal] (and3.output) -- (11.7,1) |- (or.input 3);
-\draw[signal] (or.output) -- (14.6,3.2) |- (final.input 1);
-\draw[signal,->] (final.output) -- (18,3.2) node[anchor=west] {トリガー};
+\draw[signal] (or.output) -- (final.input 1);
+\draw[signal,->] (final.output) -- ++(1.5,0) node[anchor=west] {トリガー};
 
 % 6本の信号線。交差は白抜きし、接続点とは区別する。
 \foreach \j/\center in {1/-1,2/0,3/1} {
