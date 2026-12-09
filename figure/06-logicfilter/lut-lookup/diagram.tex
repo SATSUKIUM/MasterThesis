@@ -11,7 +11,7 @@
   % 実線矢印は状態遷移、破線矢印はLUTへの保存・参照。
   \node[draw=gray,rounded corners,align=left,inner sep=7pt]
     (preparation) at (0,-1.65)
-    {事前準備：全ビットパターンについて\\検出器0 $\land$ 検出器1を評価し、LUTへ保存};
+    {事前準備：全ビットパターンについて\\検出器$A$ $\land$ 検出器$B$を評価し、LUTへ保存};
   \draw[thick,dashed] (initialize.south) -- (preparation.north);
   \draw[->,thick,dashed] (preparation.south) -- (0,-3.7);
 

@@ -95,20 +95,20 @@ LogicFilterに期待される仕事は、実験を行うユーザーが設定し
 \subsubsection{従来版LogicFilterの実装}
 上記のアルゴリズムの従来版の実装について簡潔に述べる。実装の詳細はspadi-alliance/nestdaq-user-implのコミットハッシュ fc24bf4624a875047c513cb3419300d268878cbe にある。
 \subsubsubsection{ヒット情報の記録方法}
-LogicFilterは内部に、検出器のヒットの有無の情報を持つTimeRegionという名前の\lstinline|uint32_t|型の配列がある。その配列の要素1つ(\lstinline|uint32_t|型の\lstinline|TimeRegion[i]|)が4 nsのビンに対応し、その各ビットが検出器のヒットの有無に相当する（図\ref{fig:logicfilter-time-region-bits}）。このようなTimeRegionの要素に対して例えば検出器0と検出器1のANDの条件でコインシデンス判定を行う際は図\ref{fig:logicfilter-time-region-and}に示したように\lstinline|TimeRegion[i]|の下位2ビットがどちらも立っている場合にコインシデンスが成立しているとみなすことができる。
+LogicFilterは内部に、検出器のヒットの有無の情報を持つTimeRegionという名前の\lstinline|uint32_t|型の配列がある。その配列の要素1つ(\lstinline|uint32_t|型の\lstinline|TimeRegion[i]|)が4 nsのビンに対応し、その各ビットが検出器のヒットの有無に相当する（図\ref{fig:logicfilter-time-region-bits}）。このようなTimeRegionの要素に対して例えば検出器$A$と検出器$B$のANDの条件でコインシデンス判定を行う際は図\ref{fig:logicfilter-time-region-and}に示したように\lstinline|TimeRegion[i]|の下位2ビットがどちらも立っている場合にコインシデンスが成立しているとみなすことができる。
 % ↑IMEは「見なす」っていってるけど、「みなす」に統一したい
 
 \begin{figure}[H]
   \centering
   \makebox[\linewidth][c]{\resizebox{0.80\linewidth}{!}{\input{\subfix{../../figure/06-logicfilter/time-region-bits/diagram.tex}}}}
-  \caption[TimeRegionの各ビットと検出器ヒットの対応]{\texttt{TimeRegion[i]}の各ビットと検出器ヒットの対応例。例では検出器0と2に対応するビットが1、検出器1に対応するビットが0であり、TimeRegion[i]の担当する時間には検出器0と2のヒットがあったことを示す。}
+  \caption[TimeRegionの各ビットと検出器ヒットの対応]{\texttt{TimeRegion[i]}の各ビットと検出器ヒットの対応例。検出器$A$, $B$, $C$をそれぞれbit 0, 1, 2に対応させる。例では検出器$A$と$C$に対応するビットが1、検出器$B$に対応するビットが0であり、TimeRegion[i]の担当する時間には検出器$A$と$C$のヒットがあったことを示す。}
   \label{fig:logicfilter-time-region-bits}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \makebox[\linewidth][c]{\resizebox{0.95\linewidth}{!}{\input{\subfix{../../figure/06-logicfilter/time-region-and/diagram.tex}}}}
-  \caption[検出器0と検出器1のAND条件によるコインシデンス判定の例]{検出器0と検出器1のAND条件によるコインシデンス判定の例。\texttt{TimeRegion[5]}と\texttt{TimeRegion[7]}では片方のビットだけが1であるため不成立となり、\texttt{TimeRegion[6]}では両ビットが1であるため成立する。}
+  \caption[検出器$A$と検出器$B$のAND条件によるコインシデンス判定の例]{検出器$A$と検出器$B$のAND条件によるコインシデンス判定の例。\texttt{TimeRegion[5]}と\texttt{TimeRegion[7]}では片方のビットだけが1であるため不成立となり、\texttt{TimeRegion[6]}では両ビットが1であるため成立する。}
   \label{fig:logicfilter-time-region-and}
 \end{figure}
 
@@ -127,7 +127,7 @@ LogicFilterは内部に、検出器のヒットの有無の情報を持つTimeRe
 \subsubsubsection{LUT}
 TimeRegionに丸め込まれたヒット情報からコインシデンスの判定を行う処理について説明する。データ取得の開始前に、すべての入力ビットパターンに対して設定された論理式を満たすかどうか評価し、その結果をbool型のLUTに保存する。データ収集中には、\lstinline|TimeRegion[i]|に格納されたビット列を整数値として読み取り、その値をインデックスとしてLUTを参照することで、コインシデンスの成立可否を得る。このようにすれば、データ収集を行っている最中には各時間ビンについて論理式を繰り返し評価する必要がないため負荷が軽減される。
 
-図\ref{fig:logicfilter-lut-lookup}に、検出器0と検出器1のAND条件を用いた例を示す。ここでは入力は2信号なので$\mathrm{high/low}\times\mathrm{high/low}=2\times2$通りでLUTのサイズは4である。例えば、\lstinline|TimeRegion[6]|の値が二進数で$11$、すなわち整数値で3であれば\lstinline|LUT[3]|に保存された1を読み出し、コインシデンス成立と判定する。
+図\ref{fig:logicfilter-lut-lookup}に、検出器$A$と検出器$B$のAND条件を用いた例を示す。ここでは入力は2信号なので$\mathrm{high/low}\times\mathrm{high/low}=2\times2$通りでLUTのサイズは4である。例えば、\lstinline|TimeRegion[6]|の値が二進数で$11$、すなわち整数値で3であれば\lstinline|LUT[3]|に保存された1を読み出し、コインシデンス成立と判定する。
 
 \begin{figure}[H]
   \centering

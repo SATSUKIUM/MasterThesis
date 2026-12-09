@@ -1,6 +1,6 @@
 % 説明用のビットパターン。測定結果ではない。
 \begin{tikzpicture}[x=1cm,y=1cm,font=\small]
-  \node at (3,1.65) {判定条件：検出器0 $\land$ 検出器1};
+  \node at (3,1.65) {判定条件：検出器$A$ $\land$ 検出器$B$};
   \foreach \x/\bit in {0/31,2/2,3/1,4/0} {
     \node at (\x+0.5,0.95) {bit \bit};
   }
@@ -23,5 +23,5 @@
       \node[anchor=west] at (6,0.325) {\texttt{\zero} $\land$ \texttt{\one}：\result};
     \end{scope}
   }
-  \node at (3,-3) {bit 0：検出器0\qquad bit 1：検出器1};
+  \node at (3,-3) {bit 0：検出器$A$\qquad bit 1：検出器$B$};
 \end{tikzpicture}
