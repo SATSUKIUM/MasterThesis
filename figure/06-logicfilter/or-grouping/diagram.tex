@@ -7,6 +7,9 @@
         (\detector\offset) at (\offset+\x,0.5) {$\detector$};
     }
   }
+  % 各ヒットを既存のビット列へビット論理和で記録する。
+  \node at (5.2,-0.55) {\lstinline!|=!};
+  \node at (13.2,-0.55) {\lstinline!|=!};
   % 上位ビットを左へ、箱を隙間なく配置する。
   \foreach \x/\detector/\bit/\value in {1/D/3/0,2/C/2/1,3/B/1/0,4/A/0/1} {
     \ifnum\value=1
