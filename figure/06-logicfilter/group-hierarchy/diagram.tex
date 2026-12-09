@@ -5,6 +5,7 @@
 \definecolor{hierarchySignal}{HTML}{FFFFFF}
 \definecolor{hierarchyText}{HTML}{142E42}
 \definecolor{hierarchyBorder}{HTML}{454E54}
+\definecolor{hierarchyOperator}{HTML}{B6D7A5}
 \begin{tikzpicture}[x=1cm,y=1cm,font=\small,text=hierarchyText,
   signal/.style={draw=hierarchyBorder,fill=hierarchySignal,minimum width=0.8cm,minimum height=0.6cm,inner sep=1pt},
   subgroup/.style={draw=hierarchyBorder,fill=hierarchySubgroup,line width=0.6pt}]
@@ -15,8 +16,8 @@
     \node at (\center,3.2) {$G_\group$};
   }
   \node[signal] at (0.8,1.55) {$A$};
-  \node[draw=hierarchyBorder,circle,inner sep=2pt] at (2.2,1.55) {$\circ$};
-  \node[draw=hierarchyBorder,circle,inner sep=2pt] at (9.4,1.55) {$\circ$};
+  \node[draw=hierarchyBorder,fill=hierarchyOperator,circle,minimum size=0.85cm,inner sep=0pt,font=\Large] at (2.2,1.55) {$\star$};
+  \node[draw=hierarchyBorder,fill=hierarchyOperator,circle,minimum size=0.85cm,inner sep=0pt,font=\Large] at (9.4,1.55) {$\star$};
   \begin{scope}[xshift=0.7cm]
   % G2：2つの子箱と、その間のOR。
   \foreach \left/\center/\j in {2.45/3.675/1,5.3/6.525/2} {
@@ -43,8 +44,8 @@
   \node at (0.8,-0.6) {$G_1=\{A\}$};
   \node at (5.8,-0.6) {$G_2=\{S_1, S_2\}$};
   \node at (13.4,-0.6) {$G_3=\{C_1, C_2, S_3\}$};
-  \draw[hierarchyBorder] (0,-1.2) -- (16.8,-1.2);
-  \node at (8.4,-1.8) {グループ間の論理式を別に設定する};
-  \node at (8.4,-2.45) {記述例：$G_1\land(G_2\lor G_3)$};
+  \node at (5.8,-1.2) {$S_1=\{B_{1L}, B_{1R}\}$};
+  \node at (5.8,-1.8) {$S_2=\{B_{2L}, B_{2R}\}$};
+  \node at (13.4,-1.2) {$S_3=\{C_{3L}, C_{3R}\}$};
 \end{tikzpicture}
 \endgroup
