@@ -260,7 +260,7 @@ ORのグループ化は多数のセグメントをもつホドスコープにお
 この手法はつつホドスコープの両側読み出しのAND条件を組み込みつつLUTの要素数を抑える代わりに、サブグループ内の判定に必要な処理を追加するものであると言える。ORのグループ化・ANDのサブグループ化の概念を実装したLogicFilterを拡張版と呼ぶ。\footnote{マージされたらコミットハッシュを記載する。}
 
 \subsubsection{ORのグループ化、ANDのサブグループ化の記述方式}
-これらの拡張をしたLogicFilterに対して利用者がトリガーロジックを設定するインターフェースを開発した。従来版のシンプルなインターフェースについて説明した後に、拡張版のインターフェースとその利用方法について述べる。
+これらの拡張をしたLogicFilterに対して利用者がトリガーロジックを設定するインターフェースを開発した。従来版のインターフェースについて説明した後に、拡張版のインターフェースとその利用方法について述べる。
 
 従来版では、主に\lstinline|trigger-signals|, \lstinline|trigger-expression|という2つのパラメータを用いる。前者はトリガーに関与する信号の列挙であり、後者は信号の論理組み合わせ式を指定する。それらを介して以下のようにトリガー条件を与える。
 % これらはRedis上のLogicFilter用パラメータとして設定され、LogicFilterの\lstinline|InitTask|で設定オブジェクトから読み込まれる。
@@ -283,26 +283,56 @@ trigger-expression = 0 & (1 | 2 | 3)
 
 以上の従来版は、「どの信号を使うか・それらの論理組み合わせ式」のセットをパラメータとして与えていると言える。拡張版ではグループやサブグループといったラッパのはたらきを理解した上でパラメータを記述する方式へと変更した。
 
-利用者がトリガーロジックを記述する際に理解しておくべきことは次の通りである。トリガーロジックの論理式はグループ同士の論理組み合わせであること、その上で、グループに1つ以上の信号を所属させることである。
+拡張版では「どの信号がどのグループに属するか・グループ同士の論理組み合わせ式」のセットをパラメータとして与える。
 
-図\ref{fig:logicfilter-group-hierarchy}にグループに所属する信号の例を階層構造で示した。図の検出器$A$, $B$, $C$に対して「$A\land (B\lor C)$」のようなトリガーロジックを課す際には、従来版では図中の信号を用いたトリガーロジックを、各入力信号に対応する番号を用いて式\eqref{eq:logicfilter-expanded-hierarchy-trigger}の論理組み合わせを意識しつつ記述する。
+利用者がトリガーロジックを記述する際に理解しておくべきことは次の通りである。トリガーロジックの論理式はグループ同士の論理組み合わせであること、その上で、グループに1つ以上の信号を所属させることである。グループについての規則は以下の通りである。
+\begin{description}
+  \item[ORグループ]
+    信号やANDサブグループを1つ以上所属させることができる。所属するオブジェクトについてOR演算が適用される。
+  \item[ANDサブグループ]
+    信号を1つ以上所属させることができる。所属する信号についてAND演算が適用される。
+\end{description}
+
+従来版で式\eqref{eq:logicfilter-expanded-hierarchy-trigger}のような条件でトリガーを作る際、パラメータとしては\lstinline!0 & ((1 & 2) | (3 & 4) | 5 | 6 | (7 & 8))!という形式で、形を変えることなく与えていたのに対し、拡張版では図\ref{fig:logicfilter-group-hierarchy}のように信号がどのグループに所属するか定義した上で、グループ同士の論理組み合わせ式を式\eqref{eq:logicfilter-group-trigger}のように記述する。
+
 \begin{equation}\label{eq:logicfilter-expanded-hierarchy-trigger}
   A\land\bigl((B_{1L}\land B_{1R})\lor(B_{2L}\land B_{2R})\lor C_1\lor C_2\lor(C_{3L}\land C_{3R})\bigr)
 \end{equation}
 
-一方、拡張版では、図に示す所属関係によって$G_1=A$, $G_2=(B_{1L}\land B_{1R})\lor(B_{2L}\land B_{2R})$, $G_3=C_1\lor C_2\lor(C_{3L}\land C_{3R})$の論理値が定まるため、グループ間のトリガーロジックを$G_1\land(G_2\lor G_3)$と記述できる。
 
-
-
-% ANDサブグループ内の信号はAND、ORグループに直接所属する信号とサブグループの判定結果はORでまとめられる。
 \begin{figure}[H]
   \centering
   \makebox[\linewidth][c]{\resizebox{0.95\linewidth}{!}{\input{\subfix{../../figure/06-logicfilter/group-hierarchy/diagram.tex}}}}
-  \caption[信号とグループの階層構造]{信号とグループの階層構造の例。記号$G_j$はORグループ(ライトグレイ)、$S_j$はANDサブグループ(グレイ)を表す。白い箱は入力信号を表し、箱の包含が所属関係に対応する。各グループとサブグループの所属メンバーを図の下に集合で示す。グループ間の薄緑色の丸内の$\star$は、特定の演算を表すものではなく、論理演算子を設定する位置を示す。例えば、グループ間のトリガーロジックを$G_1\land(G_2\lor G_3)$と記述できる。\footnote{この図と式のビジュライザがパラメータが間違ってないかの検証に非常に有用な気がする。後で適当にGUIのビジュライザ作りたい。}}
+  \caption[信号とグループの階層構造]{信号とグループの階層構造の例。記号$G_j$はORグループ(ライトグレイ)、$S_j$はANDサブグループ(グレイ)を表す。白い箱は入力信号を表し、箱の包含が所属関係に対応する。各グループとサブグループの所属メンバーを図の下に集合で示す。グループ間の薄緑色の丸内の$\star$は、特定の演算を表すものではなく、論理演算子を設定する位置を示す。\footnote{この図と式のビジュライザがパラメータが間違ってないかの検証に非常に有用な気がする。後で適当にGUIのビジュライザ作りたい。}}
   \label{fig:logicfilter-group-hierarchy}
 \end{figure}
+\begin{equation}\label{eq:logicfilter-group-trigger}
+  G_1\land(G_2\lor G_3)
+\end{equation}
 
 拡張版では、主に\lstinline|trigger-signals|, \lstinline|trigger-expression|の2つのパラメータを介して以下のようにトリガー条件を与える。
+\begin{description}
+  \item[\texttt{trigger-signals}]
+    従来版の信号定義の先頭に、所属先を指定する項目を追加する。ORグループに直接所属する信号は\lstinline|(group IP channel offset)|、ANDサブグループに所属する信号は\lstinline|(group-subgroup IP channel offset)|の形式で記述する。ここで、\lstinline|group|はORグループ番号、\lstinline|subgroup|はそのORグループ内のANDサブグループ番号であり、両者を半角ハイフンで区切る。\lstinline|IP|, \lstinline|channel|, \lstinline|offset|の意味は従来版と同じである。各項目と、信号を表す括弧の組は、それぞれ半角スペースで区切る。同じグループ番号だけを指定した信号は同じORグループに所属する、同じグループ番号とサブグループ番号の組を指定した信号は同じANDサブグループに所属する。
+  \item[\texttt{trigger-expression}]
+    演算子と、中置記法・逆ポーランド記法の構文は従来版と同じである。ただし、論理式に記述する番号は、信号の列挙順ではなく、\lstinline|trigger-signals|で指定したORグループ番号を指す。例えば、\lstinline!0 & (1 | 2)!は、ORグループ0と、ORグループ1または2のAND条件を表す。
+\end{description}
+
+図\ref{fig:logicfilter-group-hierarchy}の所属関係と式\eqref{eq:logicfilter-group-trigger}の条件は、例えば次の設定値で表現できる。ここでは、図中の$G_1$, $G_2$, $G_3$にグループ番号0, 1, 2を割り当てる。また、$S_1$, $S_2$をグループ1内のサブグループ0, 1、$S_3$をグループ2内のサブグループ0とする。\footnote{信号$A$, $B_{1L}$, $B_{1R}$, $B_{2L}$, $B_{2R}$, $C_1$, $C_2$, $C_{3L}$, $C_{3R}$には、それぞれ同じフロントエンドモジュールのチャンネル0から8を割り当て、時間オフセットはすべて0とした。}
+\begin{lstlisting}[basicstyle=\small\ttfamily,numbers=none]
+trigger-signals = (0   0xc0a802a9 0 0)
+                 (1-0 0xc0a802a9 1 0)
+                 (1-0 0xc0a802a9 2 0)
+                 (1-1 0xc0a802a9 3 0)
+                 (1-1 0xc0a802a9 4 0)
+                 (2   0xc0a802a9 5 0)
+                 (2   0xc0a802a9 6 0)
+                 (2-0 0xc0a802a9 7 0)
+                 (2-0 0xc0a802a9 8 0)
+trigger-expression = 0 & (1 | 2)
+\end{lstlisting}
+上の例では、\lstinline|trigger-signals|の値を見やすさのため信号ごとに改行して示したが、設定時には括弧の組を半角スペースで区切った1つの文字列として与える。\lstinline|1-0|の2信号が$S_1$、\lstinline|1-1|の2信号が$S_2$を構成し、両サブグループの判定結果は同じグループ1にまとめられる。グループ2では、直接所属する$C_1$, $C_2$と、\lstinline|2-0|で指定した$S_3$の判定結果がORでまとめられる。
+
 
 
 
