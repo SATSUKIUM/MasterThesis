@@ -1,0 +1,61 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{luatexja-fontspec}
+\setmainfont{TeX Gyre Termes}
+\setmainjfont{HaranoAjiMincho-Regular}
+\usepackage{amsmath}
+\usepackage{lua-tikz3dtools}
+\begin{document}
+\begin{tikzpicture}[font=\fontsize{10}{12}\selectfont]
+% Orthographic view: beam y points toward the upper right.
+\ltdtsetobject[name={return "project"},object={
+  return function(x,y,z)
+    return Vector:new{x+0.7*y,z+0.45*y,0.7*x-y+0.45*z,1}
+  end
+}]
+% Closed cuboids are tessellated, clipped and depth-sorted by the renderer.
+\newcommand{\detectorbox}[7]{%
+  \ltdtappendsolid[
+    uparams={return Vector:new{#1,#2,2}},
+    vparams={return Vector:new{#3,#4,2}},
+    wparams={return Vector:new{#5,#6,2}},
+    v={return project(u,v,w)},
+    fill options={return "fill=#7,draw=none"}
+  ]%
+  % Edges participate in the same occlusion calculation as the faces.
+  \foreach \a in {#1,#2} {\foreach \b in {#3,#4} {
+    \ltdtappendcurve[uparams={return Vector:new{#5,#6,2}},v={return project(\a,\b,u)},draw options={return "draw=black!65,line width=.35pt"}]
+  }}%
+  \foreach \a in {#1,#2} {\foreach \b in {#5,#6} {
+    \ltdtappendcurve[uparams={return Vector:new{#3,#4,2}},v={return project(\a,u,\b)},draw options={return "draw=black!65,line width=.35pt"}]
+  }}%
+  \foreach \a in {#3,#4} {\foreach \b in {#5,#6} {
+    \ltdtappendcurve[uparams={return Vector:new{#1,#2,2}},v={return project(u,\a,\b)},draw options={return "draw=black!65,line width=.35pt"}]
+  }}%
+}
+% Reference detector, target, adjacent vertical scintillator strips, end sensors.
+\detectorbox{-0.65}{0.65}{-0.08}{0.08}{-0.75}{0.75}{green!20}
+\detectorbox{-0.12}{0.12}{3.18}{3.42}{-0.18}{0.18}{gray!50}
+\foreach \center in {-1,0,1} {
+  \pgfmathsetmacro{\leftedge}{\center-0.5}
+  \pgfmathsetmacro{\rightedge}{\center+0.5}
+  \detectorbox{\leftedge}{\rightedge}{7}{7.2}{-2}{2}{blue!18}
+  \detectorbox{\leftedge}{\rightedge}{7}{7.2}{2}{2.25}{orange!35}
+  \detectorbox{\leftedge}{\rightedge}{7}{7.2}{-2.25}{-2}{orange!35}
+}
+% Beam and example track are also occluded by the solids.
+\ltdtappendcurve[uparams={return Vector:new{-2,6.98,16}},v={return project(0,u,0)},arrow tip={return {options="fill=black"}},draw options={return "draw=black,line width=.65pt"}]
+\ltdtappendcurve[uparams={return Vector:new{0,1,8}},v={return project(-u,3.3+3.7*u,0.7*u)},arrow tip={return {options="fill=red!70!black"}},draw options={return "draw=red!70!black,line width=.7pt"}]
+\ltdtdisplaysimplices
+% Labels are screen-facing annotations, kept outside detector silhouettes.
+\node[anchor=east] at (-0.8,-0.45) {ビーム};
+\node[anchor=south] at (0.2,1.05) {リファレンス検出器$A$};
+\node[anchor=north west] at (2.55,1.05) {標的};
+\node[anchor=south east,text=red!70!black] at (2.9,2.7) {散乱粒子};
+\node[anchor=south] at (4.97,6.4) {散乱ホドスコープ};
+\foreach \j/\center in {1/-1,2/0,3/1} {
+  \node[anchor=south] at (\center+4.9,5.65) {$B_{\j L}$};
+  \node[anchor=north] at (\center+4.9,0.65) {$B_{\j R}$};
+}
+\path (-2.7,-1.2) rectangle (7.1,6.9);
+\end{tikzpicture}
+\end{document}
