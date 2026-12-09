@@ -98,7 +98,8 @@
 
 
 % 各節の図表を次の節へ持ち越さない。必ず見出しより前で区切る。
-% sectionはplaceins[section]が担当する。
+% 章（section）は図表を出し切ってから新しいページで始める。
+\AddToHook{cmd/section/before}{\clearpage}
 \AddToHook{cmd/subsection/before}{\FloatBarrier}
 \AddToHook{cmd/subsubsection/before}{\FloatBarrier}
 \AddToHook{cmd/subsubsubsection/before}{\FloatBarrier}
