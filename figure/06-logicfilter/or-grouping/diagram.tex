@@ -19,9 +19,8 @@
     \draw[->] (\detector0.south) -- (old\detector);
   }
   \node[anchor=east] at (0.8,-1.675) {\texttt{TimeRegion[i]}};
-  \node at (3,-3.05) {4ビットをインデックスに使用};
   \draw[->,thick] (3,-3.35) -- (3,-3.9);
-  \node at (3,-4.35) {$A\land(B\lor C\lor D)$};
+  \node at (3,-4.35) {LUT: $A\land(B\lor C\lor D)$};
   % LUT：整数・二進数のインデックスと、その判定値を1行ずつ示す。
   \node at (2.6,-4.95) {インデックス};
   \node at (4.8,-4.95) {値};
@@ -52,7 +51,6 @@
     \node at (2.6,\y) {$\address\ (= (\bits)_2)$};
     \node at (4.8,\y) {\texttt{\value}};
   }
-  \node at (3.45,-17) {LUT：$2^4=16$要素};
   % B,C,Dがbit 1を共有。A=1、B OR C OR D=1の例。
   \foreach \x/\bit in {10/1,11/0} {
     \fill[blue!15] (\x,-2) rectangle +(1,0.65);
@@ -62,12 +60,12 @@
   }
   \node[anchor=east] at (9.8,-1.675) {\texttt{TimeRegion[i]}};
   \draw[->] (A8.south) -- (11.5,-1.35);
-  \foreach \detector in {B,C,D} {
-    \draw[->] (\detector8.south) -- (10.5,-1.35);
+  \foreach \detector/\target in {D/10.2,C/10.5,B/10.8} {
+    \draw[->] (\detector8.south) -- (\target,-1.35);
   }
   \node at (11,-3.05) {$G=B\lor C\lor D$};
   \draw[->,thick] (11,-3.35) -- (11,-3.9);
-  \node at (11,-4.35) {$A\land G$};
+  \node at (11,-4.35) {LUT: $A\land G$};
   \node at (10.6,-4.95) {インデックス};
   \node at (12.8,-4.95) {値};
   \foreach \address/\bits/\value [count=\row from 0] in {
@@ -81,5 +79,4 @@
     \node at (10.6,\y) {$\address\ (= (\bits)_2)$};
     \node at (12.8,\y) {\texttt{\value}};
   }
-  \node at (11.45,-8.7) {LUT：$2^2=4$要素};
 \end{tikzpicture}
