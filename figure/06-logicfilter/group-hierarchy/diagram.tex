@@ -1,0 +1,26 @@
+% 所属関係を示す説明用の例。箱の包含は信号の所属を表す。
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  signal/.style={draw,fill=white,minimum width=1.15cm,minimum height=0.6cm},
+  subgroup/.style={draw,fill=orange!12,line width=0.6pt}]
+  \foreach \offset/\group in {0/1,4.8/2,9.6/3} {
+    \filldraw[fill=blue!8,draw=black,line width=0.8pt]
+      (\offset,0) rectangle +(4.2,4.8);
+    \node at (\offset+2.1,4.35) {ORグループ$G_\group$};
+  }
+  % 単一信号を直接所属させる例。
+  \node[signal] at (2.1,2.4) {$A$};
+  % 2つのANDサブグループを所属させる例。
+  \foreach \top/\j in {3.7/1,1.9/2} {
+    \draw[subgroup] (5.15,\top-1.45) rectangle (8.65,\top);
+    \node at (6.9,\top-0.35) {ANDサブグループ$S_\j$};
+    \node[signal] at (6.05,\top-1.0) {$B_{\j L}$};
+    \node[signal] at (7.75,\top-1.0) {$B_{\j R}$};
+  }
+  % 直接所属する信号とANDサブグループを混在させる例。
+  \node[signal] at (10.85,3.15) {$C_1$};
+  \node[signal] at (12.55,3.15) {$C_2$};
+  \draw[subgroup] (9.95,0.45) rectangle (13.45,1.9);
+  \node at (11.7,1.55) {ANDサブグループ$S_3$};
+  \node[signal] at (10.85,0.9) {$C_{3L}$};
+  \node[signal] at (12.55,0.9) {$C_{3R}$};
+\end{tikzpicture}
