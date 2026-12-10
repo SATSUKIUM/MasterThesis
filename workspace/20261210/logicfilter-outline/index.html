@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>第6章 LogicFilterの掲載項目</title>
+<h1>第6章 LogicFilterの掲載項目</h1>
+<p>2026-12-10。第6章のToDoの初段として、指定の研究会スライドと参照先の測定記録を調べ、GPU実装, 評価方法, 測定結果, MARQへの適用と考察の掲載候補を原稿の執筆メモにまとめた。本文の執筆、再作図、論文PDFの生成は未着手。</p>
+<p><a href="../../../src/subfiles/06-evaluate-LogicFilter-with-T103-data.tex">第6章のTeX原稿</a>　<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/slides/index.html">指定の発表資料</a></p>
+
+<h2>発表資料と測定記録の対応</h2>
+<ul>
+  <li>P5・P8–10、補足B43・B45・B46。GPUへの処理の割り振り、時刻一覧への集約、Scan/Clearの融合と転送の変更。実装比較ではスライドのA（比較に用いたCPU実装）と第6章前半の「従来版」（機能拡張前のコミット）を区別する。<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261127-gpu-coincidence-overview/index.html">GPU処理の模式図</a>、<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261128-packed-h2d-refresh/index.html">一括転送・対象STF比較</a></li>
+  <li>P6–10・P13、補足B1・B2・B13・B25・B26。T103結合入力と修正済みトリガーの条件、処理時間の測定境界、単一プロセスの比較、TFごとの入力サイズと処理時間、処理内訳。P7の実装比較、P13の散布図、P10の詳細計測は別系列として扱う。<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261120-correct-ltof-merged100k/index.html">T103入力・トリガー検証</a>、<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261126-exclude-poll/index.html">測定境界と集計</a>、<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261126-fused-file-not-sink8/index.html#single-fused-scatter">散布図の測定条件</a>、<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261126-gpu3-stage-profile/index.html">別RUNの処理内訳</a></li>
+  <li>P11、補足B7–B11。8索引方式リプレイヤー、8 FileNotSinkを使った並列測定は全STF一括転送版の系列。各LogicFilterの処理率の和と実経過時間での入力レートを区別する。P11の注記の増減率は表と一致しない。元CSVから計算すると、1 GPUの4→5プロセスは約2.45%減、2 GPUの8→10プロセスは約2.10%減。<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261126-fused-file-not-sink8/index.html#results">測定条件・集計表</a>、<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261126-fused-file-not-sink8/data/results.csv">並列測定の元CSV</a></li>
+  <li>P14–15。ANDサブグループ数の依存性と仮想データレート依存性。前者は入力も変更した系列と入出力を固定した系列、後者は全検出器とUTOF/LTOFの選択系列を区別する。<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261125-subgroups120/index.html#subgroups">サブグループ増加試験</a>、<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261126-exclude-poll/index.html">仮想増量の集計・出典</a></li>
+  <li>P16–19、補足B35・B37–B40。MARQ相当の仮想入力、NUMA固定、転送対象の限定、計算資源の見積もり。単一プロセスの処理率から得た見積もりと、本番レートでの連続処理能力を区別する。T103の並列測定とは入力・実装が異なる。<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261126-marq-cooled-rich/index.html">仮想配線・ヒット生成条件</a>、<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261126-marq-numa0/index.html">NUMA・対象STF比較</a></li>
+</ul>
+<p>本文用の図は、処理フロー, 入力サイズ依存, 並列度依存, サブグループ数・仮想レート依存, MARQ仮想入力の処理時間分布を候補とする。比較図の採用時に集計元と条件を記録し、測定データから再作図する。<a href="../../../docs/figure-guidelines.html">図制作方針</a></p>
+</html>
