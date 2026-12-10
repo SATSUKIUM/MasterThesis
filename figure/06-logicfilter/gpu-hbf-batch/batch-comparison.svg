@@ -78,7 +78,7 @@
     <rect class="interval one" x="27" y="354" width="256" height="56" rx="8"/>
     <text x="155" y="389">区間 1 のHBFを集める</text>
     <path class="arrow" d="M285 382H425"/>
-    <text x="350" y="373">H2D</text>
+    <text x="350" y="373">H2D転送</text>
     <rect class="interval one" x="427" y="354" width="240" height="56" rx="8"/>
     <text x="547" y="390">Mark → Scan</text>
     <path class="return" d="M547 416V445H155V465"/>
@@ -87,7 +87,7 @@
     <rect class="interval two" x="27" y="469" width="256" height="56" rx="8"/>
     <text x="155" y="504">区間 2 のHBFを集める</text>
     <path class="arrow" d="M285 497H425"/>
-    <text x="350" y="488">H2D</text>
+    <text x="350" y="488">H2D転送</text>
     <rect class="interval two" x="427" y="469" width="240" height="56" rx="8"/>
     <text x="547" y="505">Mark → Scan</text>
     <path class="return" d="M547 531V560H155V580"/>
@@ -96,7 +96,7 @@
     <rect class="interval three" x="27" y="584" width="256" height="56" rx="8"/>
     <text x="155" y="619">区間 3 のHBFを集める</text>
     <path class="arrow" d="M285 612H425"/>
-    <text x="350" y="603">H2D</text>
+    <text x="350" y="603">H2D転送</text>
     <rect class="interval three" x="427" y="584" width="240" height="56" rx="8"/>
     <text x="547" y="620">Mark → Scan</text>
     <path class="return" d="M547 646V675H155V695"/>
@@ -105,7 +105,7 @@
     <rect class="interval four" x="27" y="699" width="256" height="56" rx="8"/>
     <text x="155" y="734">区間 4 のHBFを集める</text>
     <path class="arrow" d="M285 727H425"/>
-    <text x="350" y="718">H2D</text>
+    <text x="350" y="718">H2D転送</text>
     <rect class="interval four" x="427" y="699" width="240" height="56" rx="8"/>
     <text x="547" y="735">Mark → Scan</text>
     <path class="return" d="M547 761V790H155V810"/>
@@ -131,7 +131,7 @@
     <text x="213.5" y="484">区間 4</text>
 
     <path class="arrow" d="M285 390H425"/>
-    <text x="350" y="381">H2D</text>
+    <text x="350" y="381">H2D転送</text>
     <rect class="step" x="427" y="364" width="240" height="52" rx="8"/>
     <text x="547" y="398">4区間分の Mark</text>
     <path class="arrow" d="M547 418V477"/>
