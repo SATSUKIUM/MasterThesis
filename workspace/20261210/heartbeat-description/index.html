@@ -6,4 +6,5 @@
 <p>2026年12月10日。第4章の「ハードウェア」節の執筆メモに、ヒット列とHBDの並び、および同期したフロントエンド間での時間区間の対応付けを追記した。本文ではHBDとHBF、フレーム番号とTDCの相対時刻を使った時刻の再構成を説明し、NestDAQでのデータ形式は付録を参照した。</p>
 <p>方式の原理には<a href="https://doi.org/10.1093/ptep/ptab128">Hondaらの開発論文</a>を引用した。ハートビートの実装の根拠を開発元のAMANEQ User Guideに差し替えた。HBDとフレーム番号の仕様は<a href="https://spadi-alliance.rcnp.osaka-u.ac.jp/ug-amaneq/firmware/strlrtdc/strlrtdc/#heartbeat-delimiter-category">Str-LRTDCのデータ形式</a>、時刻同期と周期は<a href="https://spadi-alliance.rcnp.osaka-u.ac.jp/ug-amaneq/synchronization/sync/#laccp">SynchronizationのLACCP節</a>を参照した。周期の524.288 µsは、同ガイドに記載された125 MHzと16ビットカウンタから算出した。</p>
 <p>「ハートビート方式と呼ぶ」の出典として、Hondaらの論文第2.1節から、TDCデータ列に区切りを挿入してフレームの末尾を示す一文を執筆メモに引用した。ハートビート信号と区切りデータの役割を説明した。</p>
+<p>共通クロックを基準にデータ列を一定の時間区間に分ける実装例として、<a href="https://doi.org/10.15120/GSI-2023-00739">CBMのオンラインシステム技術設計報告書</a>の付録B.4と、<a href="https://doi.org/10.1088/1748-0221/19/05/P05062">ALICEのアップグレード論文</a>の第2.1節を本文と執筆メモに引用した。執筆メモにはCBMのGET4のepoch messageとALICEのheartbeat frameの時間幅を記載した。</p>
 </html>
