@@ -352,14 +352,14 @@ LogicFilterはそのデータ処理を\ref{}で述べた\footnote{まだ書い�
   \label{fig:logicfilter-gpu-coincidence-overview}
 \end{figure}
 
-\subsubsubsection{トリガー処理の順序}
-LogicFilterはTimeFrame（TF）を受信し、各フロントエンド（FEE）のSubTimeFrame（STF）から、同じ時間区間に対応するHeartbeat Frame（HBF）のデータを集める。TF, STF, HBFのデータ構造は付録の\ref{sec:nestdaq-dataformat}節に示す。本評価では、カーネル起動とデバイスからの結果回収に伴うオーバーヘッドを抑えるため、1~TFに含まれる4ハートビート分を一つのバッチとして処理した。デバイス側には時間区間ごとに別々のTimeRegionとSubTimeRegionを確保し、コインシデンスを区間ごとに判定する。
+\subsubsubsection{トリガー処理のワークフロー}
+LogicFilterはTimeFrame（TF）を受信し、各フロントエンド（FEE）のSubTimeFrame（STF）から、同じ時間区間に対応するHeartbeat Frame（HBF）のデータを集める。TF, STF, HBFのデータ構造は付録の\ref{sec:nestdaq-dataformat}節に示す。本評価では、カーネル起動とデバイスからの結果回収に伴うオーバーヘッドを抑えるため、図\ref{fig:logicfilter-gpu-tf-structure}にある1~TFに含まれる4ハートビート区間分を一つのバッチとして処理した。デバイス側には時間区間ごとに別々のTimeRegionとSubTimeRegionを確保し、コインシデンスを区間ごとに判定する。
 
-図\ref{fig:logicfilter-gpu-hbf-batch}に4つのハートビート区間を個別に処理する場合と、実装Cで1バッチにまとめて処理する場合を示す。
+図\ref{fig:logicfilter-gpu-hbf-batch}にトリガー処理のワークフローを示す。個別処理では区間ごとにDAQワードとdescriptorを転送し、MarkとScanを実行して、結果の受け取りが完了してから次の区間に進む。実装Cでは4区間を1バッチにまとめ、Markを1回起動し、4区間分の結果をまとめて受け取る。どちらの場合も、コインシデンス判定は区間ごとに行う。
 \begin{figure}[H]
   \centering
   \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/06-logicfilter/gpu-hbf-batch/batch-comparison.pdf}}}
-  \caption[ハートビート区間の個別処理とバッチ処理の順序図]{ハートビート区間の個別処理とバッチ処理の順序図。個別処理では区間ごとにDAQワードとdescriptorを転送し、MarkとScanを実行して、結果の受け取りが完了してから次の区間に進む。実装Cでは4区間を1バッチにまとめ、Markを1回起動し、4区間分の結果をまとめて受け取る。どちらの場合も、コインシデンス判定は区間ごとに行う。}
+  \caption[ハートビート区間の個別処理とバッチ処理の順序図]{ハートビート区間の個別処理とバッチ処理の順序図。}
   \label{fig:logicfilter-gpu-hbf-batch}
 \end{figure}
 
@@ -369,6 +369,10 @@ LogicFilterはTimeFrame（TF）を受信し、各フロントエンド（FEE）�
   \caption[4ハートビート区間を含むTFの構造]{4ハートビート区間を含むTFの構造。各FEEのSTFは、区間ごとに1つのHBFを含む。同じ区間のHBFを複数のSTFから集め、コインシデンス判定に用いる。}
   \label{fig:logicfilter-gpu-tf-structure}
 \end{figure}
+
+実装Cでは、DAQワード列をLogicFilterの受信バッファからGPU上の連続したバッファのFEEと時間区間の組に対応する所定の位置へ\texttt{cudaMemcpyAsync()}でHBFごとに個別に転送する。
+
+入力転送方式の比較に用いた構成では、39台のFEEと4ハートビート区間分に対応するワード列を1~TFあたり156回に分けて転送した。ホストは各ワード列について、転送先の先頭位置とワード数, フロントエンドのIDとTDC形式, 担当する最初のCUDAブロックの番号, バッチ内の時間区間の番号を記述子に記録し、記述子の配列もGPUへ転送する。
 
 \begin{writingmemo}[実装Cで集めるHBFとH2D転送の内容]
   \begin{itemize}
@@ -395,8 +399,6 @@ LogicFilterはTimeFrame（TF）を受信し、各フロントエンド（FEE）�
     この位置のワードからチャンネル番号と時刻を読み、FEEのIDとチャンネル番号でチャンネルマップを参照する。\texttt{hbfIndex}は更新する時間区間の配列を選ぶ。
   \end{itemize}
 \end{writingmemo}
-
-実装Cでは、FEEと時間区間の組に対応する各HBFのワード列を、受信バッファからGPU上の連続したバッファの所定の位置へ\texttt{cudaMemcpyAsync}で個別に転送する。入力転送方式の比較に用いた構成では、39台のFEEと4ハートビート分に対応するワード列を、1~TFあたり156回に分けて転送した。ホストは各ワード列について、転送先の先頭位置とワード数, フロントエンドのIDとTDC形式, 担当する最初のCUDAブロックの番号, バッチ内の時間区間の番号を記述子に記録し、記述子の配列もGPUへ転送する。一連の転送とMarkを同じCUDAストリームに登録し、バッチ全体のMarkを1回のカーネル起動で実行する。
 
 \subsubsubsection{GPUでのMarkとScan}
 Markでは、各スレッドが記述子を基に担当するDAQワードを読み出す。ワードがヒットデータであれば、チャンネル番号とヒット時刻を取り出し、チャンネルマップから所属グループと時刻補正を求める。補正後のヒット時刻に対応する範囲のビンについて、TimeRegionでは対応ビットを立て、SubTimeRegionでは対応ビットを落とす。複数のスレッドが同じビンを更新する場合は、アトミックなビット演算で各更新を反映する。
