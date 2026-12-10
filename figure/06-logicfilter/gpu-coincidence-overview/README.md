@@ -1,6 +1,6 @@
 # 実装Cのコインシデンス判定の模式図
 
-計測システム研究会2026発表資料の `slides/index.html` にあるスライド5「GPUでのコインシデンス判定」の図を使用した。検出器A・Bを例にした概念図で、測定値は含まない。
+計測システム研究会2026発表資料の改訂版 `slides/revision-20261128.html` にあるスライド6「GPUでのコインシデンス判定」の図を使用した。検出器A・Bを例にした概念図で、測定値は含まない。改訂版と旧版の対応するスライドは同一のSVGを参照する。
 
 - 原本 `workspace/20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261127-gpu-coincidence-overview/image/gpu-coincidence-overview.svg`
 - 原本SVGのSHA-256 `48cb586de4807717188fc03070affdd4cc41f11c334c59bd502d9a71160fdeff`
