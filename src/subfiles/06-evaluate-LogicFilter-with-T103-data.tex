@@ -333,11 +333,7 @@ trigger-expression = 0 & (1 | 2)
 \end{lstlisting}
 上の例では、\lstinline|trigger-signals|の値を見やすさのため信号ごとに改行して示したが、設定時には括弧の組を半角スペースで区切った1つの文字列として与える。\lstinline|1-0|の2信号が$S_1$、\lstinline|1-1|の2信号が$S_2$を構成し、両サブグループの判定結果は同じグループ1にまとめられる。グループ2では、直接所属する$C_1$, $C_2$と、\lstinline|2-0|で指定した$S_3$の判定結果がORでまとめられる。
 
-
-
-
-
-\subsection{GPUを用いたLogicFilterの実装}
+\subsection{LogicFilterのGPUオフロードによる処理性能の改善}
 \label{sec:logicfilter-gpu}
 % 実装と各測定系列の出典は workspace/20261210/logicfilter-draft/index.html を参照。
 % 発表原稿と発表後の議論からの追記は workspace/20261210/logicfilter-talk-discussion/index.html を参照。
