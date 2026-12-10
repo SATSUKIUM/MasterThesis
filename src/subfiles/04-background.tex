@@ -80,4 +80,7 @@ MARQスペクトロメータのデータ収集システムには連続読み出�
 \end{itemize}
 \end{writingmemo}
 \subsection{NestDAQ上に実装できるオンラインフィルタ}
+\begin{writingmemo}[ここに配置するオンラインフィルターの全体像]
+  TFを受け取ったLogicFilterがコインシデンス時刻を求め、TimeFrameSlicerがその時刻を基準にイベントパケットを切り出し、High Level Filterが選別する流れを説明する。TF, STF, HBFの詳細は付録の\ref{sec:nestdaq-dataformat}節を参照し、LogicFilter内部の処理は第\ref{sec:LogicFilter}章につなぐ。
+\end{writingmemo}
 \end{document}

@@ -30,7 +30,7 @@
   \begin{itemize}
     \item それぞれの結果
   \end{itemize}
-  \item 本番ビームレートへのスケーリングと必要な計算資源
+  \item T103の評価から見えた負荷の要因を考察し、第\ref{sec:methods}章のE50への適用につなぐ。
 \end{itemize}
 \end{writingmemo}
 
@@ -339,7 +339,7 @@ trigger-expression = 0 & (1 | 2)
 
 \subsection{GPUを用いたLogicFilterの実装}
 % 発表資料と各測定系列の出典は workspace/20261210/logicfilter-outline/index.html を参照。
-\begin{writingmemo}[第6章後半の掲載項目]
+\begin{writingmemo}[GPUオフロード節に配置する内容]
   \begin{itemize}
     \item GPUオフロードの実装と最適化
       \begin{itemize}
@@ -347,37 +347,75 @@ trigger-expression = 0 & (1 | 2)
         \item TDCワード単位のMark、時間ビン単位のANDサブグループ判定と立ち上がり検出、累積和による書き込み位置の決定と時刻一覧への集約を説明する。
         \item 評価する実装を表にまとめる。CPUの拡張版とSubTimeRegionのScan/Clearを融合した版、GPUの分割転送版と全STFの一括転送版、トリガー対象STFに絞る版を区別する。一括転送ではホストの連続バッファへの詰め直しとページ固定メモリを説明する。
       \end{itemize}
-    \item 処理性能の評価方法
-      \begin{itemize}
-        \item T103の結合入力、TFの長さと取得時のデータレート、UTOFとLTOFの同一セグメント両端を用いるトリガー条件を記載する。サーバー仕様は付録Bを参照する。CPU版とGPU版のトリガー時刻列の一致を照合した条件も示す。
-        \item $T_{\mathrm{proc}}$の計測境界を示す。受信とPoll/routingを含む送信ブロックを除き、処理率は総入力バイト数を$T_{\mathrm{proc}}$の総和で割る。詳細計測の区間、GPU使用率、実経過時間でのレートもそれぞれ定義する。
-        \item 単一プロセスの実装比較、TFごとの入力サイズ依存、ANDサブグループ数の変更、ヒット複製による仮想増量、複数LogicFilter・複数GPUの各測定について、入力, TF数, プロセス構成, GPU割当て, RUN回数を明記する。並列測定では索引方式リプレイヤーとFileNotSinkを採用した理由を説明する。
-      \end{itemize}
-    \item 測定結果
-      \begin{itemize}
-        \item 単一プロセスのCPU/GPU比較表と、入力サイズに対する処理時間の散布図を掲載する。Scan/Clear融合、一括H2D転送、対象STFの選別それぞれの効果を対応する条件で比較する。詳細計測の内訳ではホストとGPUの計測区間の重なりを示す。
-        \item ANDサブグループ数の依存性では、仮想入力も変える測定と入出力を固定して有効数だけ変える測定を区別する。仮想増量では、全検出器とUTOF/LTOFのみを増やした場合を比較する。
-        \item 複数プロセスでは1 GPUと2 GPUの系列を示し、各LogicFilterの処理率の合計とGPU使用率から処理率が頭打ちになる条件を確認する。増減率は元の集計表から算出する。
-      \end{itemize}
-    \item MARQへの適用と考察
-      \begin{itemize}
-        \item 仮想配線と$T0\land(\mathrm{FTOF}\lor\mathrm{RPC})$の条件、ヒット・ノイズレートの仮定、連続spill-onでの入力レートを示す。T103のヒット複製による増量試験とは別の入力であることを明示する。
-        \item 仮想入力でのNUMAノード固定の前後を比較し、同じNUMA条件で全STF転送と対象STF転送の処理時間、詰め直し量、H2Dの内訳を比較する。
-        \item TFの生成間隔と単一LogicFilterの処理時間から必要な並列度の目安を求める。実際に本番レートを継続処理できるかは、入力供給と送出を含め、複数LogicFilter・複数GPUを用いた検証が必要である。各条件1 RUNであることと、仮想入力の仮定を考察に含める。
-      \end{itemize}
   \end{itemize}
 \end{writingmemo}
 
 \subsection{処理性能の評価方法}
+\begin{writingmemo}[評価方法に配置する共通条件]
+  \begin{itemize}
+    \item 入力データとトリガー条件
+      \begin{itemize}
+        \item T103の実験設定は第\ref{sec:hlf-evaluation}章の評価方法を参照し、ここで使った結合入力、TFの長さ、入力レートの集計条件を示す。
+        \item UTOFの両端とLTOFの同一セグメント両端を使うトリガー条件、およびCPU版とGPU版のトリガー時刻列を照合した測定条件を示す。
+      \end{itemize}
+    \item 計算機と評価指標
+      \begin{itemize}
+        \item marq04の構成は付録\ref{sec:appendixB}の表\ref{tab:environment-marq04}を参照し、使用GPUとNUMA固定の有無は各測定条件に記載する。
+        \item $T_{\mathrm{proc}}$の計測境界を示す。受信とPoll/routingを含む送信ブロックを除き、処理率は総入力バイト数を$T_{\mathrm{proc}}$の総和で割る。詳細計測の区間、GPU使用率、実経過時間でのレートもそれぞれ定義する。
+        \item 各測定について、入力, TF数, プロセス構成, GPU割当て, RUN回数を明記する。
+      \end{itemize}
+  \end{itemize}
+\end{writingmemo}
+
 \subsubsection{単一プロセスの処理性能}
+\begin{writingmemo}[単一プロセスの測定条件]
+  CPU/GPUの実装比較、TFごとの入力サイズ依存、処理内訳を測る詳細計測について、それぞれの測定系列と条件を示す。
+\end{writingmemo}
+
 \subsubsection{高負荷時のボトルネック}
+\begin{writingmemo}[T103を基にした負荷試験の条件]
+  ANDサブグループ数を変える方法と、ヒットを複製して入力データ量を増やす方法を示す。増量する検出器の範囲と、各系列で固定した入力や出力の条件を記載する。
+\end{writingmemo}
+
 \subsubsection{複数GPUを使用する条件下での測定}
+\begin{writingmemo}[並列測定の条件]
+  1 GPUを複数LogicFilterで共有する系列と2 GPUに配分する系列を示す。十分な入力を供給するための索引方式リプレイヤーと、出力側の負荷を抑えるためのFileNotSinkを採用した理由を説明する。
+\end{writingmemo}
 
 \subsection{測定結果}
 \subsubsection{単一プロセスの処理性能}
+\begin{writingmemo}[単一プロセスの結果]
+  \begin{itemize}
+    \item 実装比較と入力サイズ依存
+      \begin{itemize}
+        \item 単一プロセスのCPU/GPU比較表と、入力サイズに対する処理時間の散布図を掲載する。
+        \item Scan/Clear融合、一括H2D転送、対象STFの選別それぞれの効果を対応する条件で比較する。詳細計測の内訳ではホストとGPUの計測区間の重なりを示す。
+      \end{itemize}
+  \end{itemize}
+\end{writingmemo}
+
 \subsubsection{高負荷時のボトルネック}
+\begin{writingmemo}[T103を基にした負荷試験の結果]
+  ANDサブグループ数の依存性では、仮想入力も変える測定と入出力を固定して有効数だけ変える測定を区別する。仮想増量では、全検出器とUTOF/LTOFのみを増やした場合を比較する。
+\end{writingmemo}
+
 \subsubsection{複数GPUを使用する条件下での測定}
+\begin{writingmemo}[並列測定の結果]
+  1 GPUと2 GPUの系列を示し、各LogicFilterの処理率の合計とGPU使用率から処理率が頭打ちになる条件を確認する。増減率を示す場合は元の集計表から算出する。
+\end{writingmemo}
 
 \subsection{考察}
+\begin{writingmemo}[第6章の考察と第7章への接続]
+  \begin{itemize}
+    \item T103に基づく測定で確認した負荷の要因
+      \begin{itemize}
+        \item 入力サイズ, ヒットを増やす検出器, ANDサブグループ数, GPUの共有が処理性能に及ぼす影響をまとめる。処理率の計測範囲と各条件1 RUNという制約も記す。
+      \end{itemize}
+    \item E50への適用の配置
+      \begin{itemize}
+        \item MARQの検出器構成を仮定した入力の生成条件、その入力でのNUMA固定・転送最適化の比較、必要な計算資源の見積もりは第\ref{sec:methods}章に配置する。ここでは、その評価に引き継ぐ負荷の要因を述べる。
+      \end{itemize}
+  \end{itemize}
+\end{writingmemo}
 
 \end{document}

@@ -64,4 +64,24 @@ T103の入力データレートをspill on中546\,MB/s、ビーム取り出し�
 E50への適用では、ビームレートだけでなく、イベントウィンドウ内のヒット密度、検出器数、ヒットの組み合わせ、トリガー条件の変化を考慮する必要がある。
 T103で得た性能をビームレートの比だけで線形外挿して、本番の必要計算資源とすることはできない。
 
+\begin{writingmemo}[ここに配置するLogicFilterのE50適用評価]
+  既存の「T103データレートに対する負荷換算」に続けて、LogicFilterの評価を独立した節に配置する。発表資料と測定記録は workspace/20261210/logicfilter-outline/index.html を参照。
+  \begin{itemize}
+    \item MARQ相当の仮想入力
+      \begin{itemize}
+        \item 仮想配線, $T0\land(\mathrm{FTOF}\lor\mathrm{RPC})$のトリガー条件, ヒット・ノイズレートの仮定, 連続spill-onでの入力レートを示す。
+        \item 第\ref{sec:LogicFilter}章でT103のヒットを複製した負荷試験との入力の違いを明記する。
+      \end{itemize}
+    \item 仮想入力での測定結果
+      \begin{itemize}
+        \item 全STF転送版でNUMAノード固定の前後を比較する。同じNUMA条件で全STF転送と対象STF転送を比較し、処理時間、ホストでの詰め直し量、H2D転送の内訳を示す。
+      \end{itemize}
+    \item 必要な計算資源の見積もり
+      \begin{itemize}
+        \item TFの生成間隔と単一LogicFilterの処理時間から、必要な並列度の目安を求める。仮想入力と各条件1 RUNという制約を付記する。
+        \item 本番レートの連続処理を検証するために必要な、入力供給, 複数LogicFilterと複数GPUの動作, 後段への送出を含む評価条件を示す。
+      \end{itemize}
+  \end{itemize}
+\end{writingmemo}
+
 \end{document}
