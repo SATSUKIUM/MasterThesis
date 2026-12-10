@@ -355,11 +355,11 @@ LogicFilterはそのデータ処理を\ref{}で述べた\footnote{まだ書い�
 \subsubsubsection{ホストでの入力整理とGPUへの転送}
 LogicFilterはTimeFrame（TF）を受信し、各フロントエンド（FEE）のSubTimeFrame（STF）から、同じ時間区間に対応するHeartbeat Frame（HBF）のデータを集める。TF, STF, HBFのデータ構造は付録の\ref{sec:nestdaq-dataformat}節に示す。本評価では、1~TFに含まれる4ハートビート分を一つのバッチとして処理した。GPUには時間区間ごとに別々のTimeRegionとSubTimeRegionを確保し、コインシデンスを区間ごとに判定する。
 
-図\ref{fig:logicfilter-gpu-hbf-batch}に、1~TFからバッチを構成する方法と、ホストがCUDAストリームに処理を登録する順序を示す。
+図\ref{fig:logicfilter-gpu-hbf-batch}に、4つのハートビート区間を個別に処理する場合と、実装Cで1バッチにまとめて処理する場合を示す。
 \begin{figure}[H]
   \centering
-  \makebox[\linewidth][c]{\resizebox{0.95\linewidth}{!}{\input{\subfix{../../figure/06-logicfilter/gpu-hbf-batch/diagram.tex}}}}
-  \caption[ハートビート区間のバッチ処理]{実装Cのバッチ処理。ホストは各FEEのSTFから同じ区間に属するHBFを集め、4区間分をまとめる。H2D転送、Mark、Scanを同じCUDAストリームに順に登録する。GPUでは区間ごとに別々のTimeRegionとSubTimeRegionを使う。}
+  \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/06-logicfilter/gpu-hbf-batch/batch-comparison.pdf}}}
+  \caption[ハートビート区間の個別処理とバッチ処理]{ハートビート区間の個別処理とバッチ処理。4区間を個別に処理するとMarkを4回起動する。実装Cでは4区間を1バッチにまとめ、バッチ全体に対してMarkを1回起動する。どちらの場合も、コインシデンス判定は区間ごとに行う。}
   \label{fig:logicfilter-gpu-hbf-batch}
 \end{figure}
 

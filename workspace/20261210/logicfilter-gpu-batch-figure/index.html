@@ -5,5 +5,6 @@
 <h1>実装Cのバッチ処理の模式図</h1>
 <p>2026年12月10日。第6章の「ホストでの入力整理とGPUへの転送」に、1 TFの4ハートビート区間をまとめる単位と、同じCUDAストリームでのH2D転送、Mark、Scanの順序を示す図を追加した。区間ごとのTimeRegionとSubTimeRegionはGPU上の別々の処理領域として示した。</p>
 <p>入力は本文と同じ39 FEE・4 HBF/TFの実装Cの比較条件。実装は20261128-packed-h2d-refreshのsmall-asyncビルドのLogicFilter.cuとTrigger.cxxを参照した。測定値を図示するものではない。作図ソースは <code>figure/06-logicfilter/gpu-hbf-batch/diagram.tex</code>。</p>
-<p>図単体をpLaTeXとdvipdfmxで生成し、ラベルと矢印の表示を確認した。</p>
+<p>初版のTikZ図を、<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/slides/index.html#13">発表資料の比較図</a>に合わせた左右比較のSVG図へ置き換えた。左に区間ごとに処理する場合、右に4区間をまとめる実装Cを配置した。図の矢印はホストからGPUへの処理の登録を示す。図からTF入力のラベルと特定のFEE台数を外した。論文用の図PDFはSVGからrsvg-convertで生成した。</p>
+<p>図フォルダで <code>rsvg-convert --format=pdf --output=batch-comparison.pdf batch-comparison.svg</code> を実行して再生成できる。図PDFを画像化して文字と矢印の表示を確認した。</p>
 </html>

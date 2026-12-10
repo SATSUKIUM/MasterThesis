@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="702" viewBox="0 0 1500 702" role="img" aria-labelledby="title description">
+  <title id="title">ハートビート区間ごとの処理とバッチ処理の比較</title>
+  <desc id="description">左はハートビート区間1から4を1区間ずつGPUに登録してMarkとScanを繰り返す場合。右は実装Cで4区間を1バッチとして登録し、Markを1回起動する場合。Scanの判定は区間ごとに独立している。</desc>
+  <style>
+    text { font-family: "Hiragino Sans", "Noto Sans CJK JP", sans-serif; font-size: 26px; fill: #242f5b; text-anchor: middle; }
+    .title { font-size: 34px; font-weight: 700; }
+    .lane-title { font-size: 26px; font-weight: 700; }
+    .small { font-size: 24px; }
+    .count { font-size: 33px; font-weight: 700; }
+    .host { fill: #f3f6f8; stroke: #7896a8; stroke-width: 2; }
+    .device { fill: #f1f7fa; stroke: #168596; stroke-width: 2.5; }
+    .step { fill: #e1edf5; stroke: #7896a8; stroke-width: 2; }
+    .batch { fill: #fff5db; stroke: #bf850d; stroke-width: 2.5; }
+    .interval { stroke: #7896a8; stroke-width: 1.6; }
+    .one { fill: #dce6f7; }
+    .two { fill: #dceeea; }
+    .three { fill: #f6e4d7; }
+    .four { fill: #e9e0f3; }
+    .arrow { fill: none; stroke: #243d8f; stroke-width: 2.7; marker-end: url(#arrow); }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="11" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 11 12">
+      <path d="M0 0 11 6 0 12Z" fill="#243d8f"/>
+    </marker>
+    <g id="lanes">
+      <text class="lane-title" x="160" y="103">Host（LogicFilter）</text>
+      <text class="lane-title" x="541" y="103">GPU（stream 0）</text>
+      <path d="M353 122V602" stroke="#c1d0de" stroke-width="2" stroke-dasharray="6 7"/>
+      <rect class="device" x="397" y="122" width="288" height="480" rx="12"/>
+      <rect class="host" x="28" y="132" width="264" height="48" rx="8"/>
+      <text class="small" x="160" y="164">ハートビート区間 1〜4</text>
+      <path class="arrow" d="M160 181V211"/>
+    </g>
+  </defs>
+  <rect width="1500" height="702" fill="white"/>
+
+  <g transform="translate(20 0)">
+    <text class="title" x="356" y="57">1区間ずつ処理する場合</text>
+    <use href="#lanes"/>
+
+    <rect class="interval one" x="28" y="215" width="264" height="57" rx="8"/>
+    <text x="160" y="252">区間 1 を登録</text>
+    <path class="arrow" d="M294 244H414"/>
+    <rect class="interval one" x="416" y="215" width="250" height="57" rx="8"/>
+    <text x="541" y="252">Mark → Scan</text>
+    <path class="arrow" d="M541 274V311"/>
+
+    <rect class="interval two" x="28" y="315" width="264" height="57" rx="8"/>
+    <text x="160" y="352">区間 2 を登録</text>
+    <path class="arrow" d="M294 344H414"/>
+    <rect class="interval two" x="416" y="315" width="250" height="57" rx="8"/>
+    <text x="541" y="352">Mark → Scan</text>
+    <path class="arrow" d="M541 374V411"/>
+
+    <rect class="interval three" x="28" y="415" width="264" height="57" rx="8"/>
+    <text x="160" y="452">区間 3 を登録</text>
+    <path class="arrow" d="M294 444H414"/>
+    <rect class="interval three" x="416" y="415" width="250" height="57" rx="8"/>
+    <text x="541" y="452">Mark → Scan</text>
+    <path class="arrow" d="M541 474V511"/>
+
+    <rect class="interval four" x="28" y="515" width="264" height="57" rx="8"/>
+    <text x="160" y="552">区間 4 を登録</text>
+    <path class="arrow" d="M294 544H414"/>
+    <rect class="interval four" x="416" y="515" width="250" height="57" rx="8"/>
+    <text x="541" y="552">Mark → Scan</text>
+
+    <text class="count" x="356" y="669">Mark を 4 回起動</text>
+  </g>
+
+  <g transform="translate(768 0)">
+    <text class="title" x="356" y="57">4区間をまとめる場合（実装C）</text>
+    <use href="#lanes"/>
+
+    <rect class="batch" x="28" y="215" width="264" height="160" rx="10"/>
+    <text x="160" y="251">1バッチとして登録</text>
+    <rect class="interval one" x="49" y="269" width="104" height="36" rx="5"/>
+    <rect class="interval two" x="167" y="269" width="104" height="36" rx="5"/>
+    <rect class="interval three" x="49" y="320" width="104" height="36" rx="5"/>
+    <rect class="interval four" x="167" y="320" width="104" height="36" rx="5"/>
+    <text class="small" x="101" y="295">区間 1</text>
+    <text class="small" x="219" y="295">区間 2</text>
+    <text class="small" x="101" y="346">区間 3</text>
+    <text class="small" x="219" y="346">区間 4</text>
+
+    <path class="arrow" d="M294 244H414"/>
+    <rect class="step" x="416" y="215" width="250" height="57" rx="8"/>
+    <text x="541" y="252">4区間分の Mark</text>
+    <path class="arrow" d="M541 274V311"/>
+    <rect class="step" x="416" y="315" width="250" height="57" rx="8"/>
+    <text x="541" y="352">4区間分の Scan</text>
+
+    <path class="arrow" d="M541 374V411"/>
+    <text class="small" x="541" y="441">区間ごとに独立に判定</text>
+    <rect class="interval one" x="423" y="468" width="110" height="40" rx="5"/>
+    <rect class="interval two" x="549" y="468" width="110" height="40" rx="5"/>
+    <rect class="interval three" x="423" y="526" width="110" height="40" rx="5"/>
+    <rect class="interval four" x="549" y="526" width="110" height="40" rx="5"/>
+    <text class="small" x="478" y="496">区間 1</text>
+    <text class="small" x="604" y="496">区間 2</text>
+    <text class="small" x="478" y="554">区間 3</text>
+    <text class="small" x="604" y="554">区間 4</text>
+
+    <text class="count" x="356" y="669">Mark を 1 回起動</text>
+  </g>
+</svg>
