@@ -149,16 +149,17 @@
     <use href="#lanes"/>
     <rect class="device" x="443" y="130" width="286" height="345" rx="12"/>
 
-    <rect class="host" x="0" y="151" width="248" height="160" rx="10"/>
-    <text x="124" y="186">4区間のHBFをまとめる</text>
-    <rect class="interval one" x="20" y="207" width="96" height="35" rx="5"/>
-    <rect class="interval two" x="132" y="207" width="96" height="35" rx="5"/>
-    <rect class="interval three" x="20" y="256" width="96" height="35" rx="5"/>
-    <rect class="interval four" x="132" y="256" width="96" height="35" rx="5"/>
-    <text x="68" y="231">区間 1</text>
-    <text x="180" y="231">区間 2</text>
-    <text x="68" y="280">区間 3</text>
-    <text x="180" y="280">区間 4</text>
+    <rect class="host" x="0" y="151" width="248" height="170" rx="10"/>
+    <text x="124" y="177">4区間分の</text>
+    <text x="124" y="202">バッチ処理を準備</text>
+    <rect class="interval one" x="20" y="219" width="96" height="35" rx="5"/>
+    <rect class="interval two" x="132" y="219" width="96" height="35" rx="5"/>
+    <rect class="interval three" x="20" y="268" width="96" height="35" rx="5"/>
+    <rect class="interval four" x="132" y="268" width="96" height="35" rx="5"/>
+    <text x="68" y="243">区間 1</text>
+    <text x="180" y="243">区間 2</text>
+    <text x="68" y="292">区間 3</text>
+    <text x="180" y="292">区間 4</text>
 
     <path class="h2d" d="M250 169H468"/>
     <text x="341" y="159">H2D転送</text>
@@ -179,7 +180,7 @@
     <rect class="step" x="470" y="375" width="232" height="36" rx="6"/>
     <text x="586" y="400">時刻一覧と件数を作成</text>
 
-    <path class="arrow" style="marker-end:none" d="M124 313V469"/>
+    <path class="arrow" style="marker-end:none" d="M124 323V469"/>
     <path class="arrow" style="marker-end:none;stroke-dasharray:1 6;stroke-linecap:round" d="M124 473V507"/>
     <path class="return" d="M586 413V455H124"/>
     <text x="324" y="448">D2H転送（blocking）</text>
