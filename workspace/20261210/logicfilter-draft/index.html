@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>第6章 LogicFilterの本文初稿</title>
+<h1>第6章 LogicFilterの本文初稿</h1>
+<p>2026-12-10。GPUオフロードの実装、T103入力での評価方法、単体・高負荷・並列の測定結果、考察を本文にした。E50相当の仮想入力による評価は第7章の執筆メモに置いている。</p>
+<p><a href="../../../src/subfiles/06-evaluate-LogicFilter-with-T103-data.tex">第6章の原稿</a>　<a href="../logicfilter-outline/index.html">先行する掲載項目の整理</a></p>
+<h2>測定条件と出典</h2>
+<ul>
+  <li><strong>GPU実装と転送方式</strong>。発表資料P5・P8–10・B43と測定時のソースを照合。転送方式比較は800,000 TF、同一入力、各1 RUN。詰め直し・H2D・Mark内訳は12出力受信プロセスの別RUN。 <a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/slides/index.html">発表資料</a>、<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261128-packed-h2d-refresh/builds/packed-async/source/LogicFilter/GPU/Trigger.cxx">測定時のGPUトリガー実装</a>、<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261128-packed-h2d-refresh/data/comparison.json">GPU転送方式比較</a>、<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261126-gpu3-stage-profile/data/stage-summary.json">処理内訳</a></li>
+  <li><strong>T103の入力と評価指標</strong>。結合run000668の100,000 TF、39 FEEと4 HBF、LTOF同一セグメント左右の設定、CPU/GPU時刻列の照合、T_procの測定境界を確認。 <a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261128-packed-h2d-refresh/data/input-verified.json">入力のハッシュと構成</a>、<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261120-correct-ltof-merged100k/index.html">トリガー設定と照合</a>、<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261126-exclude-poll/data/catalog.json">処理時間の定義・通常測定集計</a></li>
+  <li><strong>単体の入力サイズ依存</strong>。100,000 TF系列の同条件で比較したCPU/GPU融合版の比は約11.8。発表スライドP7の約18倍は別系列の実装とプロセス構成を含む比較であり、本文には同じ100,000 TF系列のCPU/GPU比較と800,000 TF系列のGPU間比較を併記した。 <a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261126-fused-file-not-sink8/scatter/data/misc/single-summary.json">単体の回帰係数と処理率</a>、<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261128-packed-h2d-refresh/data/p7-adoption.json">P7の比較条件</a></li>
+  <li><strong>高負荷の試験</strong>。ANDサブグループ数の試験とヒット量の試験を分けた。サブグループ集計の互換フィールドTnet_msは、記録のtiming注記どおりT_procとして使用。仮想増量では分離版GPUの集計を使用。 <a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261126-exclude-poll/subgroups/subgroups-summary.json">サブグループの集計</a>、<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261126-exclude-poll/data/catalog.json">仮想増量の集計</a></li>
+  <li><strong>並列測定</strong>。1 GPU・2 GPUの各5条件。T_procから求めた処理率の和を採用。800,000 TFのGPU実装比較とはRUNが別で、1 LFの数値は両系列で異なる。 <a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261126-fused-file-not-sink8/index.html">並列測定の条件</a>、<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261126-fused-file-not-sink8/data/results.csv">元CSV</a>、<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261128-packed-h2d-refresh/data/P11-vs-P7-D.json">単体測定との照合</a></li>
+</ul>
+<h2>作図と検証</h2>
+<p>元のCSVを図フォルダへ固定コピーし、SHA-256を各READMEに記録した。ROOTバッチモードで図のPDFを生成し、Ghostscriptで一時PNGにレンダリングして判読性と見切れを確認した。本文には生成済みPDFを参照させた。既存の別測定系列の図とデータは保持した。論文PDFはビルドしていない。</p>
+<ul>
+  <li><a href="../../../figure/06-logicfilter/input-size-tproc/README.md">入力サイズと処理時間の図</a></li>
+  <li><a href="../../../figure/06-logicfilter/parallel-tproc/README.md">並列処理率の図</a></li>
+</ul>
+</html>
