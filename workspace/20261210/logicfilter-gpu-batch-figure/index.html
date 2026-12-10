@@ -9,4 +9,5 @@
 <p>参照したスライド13のSVGに埋め込まれた欧文フォントは、リポジトリにあるNoto Serif Regularとバイト単位で一致する。比較図の欧文を同じNoto Serifに揃え、和文は明朝体を指定した。SVGには <code>hb-subset --unicodes=U+0020-007E,U+2192 --name-IDs='*'</code> で抽出したNoto Serif RegularとBoldを埋め込んだ。図フォルダで <code>sh build.sh</code> を実行すると、FontconfigにリポジトリのNoto Serifを登録して図PDFを再生成できる。PDFにNoto Serifとヒラギノ明朝が埋め込まれていることと、図の表示を確認した。</p>
 <p>図の文字を黒にし、TF内の複数のSTFと、各STF内の4区間分のHBFを上段に示した。全FEEについて特定の台数は表示しない。個別処理側は実装Cと同じ処理経路を1区間ずつ呼び出す比較用の模式図。LogicFilter.cuのBuildHBFとTrigger.cxxのExecBatchおよびScanに基づき、各区間のワード列・記述子のH2D転送と、Mark・Scan後のcudaMemcpyによる結果回収を示した。個数のD2Hは毎回行い、時刻一覧のD2Hは個数が正の場合だけ行う。左右の回数表記はこの結果回収の単位を表す。再生成した図PDFの表示を確認した。</p>
 <p>文字サイズを比較見出し30、区分見出し・回数26、枠内ラベル・矢印ラベル21の3種類に揃えた（SVG座標上のpx）。TF・STF・HBFの枠には付録の <code>figure/10-3-nestdaq-dataformat/svg/04-timeframebuilder.svg</code> と同じ緑・橙・青灰色と角枠を使い、各ラベルを枠内左上に配置した。図PDFを再生成し、枠と文字の余白を確認した。</p>
+<p>図中の結果回収を「D2H転送（blocking）」と表記し、左右の回数ラベルを削除した。H2Dの矢印はワード列と記述子のコピーを表す。後続のMark・Scanのカーネル起動は別の操作で、同じCUDAストリームで転送の後に実行される。図PDFを再生成して表示を確認した。</p>
 </html>
