@@ -33,8 +33,17 @@ MARQスペクトロメータのデータ収集システムには連続読み出�
   \item CIRASAME
   \item ASAGI
   \item T103で用いたFEEと同じかどうか確認しなきゃいけない
+  \item ハートビート方式のスキーマ
+  \begin{itemize}
+    \item 同期した各FEEで、フレーム$n$のヒット列 $\rightarrow$ HBD $\rightarrow$ フレーム$n+1$のヒット列 $\rightarrow$ HBD、の順に出力する
+    \item HBDは各フレームの末尾を示す。フレーム番号で複数のFEEの同じ時間区間を対応付け、区間内のTDC時刻と合わせてヒット時刻を再構成する
+  \end{itemize}
 \end{itemize}
 \end{writingmemo}
+
+連続読み出しでは、フロントエンドのTDCが出力するヒットのデータ列を、同期したクロックに基づいて一定の時間間隔で区切る。この方式をハートビート方式と呼ぶ。TDCは各時間区間の末尾に、その区間のフレーム番号を含む区切りデータ（Heartbeat Delimiter, HBD）を挿入する。こうして区切られたデータのまとまりをHeartbeat Frame（HBF）と呼ぶ。フレーム番号から求めた区間の開始時刻と、TDCが記録した区間内の相対時刻を足し合わせることで、各ヒットに長いタイムスタンプを持たせずに長時間にわたるヒット時刻を再構成できる\cite{honda:heartbeat}。
+
+T103の連続読み出し式DAQシステムでは、各フロントエンドのTDCを時刻同期させ、ハートビート周期を524.288~$\mu$sに設定した\cite{shirotori:t103}。同期したフロントエンド間では、同じフレーム番号のHBFが同じ時間区間に対応する。NestDAQで扱うHBFのデータ形式は付録の\ref{sec:nestdaq-dataformat}節に示す。
 
 \subsubsection{ソフトウェア}
 どんなソフトウェア(フレームワーク)を使うか
