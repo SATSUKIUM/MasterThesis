@@ -33,6 +33,14 @@ MARQスペクトロメータのデータ収集システムには連続読み出�
   \item CIRASAME
   \item ASAGI
   \item T103で用いたFEEと同じかどうか確認しなきゃいけない
+  \item 「ハートビート方式と呼ぶ」の出典
+  \begin{itemize}
+    \item Hondaらの論文\cite{honda:heartbeat}第2.1節の原文。
+    \begin{quote}
+      The heartbeat unit inserts the heartbeat data into a series of TDC data as a delimiter to indicate the end of the time frame.
+    \end{quote}
+    \item 周期的なハートビート信号が時間区間の境界を決め、ハートビートデータがその区間の末尾をTDCのデータ列上で示す。本文の「ハートビート方式」は、この仕組みで連続したヒット列を一定時間ごとのフレームに分ける方法を指す。
+  \end{itemize}
   \item ハートビート方式のスキーマ
   \begin{itemize}
     \item 同期した各FEEで、フレーム$n$のヒット列 $\rightarrow$ HBD $\rightarrow$ フレーム$n+1$のヒット列 $\rightarrow$ HBD、の順に出力する
