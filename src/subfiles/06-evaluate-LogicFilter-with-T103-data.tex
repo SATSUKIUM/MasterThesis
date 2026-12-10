@@ -373,23 +373,27 @@ LogicFilterはTimeFrame（TF）を受信し、各フロントエンド（FEE）�
 
 \begin{writingmemo}[実装Cで集めるHBFとH2D転送の内容]
   \begin{itemize}
-    \item 図の「区間1のHBFを集める」
+    \item HBFの収集と転送
     \begin{itemize}
-      \item \texttt{MakeBlockMap}で、受信したTFのメッセージパートをSTFごとに整理する。\texttt{BuildHBF}は各STFの同じ区間位置からデータのパートを選び、受信バッファ内のアドレスとバイト数, FEEのIDとTDC形式をリストに記録する。
-      \item この段階では受信バッファを参照するリストを作る。4区間のバッチでは、区間ごとのリストを4つまとめて\texttt{ExecBatch}に渡す。
+      \item \texttt{BuildHBF}は、同じ区間に対応する各FEEの受信パートのアドレスとサイズを集める。\texttt{ExecBatch}はワード列を1本ずつ、記述子の配列をまとめて1回H2D転送する。
+      \item 39台すべてにデータがあるとき、左図は区間ごとにワード列39回・記述子配列1回（39件）。右図は4区間でワード列156回・記述子配列1回（156件）。
     \end{itemize}
-    \item H2Dでコピーするもの
-    \begin{itemize}
-      \item 選んだメッセージパートの中身を、64ビットのDAQワード列としてGPUへ送る。実装Cは各パートを受信バッファからGPU上のバッファの所定の位置へ個別にコピーする。
-      \item ワード列とは別に、各パートの記述子の配列を送る。記述子にはGPU上の先頭位置とワード数, FEEのIDとTDC形式, 担当する先頭のCUDAブロック番号, バッチ内の区間番号を格納する。Markは記述子から自身が読むワード列と、その区間の書き込み先を決める。
-      \item 左図の1区間で39台すべてに送るワード列がある場合は、ワード列ごとの39回のコピーに加え、記述子39件の配列を1回でコピーする。バッチ内の区間番号はいずれも0。
-    \end{itemize}
-    \item Markの各スレッドが取得する情報
-    \begin{itemize}
-      \item 自分のCUDAブロック番号から、担当するFEE・区間の記述子を探す。同じブロックのスレッドは同じ記述子を参照する。ワード列内での位置は、先頭ブロックからのブロック番号の差にブロックあたりのスレッド数を掛け、ブロック内のスレッド番号を足して求める。
-      \item ワード列の範囲内なら、担当する64ビットのDAQワードを1個読む。立ち上がりのTDCワードから、記述子にあるTDC形式に従ってチャンネル番号とヒット時刻を取り出し、時刻を4~ns刻みのビン番号に変換する。
-      \item FEEのIDとチャンネル番号でチャンネルマップを引き、時刻補正量と記録幅, 書き込むビット, ANDサブグループへの所属を得る。記述子の区間番号で対象区間の配列を選ぶ。サブグループへの所属に応じてTimeRegionまたはSubTimeRegionを選び、補正したヒット時刻の前後のビンを更新する。
-    \end{itemize}
+    \item ワード列1本（1台のFEEの1区間）につき記述子1件。\texttt{Trigger.cxx}の型定義から抜粋（コメントを省略）。
+    \begin{quote}
+      \small\ttfamily
+      struct MarkSegment \{\\
+      \hspace*{1em}\detokenize{size_t offset, count;}\\
+      \hspace*{1em}\detokenize{uint32_t fem, type;}\\
+      \hspace*{1em}\detokenize{uint32_t firstBlock;}\\
+      \hspace*{1em}\detokenize{uint32_t hbfIndex;}\\
+      \};
+    \end{quote}
+    \item \texttt{devMarkBatch}はブロック番号から記述子を選ぶ。担当ワードの位置を求める式は次の通り（\texttt{markWord}への引数から抜粋）。
+    \begin{quote}
+      \small\ttfamily
+      \detokenize{size_t(blockIdx.x - seg.firstBlock) * blockDim.x + threadIdx.x}
+    \end{quote}
+    この位置のワードからチャンネル番号と時刻を読み、FEEのIDとチャンネル番号でチャンネルマップを参照する。\texttt{hbfIndex}は更新する時間区間の配列を選ぶ。
   \end{itemize}
 \end{writingmemo}
 

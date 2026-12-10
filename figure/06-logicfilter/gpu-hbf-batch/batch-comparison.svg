@@ -38,7 +38,6 @@
       <text class="heading" x="124" y="91">Host（LogicFilter）</text>
       <text class="heading" x="586" y="85">Device(GPU)</text>
       <text x="586" y="113">stream 0</text>
-      <rect class="device" x="443" y="130" width="286" height="944" rx="12"/>
     </g>
   </defs>
   <rect width="1600" height="1173" fill="white"/>
@@ -46,6 +45,7 @@
   <g transform="translate(40 0)">
     <text class="title" x="365" y="47">1区間ずつ処理する場合</text>
     <use href="#lanes"/>
+    <rect class="device" x="443" y="130" width="286" height="944" rx="12"/>
 
     <rect class="interval one" x="0" y="151" width="248" height="84" rx="8"/>
     <text x="124" y="200">区間 1 のHBFを集める</text>
@@ -136,6 +136,7 @@
   <g transform="translate(830 0)">
     <text class="title" x="365" y="47">4区間をまとめて処理する場合（実装C）</text>
     <use href="#lanes"/>
+    <rect class="device" x="443" y="130" width="286" height="345" rx="12"/>
 
     <rect class="host" x="0" y="151" width="248" height="160" rx="10"/>
     <text x="124" y="186">4区間のHBFをまとめる</text>
@@ -148,36 +149,29 @@
     <text x="68" y="280">区間 3</text>
     <text x="180" y="280">区間 4</text>
 
-    <path class="h2d" d="M250 168H468"/>
+    <path class="h2d" d="M250 169H468"/>
     <text x="341" y="159">H2D転送</text>
-    <path class="launch" d="M250 216H440"/>
-    <text x="341" y="206">カーネル起動</text>
-    <rect class="step" x="470" y="151" width="232" height="34" rx="6"/>
-    <text x="586" y="175">入力バッファ</text>
-    <path class="arrow" d="M586 187V197"/>
-    <rect class="step" x="470" y="199" width="232" height="35" rx="6"/>
-    <text x="586" y="223">4区間分の Mark</text>
-    <path class="arrow" d="M586 236V271"/>
-    <rect class="step" x="470" y="273" width="232" height="40" rx="8"/>
-    <text x="586" y="300">Scan SubTimeRegion</text>
-    <path class="arrow" d="M586 315V350"/>
-    <rect class="step" x="470" y="352" width="232" height="40" rx="8"/>
-    <text x="586" y="379">Scan TimeRegion</text>
-    <path class="arrow" d="M586 394V443"/>
-    <text x="586" y="473">区間ごとに独立に判定</text>
-    <rect class="interval one" x="476" y="498" width="102" height="42" rx="5"/>
-    <rect class="interval two" x="594" y="498" width="102" height="42" rx="5"/>
-    <rect class="interval three" x="476" y="558" width="102" height="42" rx="5"/>
-    <rect class="interval four" x="594" y="558" width="102" height="42" rx="5"/>
-    <text x="527" y="526">区間 1</text>
-    <text x="645" y="526">区間 2</text>
-    <text x="527" y="586">区間 3</text>
-    <text x="645" y="586">区間 4</text>
+    <path class="launch" d="M250 225H440"/>
+    <text x="341" y="215">カーネル起動</text>
+    <rect class="step" x="470" y="151" width="232" height="36" rx="6"/>
+    <text x="586" y="176">入力バッファ</text>
+    <path class="arrow" d="M586 189V205"/>
+    <rect class="step" x="470" y="207" width="232" height="36" rx="6"/>
+    <text x="586" y="232">Mark</text>
+    <path class="arrow" d="M586 245V261"/>
+    <rect class="step" x="470" y="263" width="232" height="36" rx="6"/>
+    <text x="586" y="288">Scan SubTimeRegion</text>
+    <path class="arrow" d="M586 301V317"/>
+    <rect class="step" x="470" y="319" width="232" height="36" rx="6"/>
+    <text x="586" y="344">Scan TimeRegion</text>
+    <path class="arrow" d="M586 357V373"/>
+    <rect class="step" x="470" y="375" width="232" height="36" rx="6"/>
+    <text x="586" y="400">時刻一覧と件数を作成</text>
 
-    <path class="arrow" style="marker-end:none" d="M124 313V1033"/>
-    <path class="arrow" style="marker-end:none;stroke-dasharray:1 6;stroke-linecap:round" d="M124 1037V1071"/>
-    <path class="return" d="M586 617V1019H124"/>
-    <text x="324" y="1012">D2H転送（blocking）</text>
+    <path class="arrow" style="marker-end:none" d="M124 313V469"/>
+    <path class="arrow" style="marker-end:none;stroke-dasharray:1 6;stroke-linecap:round" d="M124 473V507"/>
+    <path class="return" d="M586 413V455H124"/>
+    <text x="324" y="448">D2H転送（blocking）</text>
   </g>
 
   <g id="legend" transform="translate(0 581)">
