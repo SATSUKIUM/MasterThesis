@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>実装Cのバッチ処理の模式図</title>
+<h1>実装Cのバッチ処理の模式図</h1>
+<p>2026年12月10日。第6章の「ホストでの入力整理とGPUへの転送」に、1 TFの4ハートビート区間をまとめる単位と、同じCUDAストリームでのH2D転送、Mark、Scanの順序を示す図を追加した。区間ごとのTimeRegionとSubTimeRegionはGPU上の別々の処理領域として示した。</p>
+<p>入力は本文と同じ39 FEE・4 HBF/TFの実装Cの比較条件。実装は20261128-packed-h2d-refreshのsmall-asyncビルドのLogicFilter.cuとTrigger.cxxを参照した。測定値を図示するものではない。作図ソースは <code>figure/06-logicfilter/gpu-hbf-batch/diagram.tex</code>。</p>
+<p>図単体をpLaTeXとdvipdfmxで生成し、ラベルと矢印の表示を確認した。</p>
+</html>

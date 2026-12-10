@@ -1,0 +1,41 @@
+\begin{tikzpicture}[
+  x=1cm,y=1cm,font=\small,
+  panel/.style={draw=black!55,rounded corners=2pt,line width=0.6pt},
+  hbf/.style={draw=black!55,minimum width=1.71cm,minimum height=0.43cm,inner sep=1pt},
+  stage/.style={draw=black!65,fill=white,rounded corners=2pt,
+    minimum width=3.0cm,minimum height=0.86cm,align=center},
+  region/.style={hbf,minimum height=0.71cm,align=center,font=\footnotesize},
+  flow/.style={->,line width=0.7pt}
+]
+  \draw[panel,fill=black!2] (0,0) rectangle (12,-3.1);
+  \node[anchor=west,font=\small\bfseries] at (0.25,-0.30) {ホスト（LogicFilter）};
+  \node[anchor=west] at (0.25,-0.83) {入力 1 TF};
+  \node[anchor=west] at (0.25,-1.40) {FEE 1のSTF};
+  \node[anchor=west] at (0.25,-1.95) {FEE 2のSTF};
+  \node at (1.20,-2.31) {$\vdots$};
+  \node[anchor=west] at (0.25,-2.74) {FEE 39のSTF};
+
+  \foreach \x/\i/\shade in {3.55/1/blue!14,5.8/2/teal!18,8.05/3/orange!22,10.3/4/violet!15} {
+    \node at (\x,-0.83) {区間\i};
+    \foreach \y in {-1.40,-1.95,-2.74} {
+      \node[hbf,fill=\shade] at (\x,\y) {HBF};
+    }
+    \node at (\x,-2.31) {$\vdots$};
+  }
+
+  \draw[flow] (6,-3.10) -- (6,-4.03)
+    node[midway,right=3pt] {4区間分を1バッチとして登録};
+
+  \draw[panel,fill=blue!3] (0,-4.04) rectangle (12,-7.2);
+  \node[anchor=west,font=\small\bfseries] at (0.25,-4.38) {GPUのCUDAストリーム（stream 0）};
+  \node[stage] (copy) at (2.01,-5.17) {ワード列・記述子の\\H2D転送};
+  \node[stage] (mark) at (6,-5.17) {Mark\\4区間で1回起動};
+  \node[stage] (scan) at (9.99,-5.17) {Scan\\時間ビンごとの判定};
+  \draw[flow] (copy.east) -- (mark.west);
+  \draw[flow] (mark.east) -- (scan.west);
+
+  \node[anchor=west,align=left] at (0.25,-6.55) {GPU上の\\処理領域};
+  \foreach \x/\i/\shade in {3.55/1/blue!14,5.8/2/teal!18,8.05/3/orange!22,10.3/4/violet!15} {
+    \node[region,fill=\shade] at (\x,-6.55) {区間\i 専用};
+  }
+\end{tikzpicture}
