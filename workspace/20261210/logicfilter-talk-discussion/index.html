@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>LogicFilter 発表原稿と発表後の議論の反映</title>
+<h1>LogicFilter 発表原稿と発表後の議論の反映</h1>
+<p>2026-12-10。<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/slides/%E7%99%BA%E8%A1%A8%E3%83%A1%E3%83%A2.md">発表メモ</a>と、発表後の議論を記したPDFのp.3–4を第6章の本文、第7章の執筆メモと照合した。</p>
+<ul>
+  <li>第6章のGPU実装では、入力TFからGPUに渡すワード列・記述子を作り、GPUから返るビン番号をHBF番号とHBF内時刻に戻す流れを具体化した。記述子の各項目とビン番号の変換は測定時の実装を確認した。 <a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261128-packed-h2d-refresh/builds/packed-async/source/LogicFilter/GPU/Trigger.cxx">一括転送版のTrigger.cxx</a>、<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261128-packed-h2d-refresh/builds/packed-async/source/LogicFilter/GPU/LogicFilter.cu">一括転送版のLogicFilter.cu</a></li>
+  <li>並列測定の方法に、再生中のファイル読み出しとメッセージ境界の解析が入力の律速になり得ること、RUN前のメモリマップと全走査で索引を作る理由を追記した。ページキャッシュの利用を説明し、常駐を保証する記述は置いていない。 <a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/slides/%E7%99%BA%E8%A1%A8%E3%83%A1%E3%83%A2.md">発表メモ</a>、<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261201-target-direct-h2d/index.html">12月1日の追加測定ログ</a></li>
+  <li>第6章の考察では、一括転送で短くなる理由の候補として個々のコピー要求やDMAの準備にかかる負担を扱った。益田氏との議論（p.3）に由来する説明で、転送要求ごとのコストは測定で分離していない。ホスト側の詰め直しとページ固定化を同時に変更している。 <a href="../../../../../../../../../Library/CloudStorage/GoogleDrive-kashima%40rcnp.osaka-u.ac.jp/%E3%83%9E%E3%82%A4%E3%83%88%E3%82%99%E3%83%A9%E3%82%A4%E3%83%95%E3%82%99/Meeting-Material/Projects/Noumi-G-Regular-Meeting/PDF/20261207_kashima.pdf#page=3">12月7日の研究会報告 p.3</a>、<a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#data-transfer-between-host-and-device">NVIDIAの転送最適化ガイド</a></li>
+  <li>本多氏との議論（p.4）を踏まえ、ヒットしたセグメント数の下限とマトリクスコインシデンスを今後の評価候補として本文へ追記した。E19のTOF–LCの例は原論文の実験装置節で確認した。 <a href="../../../../../../../../../Library/CloudStorage/GoogleDrive-kashima%40rcnp.osaka-u.ac.jp/%E3%83%9E%E3%82%A4%E3%83%88%E3%82%99%E3%83%A9%E3%82%A4%E3%83%95%E3%82%99/Meeting-Material/Projects/Noumi-G-Regular-Meeting/PDF/20261207_kashima.pdf#page=4">12月7日の研究会報告 p.4</a>、<a href="https://doi.org/10.1103/PhysRevC.90.035205">Moritsuらの原論文</a></li>
+  <li>対象STFを詰め直さずに転送する案は12月1日の比較測定が済んでいた。MARQ相当入力に対する測定のため、第7章の執筆メモに通常測定値と詳細計測値を分けて記録した。約3／12 GB/sの直接搬送値も、リプレイヤーとFileNotSinkを直結した経路の実経過値として記録した。E50の連続処理能力やLogicFilter内部の処理率を表す値ではない。 <a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/slides/%E7%99%BA%E8%A1%A8%E3%83%A1%E3%83%A2.md">発表メモ</a>、<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261201-target-direct-h2d/index.html">12月1日の追加測定ログ</a></li>
+</ul>
+<p>第6章の本文初稿で差し替えていた9個の執筆メモを、第6章の各節に復元した。元の構成案はコミット feccd88、本文初稿はコミット 756b954、発表資料との対応は<a href="../logicfilter-outline/index.html">掲載項目の整理</a>、採用した測定値の出典は<a href="../logicfilter-draft/index.html">本文初稿の作業ログ</a>を参照。今回は図の作成や論文PDFの再生成を行っていない。</p>
+</html>

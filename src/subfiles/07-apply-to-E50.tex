@@ -75,11 +75,13 @@ T103で得た性能をビームレートの比だけで線形外挿して、本�
     \item 仮想入力での測定結果
       \begin{itemize}
         \item 全STF転送版でNUMAノード固定の前後を比較する。同じNUMA条件で全STF転送と対象STF転送を比較し、処理時間、ホストでの詰め直し量、H2D転送の内訳を示す。
+        \item NUMAノード0固定で、同じMARQ相当入力と対象STF選別を使い、ホスト側で詰め直す一括転送と、受信領域から詰め直さず個別に転送する方式を比較した追加測定もここに置く。各2,048 TF・1 RUNで、通常測定の平均処理時間は4.073と4.111 ms/TF。別の詳細計測では詰め直しは0.321から0 ms/TFになり、ワード転送の計測区間は0.226から0.593 ms/TFに増えた。通常測定では明確な高速化は観測されず、RUN間変動は未評価。発表メモの追加測定案と対応する出典は workspace/20261210/logicfilter-talk-discussion/index.html を参照。
       \end{itemize}
     \item 必要な計算資源の見積もり
       \begin{itemize}
         \item TFの生成間隔と単一LogicFilterの処理時間から、必要な並列度の目安を求める。仮想入力と各条件1 RUNという制約を付記する。
         \item 本番レートの連続処理を検証するために必要な、入力供給, 複数LogicFilterと複数GPUの動作, 後段への送出を含む評価条件を示す。
+        \item リプレイヤーからFileNotSinkまで直接搬送した経路の実経過レートは、1対1で2.93 GB/s、8対8で12.08 GB/s（同じMARQ相当入力、NUMAノード0固定、各1 RUN）。LogicFilterを挟んだ測定の処理率および本番入力の供給能力と区別する。
       \end{itemize}
   \end{itemize}
 \end{writingmemo}
