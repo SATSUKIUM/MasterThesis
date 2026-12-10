@@ -41,9 +41,9 @@ MARQスペクトロメータのデータ収集システムには連続読み出�
 \end{itemize}
 \end{writingmemo}
 
-連続読み出しでは、フロントエンドのTDCが出力するヒットのデータ列を、同期したクロックに基づいて一定の時間間隔で区切る。この方式をハートビート方式と呼ぶ。TDCは各時間区間の末尾に、その区間のフレーム番号を含む区切りデータ（Heartbeat Delimiter, HBD）を挿入する。こうして区切られたデータのまとまりをHeartbeat Frame（HBF）と呼ぶ。フレーム番号から求めた区間の開始時刻と、TDCが記録した区間内の相対時刻を足し合わせることで、各ヒットに長いタイムスタンプを持たせずに長時間にわたるヒット時刻を再構成できる\cite{honda:heartbeat}。
+連続読み出しでは、フロントエンドのTDCが出力するヒットのデータ列を、クロックに基づいて一定の時間間隔で区切る。この方式をハートビート方式と呼ぶ\cite{honda:heartbeat}。AMANEQの連続読み出しTDCでは、各時間区間の末尾に、その区間のフレーム番号を含む区切りデータ（Heartbeat Delimiter, HBD）を挿入する\cite{spadi:amaneq-strlrtdc}。こうして区切られたデータのまとまりをHeartbeat Frame（HBF）と呼ぶ。フレーム番号から求めた区間の開始時刻と、TDCが記録した区間内の相対時刻を足し合わせることで、各ヒットに長いタイムスタンプを持たせずに長時間にわたるヒット時刻を再構成できる\cite{honda:heartbeat}。
 
-T103の連続読み出し式DAQシステムでは、各フロントエンドのTDCを時刻同期させ、ハートビート周期を524.288~$\mu$sに設定した\cite{shirotori:t103}。同期したフロントエンド間では、同じフレーム番号のHBFが同じ時間区間に対応する。NestDAQで扱うHBFのデータ形式は付録の\ref{sec:nestdaq-dataformat}節に示す。
+AMANEQでは、125~MHzのシステムクロックで動作する16ビットのハートビートカウンタが一周するごとにハートビート信号を生成する。このとき、ハートビート周期は$2^{16}$クロック分の524.288~$\mu$sである。Local Area Common Clock Protocol（LACCP）は、フロントエンド間でハートビートのタイミングとフレーム番号を揃える。これにより、同じフレーム番号のHBFを同じ時間区間のデータとして対応付けられる\cite{spadi:amaneq-sync}。NestDAQで扱うHBFのデータ形式は付録の\ref{sec:nestdaq-dataformat}節に示す。
 
 \subsubsection{ソフトウェア}
 どんなソフトウェア(フレームワーク)を使うか
