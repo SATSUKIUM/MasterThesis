@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="600" viewBox="0 0 1500 600" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="784" viewBox="0 0 1500 784" role="img" aria-labelledby="title description">
   <title id="title">ハートビート区間ごとの処理とバッチ処理の比較</title>
   <desc id="description">左は1区間ずつ入力を転送してMark・Scanを実行し、結果を受け取ってから次の区間に進む場合。右は4区間をまとめて処理し、結果をバッチ単位で受け取る実装C。</desc>
   <style>
@@ -36,75 +36,125 @@
       <path d="M0 0 11 6 0 12Z" fill="#a83c1e"/>
     </marker>
     <g id="lanes">
-      <text class="heading" x="160" y="96">Host（LogicFilter）</text>
+      <text class="heading" x="155" y="316">Host（LogicFilter）</text>
       <text class="heading" x="558" y="96">GPU（stream 0）</text>
-      <rect class="device" x="426" y="116" width="264" height="356" rx="12"/>
+      <rect class="device" x="426" y="329" width="274" height="557" rx="12"/>
     </g>
   </defs>
-  <rect width="1500" height="600" fill="white"/>
+  <rect width="1500" height="784" fill="white"/>
 
-  <g transform="translate(20 0)">
-    <text class="title" x="350" y="51">1区間ずつ処理する場合</text>
+  <g transform="translate(20 -233)">
+    <text class="title" x="356" y="280">1区間ずつ処理する場合</text>
     <use href="#lanes"/>
+    <rect class="interval one" x="27" y="354" width="256" height="70" rx="8"/>
+    <text x="155" y="401">区間 1 のHBFを集める</text>
+    <path class="h2d" d="M285 370H441"/>
+    <text x="355" y="362">H2D転送</text>
+    <rect class="step" x="443" y="354" width="240" height="32" rx="6"/>
+    <text x="563" y="377">GPUの入力バッファ</text>
+    <path class="arrow" d="M563 387V397"/>
+    <path class="launch" d="M285 416H441"/>
+    <text x="355" y="407">カーネル起動</text>
+    <rect class="interval one" x="443" y="398" width="240" height="34" rx="6"/>
+    <text x="563" y="422">Mark → Scan</text>
+    <path class="arrow" d="M155 426V480"/>
+    <path class="return" d="M563 434V453H155"/>
+    <text x="309" y="448">D2H転送（blocking）</text>
 
-    <rect class="host" x="36" y="132" width="248" height="110" rx="8"/>
-    <text x="160" y="194">1区間のHBFを集める</text>
-    <path class="h2d" d="M286 160H441"/>
-    <text x="355" y="151">H2D転送</text>
-    <path class="launch" d="M286 223H441"/>
-    <text x="355" y="214">カーネル起動</text>
+    <rect class="interval two" x="27" y="484" width="256" height="70" rx="8"/>
+    <text x="155" y="531">区間 2 のHBFを集める</text>
+    <path class="h2d" d="M285 500H441"/>
+    <text x="355" y="492">H2D転送</text>
+    <rect class="step" x="443" y="484" width="240" height="32" rx="6"/>
+    <text x="563" y="507">GPUの入力バッファ</text>
+    <path class="arrow" d="M563 517V527"/>
+    <path class="launch" d="M285 546H441"/>
+    <text x="355" y="537">カーネル起動</text>
+    <rect class="interval two" x="443" y="528" width="240" height="34" rx="6"/>
+    <text x="563" y="552">Mark → Scan</text>
+    <path class="arrow" d="M155 556V610"/>
+    <path class="return" d="M563 564V583H155"/>
+    <text x="309" y="578">D2H転送（blocking）</text>
 
-    <rect class="step" x="443" y="137" width="230" height="46" rx="8"/>
-    <text x="558" y="167">入力バッファ</text>
-    <path class="arrow" d="M558 185V199"/>
-    <rect class="step" x="443" y="201" width="230" height="44" rx="8"/>
-    <text x="558" y="230">Mark</text>
-    <path class="arrow" d="M558 247V274"/>
-    <rect class="step" x="443" y="276" width="230" height="44" rx="8"/>
-    <text x="558" y="305">Scan</text>
+    <rect class="interval three" x="27" y="614" width="256" height="70" rx="8"/>
+    <text x="155" y="661">区間 3 のHBFを集める</text>
+    <path class="h2d" d="M285 630H441"/>
+    <text x="355" y="622">H2D転送</text>
+    <rect class="step" x="443" y="614" width="240" height="32" rx="6"/>
+    <text x="563" y="637">GPUの入力バッファ</text>
+    <path class="arrow" d="M563 647V657"/>
+    <path class="launch" d="M285 676H441"/>
+    <text x="355" y="667">カーネル起動</text>
+    <rect class="interval three" x="443" y="658" width="240" height="34" rx="6"/>
+    <text x="563" y="682">Mark → Scan</text>
+    <path class="arrow" d="M155 686V740"/>
+    <path class="return" d="M563 694V713H155"/>
+    <text x="309" y="708">D2H転送（blocking）</text>
 
-    <path class="arrow" d="M160 244V394"/>
-    <path class="return" d="M558 322V358H160"/>
-    <rect class="host" x="36" y="396" width="248" height="76" rx="8"/>
-    <text x="160" y="426">結果を受け取り、次へ</text>
-    <text x="160" y="452">区間 1 → 2 → 3 → 4</text>
+    <rect class="interval four" x="27" y="744" width="256" height="70" rx="8"/>
+    <text x="155" y="791">区間 4 のHBFを集める</text>
+    <path class="h2d" d="M285 760H441"/>
+    <text x="355" y="752">H2D転送</text>
+    <rect class="step" x="443" y="744" width="240" height="32" rx="6"/>
+    <text x="563" y="767">GPUの入力バッファ</text>
+    <path class="arrow" d="M563 777V787"/>
+    <path class="launch" d="M285 806H441"/>
+    <text x="355" y="797">カーネル起動</text>
+    <rect class="interval four" x="443" y="788" width="240" height="34" rx="6"/>
+    <text x="563" y="812">Mark → Scan</text>
+    <path class="arrow" d="M155 816V870"/>
+    <path class="return" d="M563 824V843H155"/>
+    <text x="309" y="838">D2H転送（blocking）</text>
+
+    <rect class="host" x="27" y="872" width="256" height="44" rx="8"/>
+    <text x="155" y="901">最後の結果を受け取る</text>
   </g>
 
-  <g transform="translate(770 0)">
-    <text class="title" x="350" y="51">4区間をまとめて処理する場合（実装C）</text>
+  <g transform="translate(768 -233)">
+    <text class="title" x="356" y="280">4区間をまとめて処理する場合（実装C）</text>
     <use href="#lanes"/>
 
-    <rect class="batch" x="36" y="132" width="248" height="143" rx="10"/>
-    <text x="160" y="163">4区間のHBFをまとめる</text>
-    <rect class="interval one" x="55" y="179" width="97" height="32" rx="5"/>
-    <rect class="interval two" x="168" y="179" width="97" height="32" rx="5"/>
-    <rect class="interval three" x="55" y="226" width="97" height="32" rx="5"/>
-    <rect class="interval four" x="168" y="226" width="97" height="32" rx="5"/>
-    <text x="103.5" y="202">区間 1</text>
-    <text x="216.5" y="202">区間 2</text>
-    <text x="103.5" y="249">区間 3</text>
-    <text x="216.5" y="249">区間 4</text>
-    <path class="h2d" d="M286 160H441"/>
-    <text x="355" y="151">H2D転送</text>
-    <path class="launch" d="M286 223H441"/>
-    <text x="355" y="214">カーネル起動</text>
+    <rect class="batch" x="27" y="354" width="256" height="166" rx="10"/>
+    <text x="155" y="389">4区間のHBFをまとめる</text>
+    <rect class="interval one" x="46" y="409" width="103" height="35" rx="5"/>
+    <rect class="interval two" x="162" y="409" width="103" height="35" rx="5"/>
+    <rect class="interval three" x="46" y="459" width="103" height="35" rx="5"/>
+    <rect class="interval four" x="162" y="459" width="103" height="35" rx="5"/>
+    <text x="97.5" y="434">区間 1</text>
+    <text x="213.5" y="434">区間 2</text>
+    <text x="97.5" y="484">区間 3</text>
+    <text x="213.5" y="484">区間 4</text>
 
-    <rect class="step" x="443" y="137" width="230" height="46" rx="8"/>
-    <text x="558" y="167">入力バッファ</text>
-    <path class="arrow" d="M558 185V199"/>
-    <rect class="step" x="443" y="201" width="230" height="44" rx="8"/>
-    <text x="558" y="230">4区間分の Mark</text>
-    <path class="arrow" d="M558 247V274"/>
-    <rect class="step" x="443" y="276" width="230" height="44" rx="8"/>
-    <text x="558" y="305">4区間分の Scan</text>
-    <text x="558" y="351">区間ごとに独立に判定</text>
+    <path class="h2d" d="M285 370H441"/>
+    <text x="355" y="362">H2D転送</text>
+    <rect class="step" x="443" y="354" width="240" height="34" rx="6"/>
+    <text x="563" y="378">GPUの入力バッファ</text>
+    <path class="arrow" d="M563 390V420"/>
+    <path class="launch" d="M285 449H441"/>
+    <text x="355" y="440">カーネル起動</text>
+    <rect class="step" x="443" y="422" width="240" height="54" rx="8"/>
+    <text x="563" y="457">4区間分の Mark</text>
+    <path class="arrow" d="M563 478V511"/>
+    <rect class="step" x="443" y="513" width="240" height="54" rx="8"/>
+    <text x="563" y="548">4区間分の Scan</text>
+    <path class="arrow" d="M563 569V596"/>
+    <text x="563" y="625">区間ごとに独立に判定</text>
+    <rect class="interval one" x="433" y="643" width="108" height="38" rx="5"/>
+    <rect class="interval two" x="553" y="643" width="108" height="38" rx="5"/>
+    <rect class="interval three" x="433" y="690" width="108" height="38" rx="5"/>
+    <rect class="interval four" x="553" y="690" width="108" height="38" rx="5"/>
+    <text x="487" y="669">区間 1</text>
+    <text x="607" y="669">区間 2</text>
+    <text x="487" y="716">区間 3</text>
+    <text x="607" y="716">区間 4</text>
 
-    <path class="return" d="M558 365V378H160V394"/>
-    <rect class="host" x="36" y="396" width="248" height="76" rx="8"/>
-    <text x="160" y="441">4区間分の結果を回収</text>
+    <path class="return" d="M563 741V838H155V870"/>
+    <text x="309" y="830">D2H転送（blocking）</text>
+    <rect class="host" x="27" y="872" width="256" height="44" rx="8"/>
+    <text x="155" y="901">結果をまとめて受け取る</text>
   </g>
 
-  <g id="legend">
+  <g id="legend" transform="translate(0 184)">
     <path class="h2d" d="M90 549H157"/>
     <text class="legend-label" x="175" y="556">H2D転送</text>
     <path class="return" d="M370 549H437"/>
