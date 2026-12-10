@@ -341,34 +341,33 @@ LogicFilterのコインシデンス判定は4 ns刻みのTimeRegionを走査し�
 
 LogicFilterはそのデータ処理を\ref{}で述べた\footnote{まだ書いてないけど、04backgroundのソフトウェアの節で書く予定}TimeFrameと呼ばれる単位で行う。TimeFrameは複数のFEEのヒット情報を同じ時間区間でまとめたものであり、その時間区間は1つのHeartBeatFrameの長さの整数倍に設定できるが、この論文全体を通して4倍の長さとしている。\footnote{T103のデータがたぶん全部TFBを通った後のデータで、それがmax-hbf = 4に設定されていたのでそれに準じたことをここに記すには少し収まりが悪い感じがする。}LogicFilterは1つのTimeFrameに含まれる同じ時間区間のHeartBeatFrameの集まりごとにコインシデンス判定を行う。1つのHeartBeatFrameの長さは$2^{19}$ nsであり、1つのHeartBeatFrame分のTimeRegionは$2^{17}=131072$個の要素を持つ配列である。\ref{}の拡張版ではANDサブグループの数だけTimeRegionと同じ要素数をもつSubTimeRegionの処理が追加される。それらにヒット情報を記録するMark処理は論理和演算を除き各ヒットごとに独立した処理であるし、Scan処理も各ビンごとには独立した処理である。LogicFilterの処理のうち大半を占めるそれらの処理は逐次処理を得意とするCPUに処理させるよりも独立な処理を並列で行えるGPUに向いていると言える。\footnote{publishされてるわけじゃないけど、従来版のLogicFilterの機能を保ったままGPUで実装した先行の研究があることをメンションしたほうがいいのかわからない}そこで、拡張版LogicFilterのトリガー処理をCUDAを使って実装した。
 
-\subsubsection{コインシデンス判定のCUDAを用いた実装（実装C）}
+\subsubsection{コインシデンス判定のCUDAを用いた実装}
 \label{sec:logicfilter-gpu-implementation-c}
-\Needspace{0.48\textheight}
+% \Needspace{0.48\textheight}
 図\ref{fig:logicfilter-gpu-coincidence-overview}にホストとGPUの間のデータの流れを示す。ホストは入力データとその参照情報をGPUに転送し、GPU上でMarkとScanといったトリガー処理を実行する。それが終わり次第、GPUからホストにコインシデンスの成立した数とコインシデンス時刻のリストを転送する。
 \begin{figure}[H]
   \centering
   \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/06-logicfilter/gpu-coincidence-overview/gpu-coincidence-overview.pdf}}}
-  \caption[実装Cのコインシデンス判定概要図]{実装Cのコインシデンス判定のイメージ図。ホストからGPUへDAQワードとdescriptorを転送する（Host to Device, H2D）。その後、コインシデンスの個数と一覧をGPUからホストへ転送する（Device to Host, D2H）。}
+  \caption[コインシデンス処理のホストとデバイス間のデータのやり取り]{コインシデンス処理のホストとデバイス間のデータのやり取りのイメージ図。ホストからGPUへDAQワードとdescriptorを転送する。Host to Device 転送をH2D転送と記す。GPUからホストへはコインシデンスの個数と一覧を転送する。Device to Host 転送をD2H転送と記す。}
   \label{fig:logicfilter-gpu-coincidence-overview}
 \end{figure}
 
-\subsubsubsection{ホストでの入力整理とGPUへの転送}
-LogicFilterはTimeFrame（TF）を受信し、各フロントエンド（FEE）のSubTimeFrame（STF）から、同じ時間区間に対応するHeartbeat Frame（HBF）のデータを集める。TF, STF, HBFのデータ構造は付録の\ref{sec:nestdaq-dataformat}節に示す。本評価では、1~TFに含まれる4ハートビート分を一つのバッチとして処理した。GPUには時間区間ごとに別々のTimeRegionとSubTimeRegionを確保し、コインシデンスを区間ごとに判定する。
+\subsubsubsection{トリガー処理の順序}
+LogicFilterはTimeFrame（TF）を受信し、各フロントエンド（FEE）のSubTimeFrame（STF）から、同じ時間区間に対応するHeartbeat Frame（HBF）のデータを集める。TF, STF, HBFのデータ構造は付録の\ref{sec:nestdaq-dataformat}節に示す。本評価では1~TFに含まれる4ハートビート分を一つのバッチとして処理した。デバイス側には時間区間ごとに別々のTimeRegionとSubTimeRegionを確保し、コインシデンスを区間ごとに判定する。
 
-図\ref{fig:logicfilter-gpu-tf-structure}に、4ハートビート区間を含むTFの構造を示す。
+図\ref{fig:logicfilter-gpu-hbf-batch}に4つのハートビート区間を個別に処理する場合と、実装Cで1バッチにまとめて処理する場合を示す。
+\begin{figure}[H]
+  \centering
+  \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/06-logicfilter/gpu-hbf-batch/batch-comparison.pdf}}}
+  \caption[ハートビート区間の個別処理とバッチ処理の順序図]{ハートビート区間の個別処理とバッチ処理の順序図。個別処理では区間ごとにDAQワードとdescriptorを転送し、MarkとScanを実行して、結果の受け取りが完了してから次の区間に進む。実装Cでは4区間を1バッチにまとめ、Markを1回起動し、4区間分の結果をまとめて受け取る。どちらの場合も、コインシデンス判定は区間ごとに行う。}
+  \label{fig:logicfilter-gpu-hbf-batch}
+\end{figure}
+
 \begin{figure}[H]
   \centering
   \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/06-logicfilter/gpu-hbf-batch/tf-structure.pdf}}}
   \caption[4ハートビート区間を含むTFの構造]{4ハートビート区間を含むTFの構造。各FEEのSTFは、区間ごとに1つのHBFを含む。同じ区間のHBFを複数のSTFから集め、コインシデンス判定に用いる。}
   \label{fig:logicfilter-gpu-tf-structure}
-\end{figure}
-
-図\ref{fig:logicfilter-gpu-hbf-batch}に、4つのハートビート区間を個別に処理する場合と、実装Cで1バッチにまとめて処理する場合を示す。
-\begin{figure}[H]
-  \centering
-  \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/06-logicfilter/gpu-hbf-batch/batch-comparison.pdf}}}
-  \caption[ハートビート区間の個別処理とバッチ処理]{ハートビート区間の個別処理とバッチ処理。個別処理では区間ごとにDAQワードと記述子を転送し、MarkとScanを実行して、結果の受け取りが完了してから次の区間に進む。実装Cでは4区間を1バッチにまとめ、Markを1回起動し、4区間分の結果をまとめて受け取る。どちらの場合も、コインシデンス判定は区間ごとに行う。}
-  \label{fig:logicfilter-gpu-hbf-batch}
 \end{figure}
 
 \begin{writingmemo}[実装Cで集めるHBFとH2D転送の内容]
@@ -497,7 +496,7 @@ LogicFilterには走査と初期化を融合した全STF一括転送版を用い
   \end{tabular}
 \end{table}
 
-\Needspace{0.65\textheight}
+% \Needspace{0.65\textheight}
 図\ref{fig:logicfilter-input-tproc}に、入力サイズと処理時間の関係を示す。図中の直線は各実装の全100,000 TFを用いた一次回帰である。傾きはCPUの分離版で2.36 ms/MB、CPUの融合版で2.56 ms/MB、GPUの融合版で0.371 ms/MBであった。この測定範囲では、入力サイズに対する処理時間の増加はGPU融合版の方が小さかった。
 
 \begin{figure}[H]
@@ -526,7 +525,7 @@ LogicFilterには走査と初期化を融合した全STF一括転送版を用い
 \begin{writingmemo}[並列測定の結果]
   1 GPUと2 GPUの系列を示し、各LogicFilterの処理率の合計とGPU使用率から処理率が頭打ちになる条件を確認する。増減率を示す場合は元の集計表から算出する。
 \end{writingmemo}
-\Needspace{0.65\textheight}
+% \Needspace{0.65\textheight}
 図\ref{fig:logicfilter-parallel-tproc}に、LogicFilterのプロセス数と処理率の合計を示す。GPU 1台では、1プロセスの892.8 MB/sから2プロセスの1492.6 MB/sまで増加し、3プロセス以上では1429.4--1469.2 MB/sであった。平均GPU使用率は2プロセスで79.2\%、3プロセス以上では98.5--99.5\%であり、処理率の伸びが止まった範囲でGPU使用率が高かった。GPU 2台では、試した条件のうち6プロセスで最大の3110.4 MB/sを得た。8プロセスと10プロセスで両GPUの平均使用率は98\%を超えたが、処理率の合計は6プロセスのときの値を超えなかった。
 
 \begin{figure}[H]
