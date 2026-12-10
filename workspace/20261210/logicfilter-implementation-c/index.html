@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>LogicFilterの実装Cの説明</title>
+<h1>LogicFilterの実装Cの説明</h1>
+<p>2026年12月10日。第6章のGPUオフロード節の導入を整理した。実装Cの処理を、ホストでの入力整理と転送、GPUでのMarkとScan、コインシデンス時刻の集約と返送の順に説明した。走査・初期化の融合と、実装D, Eの転送最適化は後続の小節に移した。</p>
+<p>計測システム研究会2026の<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/slides/index.html#5">発表スライド5</a>のホスト・GPU間の模式図を掲載した。実装名は同資料のスライド7を参照した。原本SVG、座標情報、図PDFは<a href="../../../figure/06-logicfilter/gpu-coincidence-overview/">図フォルダ</a>に保存した。図PDFを画像化し、文字と矢印の欠けがないことを確認した。</p>
+<p>実装Cの測定時ソースは、20261128-packed-h2d-refreshのsmall-asyncビルドを参照した。<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261128-packed-h2d-refresh/builds/small-async/source/LogicFilter/GPU/LogicFilter.cu">LogicFilter.cu</a>のBuildHBFとConditionalRun、<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261128-packed-h2d-refresh/builds/small-async/source/LogicFilter/GPU/Trigger.cxx">Trigger.cxx</a>のExecBatchとScanを確認した。</p>
+</html>

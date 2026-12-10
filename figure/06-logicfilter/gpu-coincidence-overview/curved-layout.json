@@ -1,0 +1,58 @@
+{
+  "Host_box": [
+    45,
+    240,
+    250,
+    380
+  ],
+  "GPU_frame": [
+    420,
+    170,
+    1040,
+    520
+  ],
+  "both_center_y": 430,
+  "H2D_launch_curve": {
+    "start_Host_top_center": [
+      170,
+      240
+    ],
+    "control_points": [
+      [
+        170,
+        65
+      ],
+      [
+        940,
+        65
+      ]
+    ],
+    "end_GPU_top_center": [
+      940,
+      170
+    ]
+  },
+  "D2H_curve": {
+    "start_GPU_bottom_center": [
+      940,
+      690
+    ],
+    "control_points": [
+      [
+        940,
+        840
+      ],
+      [
+        170,
+        840
+      ]
+    ],
+    "end_Host_bottom_center": [
+      170,
+      620
+    ]
+  },
+  "P4_drawing_internal_geometry_unchanged": true,
+  "descriptor_note_moved_into_arrow_label": true,
+  "bottom_explanatory_paragraph_removed": true
+}
