@@ -353,7 +353,7 @@ LogicFilterはそのデータ処理を\ref{}で述べた\footnote{まだ書い�
 \end{figure}
 
 \subsubsubsection{トリガー処理の順序}
-LogicFilterはTimeFrame（TF）を受信し、各フロントエンド（FEE）のSubTimeFrame（STF）から、同じ時間区間に対応するHeartbeat Frame（HBF）のデータを集める。TF, STF, HBFのデータ構造は付録の\ref{sec:nestdaq-dataformat}節に示す。本評価では1~TFに含まれる4ハートビート分を一つのバッチとして処理した。デバイス側には時間区間ごとに別々のTimeRegionとSubTimeRegionを確保し、コインシデンスを区間ごとに判定する。
+LogicFilterはTimeFrame（TF）を受信し、各フロントエンド（FEE）のSubTimeFrame（STF）から、同じ時間区間に対応するHeartbeat Frame（HBF）のデータを集める。TF, STF, HBFのデータ構造は付録の\ref{sec:nestdaq-dataformat}節に示す。本評価では、カーネル起動とデバイスからの結果回収に伴うオーバーヘッドを抑えるため、1~TFに含まれる4ハートビート分を一つのバッチとして処理した。デバイス側には時間区間ごとに別々のTimeRegionとSubTimeRegionを確保し、コインシデンスを区間ごとに判定する。
 
 図\ref{fig:logicfilter-gpu-hbf-batch}に4つのハートビート区間を個別に処理する場合と、実装Cで1バッチにまとめて処理する場合を示す。
 \begin{figure}[H]
