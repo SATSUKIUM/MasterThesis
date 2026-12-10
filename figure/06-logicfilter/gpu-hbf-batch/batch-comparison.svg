@@ -11,7 +11,6 @@
     .host { fill: #f3f6f8; stroke: #7896a8; stroke-width: 2; }
     .device { fill: #f1f7fa; stroke: #168596; stroke-width: 2.5; }
     .step { fill: #e1edf5; stroke: #7896a8; stroke-width: 2; }
-    .batch { fill: #fff5db; stroke: #bf850d; stroke-width: 2.5; }
     .interval { stroke: #7896a8; stroke-width: 1.6; }
     .one { fill: #dce6f7; }
     .two { fill: #dceeea; }
@@ -138,7 +137,7 @@
     <text class="title" x="365" y="47">4区間をまとめて処理する場合（実装C）</text>
     <use href="#lanes"/>
 
-    <rect class="batch" x="0" y="151" width="248" height="160" rx="10"/>
+    <rect class="host" x="0" y="151" width="248" height="160" rx="10"/>
     <text x="124" y="186">4区間のHBFをまとめる</text>
     <rect class="interval one" x="20" y="207" width="96" height="35" rx="5"/>
     <rect class="interval two" x="132" y="207" width="96" height="35" rx="5"/>

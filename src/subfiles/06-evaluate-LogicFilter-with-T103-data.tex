@@ -371,6 +371,21 @@ LogicFilterはTimeFrame（TF）を受信し、各フロントエンド（FEE）�
   \label{fig:logicfilter-gpu-hbf-batch}
 \end{figure}
 
+\begin{writingmemo}[実装Cで集めるHBFとH2D転送の内容]
+  \begin{itemize}
+    \item 図の「区間1のHBFを集める」
+    \begin{itemize}
+      \item \texttt{MakeBlockMap}で、受信したTFのメッセージパートをSTFごとに整理する。\texttt{BuildHBF}は各STFの同じ区間位置からデータのパートを選び、受信バッファ内のアドレスとバイト数, FEEのIDとTDC形式をリストに記録する。
+      \item この段階では受信バッファを参照するリストを作る。4区間のバッチでは、区間ごとのリストを4つまとめて\texttt{ExecBatch}に渡す。
+    \end{itemize}
+    \item H2Dでコピーするもの
+    \begin{itemize}
+      \item 選んだメッセージパートの中身を、64ビットのDAQワード列としてGPUへ送る。実装Cは各パートを受信バッファからGPU上のバッファの所定の位置へ個別にコピーする。
+      \item ワード列とは別に、各パートの記述子の配列を送る。記述子にはGPU上の先頭位置とワード数, FEEのIDとTDC形式, 担当する先頭のCUDAブロック番号, バッチ内の区間番号を格納する。Markは記述子から自身が読むワード列と、その区間の書き込み先を決める。
+    \end{itemize}
+  \end{itemize}
+\end{writingmemo}
+
 実装Cでは、FEEと時間区間の組に対応する各HBFのワード列を、受信バッファからGPU上の連続したバッファの所定の位置へ\texttt{cudaMemcpyAsync}で個別に転送する。入力転送方式の比較に用いた構成では、39台のFEEと4ハートビート分に対応するワード列を、1~TFあたり156回に分けて転送した。ホストは各ワード列について、転送先の先頭位置とワード数, フロントエンドのIDとTDC形式, 担当する最初のCUDAブロックの番号, バッチ内の時間区間の番号を記述子に記録し、記述子の配列もGPUへ転送する。一連の転送とMarkを同じCUDAストリームに登録し、バッチ全体のMarkを1回のカーネル起動で実行する。
 
 \subsubsubsection{GPUでのMarkとScan}
