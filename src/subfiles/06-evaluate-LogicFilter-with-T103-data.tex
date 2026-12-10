@@ -347,7 +347,7 @@ trigger-expression = 0 & (1 | 2)
       \end{itemize}
   \end{itemize}
 \end{writingmemo}
-LogicFilterのコインシデンス判定は4 ns刻みのTimeRegionを走査して行われる。LogicFilterはそのデータ処理をTimeFrameと呼ばれる単位で行う。TimeFrameはLogicFilterよりも前段にあるプロセスが各フロントエンド基板から送られてくるデータを(いい感じの言葉が思い浮かばない, ToDoとする)
+LogicFilterのコインシデンス判定は4 ns刻みのTimeRegionを走査して行われる。LogicFilterはそのデータ処理を\ref{}で述べた\footnote{まだ書いてないけど、04backgroundのソフトウェアの節で書く予定}TimeFrameと呼ばれる単位で行う。TimeFrameは複数のFEEのヒット情報を同じ時間区間でまとめたものであり、その時間区間は1つの
 
 1ハートビート\footnote{4章のハードウェア節をrefする}の周期は$2^{19}$ nsであり、1ハートビート分のTimeRegionには$2^{17}$個の時間ビンがある。ANDサブグループの判定では、各SubTimeRegionについて、ある時間ビンの成立可否をそのビンの値だけから求められる。その結果をTimeRegionに反映した後、各ビンの立ち上がりは、同じHBF内でそのビンと直前のビンをLUTで評価して判定できる。隣接する反復は一部の入力ビンを共有するが、読み出す値は確定しているため、立ち上がりを示すフラグはビンごとに独立に計算できる。こうした走査では、同じ演算を多数のビンに適用できるため、CUDAを用いて各反復をGPUの別々のスレッドに割り当てた。
 
