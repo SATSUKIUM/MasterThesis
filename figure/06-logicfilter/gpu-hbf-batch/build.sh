@@ -19,4 +19,6 @@ for weight in Regular Bold; do
   fi
 done
 
-rsvg-convert --format=pdf --output=batch-comparison.pdf batch-comparison.svg
+for diagram in tf-structure batch-comparison; do
+  rsvg-convert --format=pdf --output="$diagram.pdf" "$diagram.svg"
+done
