@@ -175,10 +175,10 @@
     <text x="527" y="586">区間 3</text>
     <text x="645" y="586">区間 4</text>
 
-    <path class="return" d="M586 617V1019H124V1039"/>
+    <path class="arrow" style="marker-end:none" d="M124 313V1033"/>
+    <path class="arrow" style="marker-end:none;stroke-dasharray:1 6;stroke-linecap:round" d="M124 1037V1071"/>
+    <path class="return" d="M586 617V1019H124"/>
     <text x="324" y="1012">D2H転送（blocking）</text>
-    <rect class="host" x="0" y="1041" width="248" height="54" rx="8"/>
-    <text x="124" y="1075">結果をまとめて受け取る</text>
   </g>
 
   <g id="legend" transform="translate(0 581)">
