@@ -49,7 +49,7 @@
     <rect class="interval one" x="0" y="151" width="248" height="132" rx="8"/>
     <text x="124" y="225">区間 1 のHBFを集める</text>
     <path class="launch" d="M250 168H440"/>
-    <text x="341" y="159">Clear起動</text>
+    <text x="341" y="159">カーネル起動</text>
     <path class="h2d" d="M250 216H468"/>
     <text x="341" y="207">H2D転送</text>
     <path class="launch" d="M250 264H440"/>
@@ -80,7 +80,7 @@
     <rect class="interval two" x="0" y="494" width="248" height="132" rx="8"/>
     <text x="124" y="568">区間 2 のHBFを集める</text>
     <path class="launch" d="M250 511H440"/>
-    <text x="341" y="502">Clear起動</text>
+    <text x="341" y="502">カーネル起動</text>
     <path class="h2d" d="M250 559H468"/>
     <text x="341" y="550">H2D転送</text>
     <path class="launch" d="M250 607H440"/>
@@ -111,7 +111,7 @@
     <rect class="interval three" x="0" y="837" width="248" height="132" rx="8"/>
     <text x="124" y="911">区間 3 のHBFを集める</text>
     <path class="launch" d="M250 854H440"/>
-    <text x="341" y="845">Clear起動</text>
+    <text x="341" y="845">カーネル起動</text>
     <path class="h2d" d="M250 902H468"/>
     <text x="341" y="893">H2D転送</text>
     <path class="launch" d="M250 950H440"/>
@@ -142,7 +142,7 @@
     <rect class="interval four" x="0" y="1180" width="248" height="132" rx="8"/>
     <text x="124" y="1254">区間 4 のHBFを集める</text>
     <path class="launch" d="M250 1197H440"/>
-    <text x="341" y="1188">Clear起動</text>
+    <text x="341" y="1188">カーネル起動</text>
     <path class="h2d" d="M250 1245H468"/>
     <text x="341" y="1236">H2D転送</text>
     <path class="launch" d="M250 1293H440"/>
@@ -190,7 +190,7 @@
     <text x="180" y="292">区間 4</text>
 
     <path class="launch" d="M250 168H440"/>
-    <text x="341" y="159">Clear起動</text>
+    <text x="341" y="159">カーネル起動</text>
     <path class="h2d" d="M250 216H468"/>
     <text x="341" y="207">H2D転送</text>
     <path class="launch" d="M250 264H440"/>
