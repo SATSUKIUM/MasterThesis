@@ -7,4 +7,5 @@
 <p>計測システム研究会2026発表資料の<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/slides/revision-20261128.html#6">改訂版のスライド6</a>のホスト・GPU間の模式図を掲載した。改訂版のスライド6は旧版のスライド5と同一のSVGを参照しており、論文用に保存したSVGのSHA-256も一致した。原本SVG、座標情報、図PDFは<a href="../../../figure/06-logicfilter/gpu-coincidence-overview/">図フォルダ</a>に保存した。図PDFを画像化し、文字と矢印の欠けがないことを確認した。</p>
 <p>実装Cの測定時ソースは、20261128-packed-h2d-refreshのsmall-asyncビルドを参照した。<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261128-packed-h2d-refresh/builds/small-async/source/LogicFilter/GPU/LogicFilter.cu">LogicFilter.cu</a>のBuildHBFとConditionalRun、<a href="../../../../../../20261102/LogicFilter-GPU-SPADI-A-WG4/measurements/20261128-packed-h2d-refresh/builds/small-async/source/LogicFilter/GPU/Trigger.cxx">Trigger.cxx</a>のExecBatchとScanを確認した。</p>
 <p>実装C, D, Eの区別は改訂版のスライド8, 10と補足B3, B4、走査と初期化の融合はスライド9, 10、排他的累積和とGPUの処理順序は補足B9, B11と照合した。比較測定の転送構成では、実装Cが39台のFEEの4ハートビート分を156回、実装Dが同じワード列を1回で転送する。両実装の転送APIがcudaMemcpyAsyncであることを本文に明記した。</p>
+<p>GPUオフロード節の添削前にユーザーが追記していた導入の2段落を、脚注とともに同節末尾の執筆メモへ復元した。空のLaTeX参照は、未確定箇所が分かるようTeX命令名をそのまま表示する形で保存した。</p>
 </html>
