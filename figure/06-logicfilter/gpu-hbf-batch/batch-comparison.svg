@@ -128,7 +128,8 @@
     <path class="arrow" d="M586 961V971"/>
     <rect class="interval four" x="470" y="973" width="232" height="34" rx="6"/>
     <text x="586" y="997">Scan TimeRegion</text>
-    <path class="arrow" style="marker-end:none" d="M124 915V1019"/>
+    <path class="arrow" style="marker-end:none" d="M124 915V1033"/>
+    <path class="arrow" style="marker-end:none;stroke-dasharray:1 6;stroke-linecap:round" d="M124 1037V1071"/>
     <path class="return" d="M586 1009V1019H124"/>
     <text x="309" y="1012">D2H転送（blocking）</text>
   </g>
