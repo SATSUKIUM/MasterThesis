@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="991" viewBox="0 0 1500 991" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1006" viewBox="0 0 1500 1006" role="img" aria-labelledby="title description">
   <title id="title">ハートビート区間ごとの処理とバッチ処理の比較</title>
   <desc id="description">上段には、各STFに4区間分のHBFを含むTFを示す。左下は区間ごとにDAQワードと記述子を転送し、転送の登録に続いてMarkとScanの起動を同じストリームへ登録する。GPUは転送完了後にMarkを実行する。右下は4区間を1バッチとして処理し、結果はバッチ単位で受け取る。</desc>
   <style>
@@ -43,7 +43,7 @@
       <rect class="device" x="410" y="329" width="274" height="557" rx="12"/>
     </g>
   </defs>
-  <rect width="1500" height="991" fill="white"/>
+  <rect width="1500" height="1006" fill="white"/>
 
   <g id="tf-structure">
     <rect class="structure tf" x="65" y="18" width="1370" height="263"/>
@@ -87,7 +87,8 @@
     <text x="350" y="407">起動を登録</text>
     <rect class="interval one" x="427" y="398" width="240" height="34" rx="6"/>
     <text x="547" y="422">Mark → Scan</text>
-    <path class="return" d="M547 434V453H155V480"/>
+    <path class="arrow" d="M155 426V480"/>
+    <path class="return" d="M547 434V453H155"/>
     <text x="309" y="448">D2H転送（blocking）</text>
 
     <rect class="interval two" x="27" y="484" width="256" height="70" rx="8"/>
@@ -101,7 +102,8 @@
     <text x="350" y="537">起動を登録</text>
     <rect class="interval two" x="427" y="528" width="240" height="34" rx="6"/>
     <text x="547" y="552">Mark → Scan</text>
-    <path class="return" d="M547 564V583H155V610"/>
+    <path class="arrow" d="M155 556V610"/>
+    <path class="return" d="M547 564V583H155"/>
     <text x="309" y="578">D2H転送（blocking）</text>
 
     <rect class="interval three" x="27" y="614" width="256" height="70" rx="8"/>
@@ -115,7 +117,8 @@
     <text x="350" y="667">起動を登録</text>
     <rect class="interval three" x="427" y="658" width="240" height="34" rx="6"/>
     <text x="547" y="682">Mark → Scan</text>
-    <path class="return" d="M547 694V713H155V740"/>
+    <path class="arrow" d="M155 686V740"/>
+    <path class="return" d="M547 694V713H155"/>
     <text x="309" y="708">D2H転送（blocking）</text>
 
     <rect class="interval four" x="27" y="744" width="256" height="70" rx="8"/>
@@ -129,11 +132,12 @@
     <text x="350" y="797">起動を登録</text>
     <rect class="interval four" x="427" y="788" width="240" height="34" rx="6"/>
     <text x="547" y="812">Mark → Scan</text>
-    <path class="return" d="M547 824V843H155V855"/>
+    <path class="arrow" d="M155 816V870"/>
+    <path class="return" d="M547 824V843H155"/>
     <text x="309" y="838">D2H転送（blocking）</text>
 
-    <rect class="host" x="27" y="857" width="256" height="44" rx="8"/>
-    <text x="155" y="886">最後の結果を受け取る</text>
+    <rect class="host" x="27" y="872" width="256" height="44" rx="8"/>
+    <text x="155" y="901">最後の結果を受け取る</text>
   </g>
 
   <g transform="translate(768 68)">
@@ -176,9 +180,9 @@
     <text x="487" y="716">区間 3</text>
     <text x="607" y="716">区間 4</text>
 
-    <path class="return" d="M547 741V838H155V855"/>
+    <path class="return" d="M547 741V838H155V870"/>
     <text x="309" y="830">D2H転送（blocking）</text>
-    <rect class="host" x="27" y="857" width="256" height="44" rx="8"/>
-    <text x="155" y="886">結果をまとめて受け取る</text>
+    <rect class="host" x="27" y="872" width="256" height="44" rx="8"/>
+    <text x="155" y="901">結果をまとめて受け取る</text>
   </g>
 </svg>
