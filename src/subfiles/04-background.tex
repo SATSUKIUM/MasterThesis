@@ -33,6 +33,10 @@ MARQスペクトロメータのデータ収集システムには連続読み出�
   \item CIRASAME
   \item ASAGI
   \item T103で用いたFEEと同じかどうか確認しなきゃいけない
+  \begin{itemize}
+    \item The output signal was processed using an amplifier-shaper-discriminator (ASD)
+card (GND GNA-200). とある。
+  \end{itemize}
   \item 共通クロックを基準にデータ列を一定の時間区間に分ける方式の一次資料
   \begin{itemize}
     \item CBMのオンラインシステム技術設計報告書\cite{cbm:online-tdr}付録B.4。TOFのGET4 TDCは実験クロックに同期した160~MHzのクロックで動作し、25.6~$\mu$sごとに粗い時刻を含むepoch messageを送る。後段の読み出し回路ではGET4の出力をmicrosliceにまとめる。
@@ -56,13 +60,12 @@ MARQスペクトロメータのデータ収集システムには連続読み出�
 
 MARQスペクトロメータは連続読み出し式DAQに対応したフロントエンドの読み出し基板を用いる。これらの基板は連続読み出しを実現するために次の2つの仕組みを備えている。ひとつは、デジタイザが出力するデータ列を一定時間ごとに区切るハートビート方式である\cite{honda:heartbeat}。もうひとつは、複数のフロントエンド基板のハートビートの時刻同期システムである。
 
-連続読み出し式DAQでは、共通のクロックを基準として、データ列を一定の時間区間に分けて扱う方式がある\cite{cbm:online-tdr,alice:ls2-upgrades}。\footnote{トリガー型DAQではイベントウィンドウの中の相対時刻を持ち、連続読み出し型DAQではとらえたい物理事象とは関係のないフレームの中の相対時刻であるという違いをどこかで述べておきたい}MARQに用いる連続読み出しTDC基板 AMANEQ\footnote{AMANEQだけじゃないことは後でうまくまとめないといけない}は各区間の末尾にその区間のフレーム番号を含む区切りデータ（Heartbeat Delimiter, HBD）を挿入する\cite{spadi:amaneq-strlrtdc}。ペイロードとデリミタをあわせてHeartbeat Frame（HBF）と呼ぶ。フレーム番号から求めた区間の開始時刻と、TDCが記録した区間内の相対時刻を足し合わせることで、各ヒットに長いタイムスタンプを持たせずに長時間にわたるヒット時刻を再構成できる\cite{honda:heartbeat}。これがハートビート方式の基本にある考え方である。
+連続読み出し式DAQでは共通のクロックを基準としてデータ列を一定の時間区間に分けて扱う方式がある\cite{cbm:online-tdr,alice:ls2-upgrades}。\footnote{トリガー型DAQではイベントウィンドウの中の相対時刻を持ち、連続読み出し型DAQではとらえたい物理事象とは関係のないフレームの中の相対時刻であるという違いをどこかで述べておきたい}MARQに用いる連続読み出しTDC基板 AMANEQ\footnote{この修論で使ってる連続読み出し式DAQ対応のFEEは、AMANEQだけじゃないことは後でうまくまとめないといけない}は各区間の末尾にその区間のフレーム番号を含む区切りデータ（Heartbeat Delimiter, HBD）を挿入する\cite{spadi:amaneq-strlrtdc}。ペイロードとデリミタをあわせてHeartbeat Frame（HBF）と呼ぶ。フレーム番号から求めた区間の開始時刻と、TDCが記録した区間内の相対時刻を足し合わせることで、各ヒットに長いタイムスタンプを持たせずに長時間にわたるヒット時刻を再構成できる\cite{honda:heartbeat}。これがハートビート方式の基本にある考え方である。
 
 AMANEQでは125~MHzのシステムクロックで動作する16ビットのハートビートカウンタが一周するごとにハートビート信号を生成する。このとき、ハートビート周期は$2^{16}$クロック分の524.288~usである。Local Area Common Clock Protocol（LACCP）は、フロントエンド基板間でハートビートのタイミングとフレーム番号を揃える。これにより、同じフレーム番号のHBFを同じ時間区間のデータとして対応付けられる\cite{spadi:amaneq-sync}。その対応はソフトウェアで同じ時間区間の複数FEEのヒット情報をまとめてTimeFrameというフレームを構成する際に用いられる。
 
 
 \subsubsection{ソフトウェア}
-どんなソフトウェア(フレームワーク)を使うか
 \begin{writingmemo}
 \begin{itemize}
   \item NestDAQ
