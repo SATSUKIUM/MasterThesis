@@ -20,7 +20,7 @@ FEEは、ヒットのTDC値、TOT値、チャンネル番号などを64 bitのDA
 
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/01-fee.pdf}}}
-\caption{FEEの出力。先頭は複数ヒット、続く区間はヒットがない例。どちらの区間も末尾にHBDを持つ。}\label{fig:format-svg-01-fee}\end{figure}
+\caption{FEEの出力。先頭は複数ヒット、続く区間はヒットがない例。どちらの区間も末尾にHBDを持つ。中央に表示したラベルは格納されるワードを示す。}\label{fig:format-svg-01-fee}\end{figure}
 
 \subsubsection{Sampler}
 \texttt{AmQStrTdcSampler}は、FEEから受信したワード列をFairMQのメッセージに格納して送信する（図\ref{fig:format-svg-02-sampler}）。
@@ -30,7 +30,7 @@ FEEは、ヒットのTDC値、TOT値、チャンネル番号などを64 bitのDA
 
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/02-sampler.pdf}}}
-\caption{Samplerの出力。}\label{fig:format-svg-02-sampler}\end{figure}
+\caption{Samplerの出力。太字は前段から追加・変更された要素を示す。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}\label{fig:format-svg-02-sampler}\end{figure}
 
 \subsubsection{STFBuilder}
 STFBuilderは、HBDを目印に一つのハートビート区間のデータを取り出す。
@@ -46,7 +46,7 @@ STF Headerと各HBFはそれぞれFairMQ multipartの一つのpartに格納さ�
 
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/03-stfbuilder.pdf}}}
-\caption{STFBuilderの出力。}\label{fig:format-svg-03-stfbuilder}\end{figure}
+\caption{STFBuilderの出力。\texttt{max-hbf}で指定した個数のHBFを一つのSTFにまとめる。太字は前段から追加・変更された要素を示す。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}\label{fig:format-svg-03-stfbuilder}\end{figure}
 
 \subsubsection{TimeFrameBuilder}
 TimeFrameBuilderは、同じ\texttt{timeFrameId}を持つSTFを読み出し元ごとに集め、必要な読み出し元が揃った時点でTimeFrame（TF）を構成する。
@@ -56,7 +56,7 @@ TF Headerには\texttt{numSource}、\texttt{timeFrameId}および全長を格納
 
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/04-timeframebuilder.pdf}}}
-\caption{TimeFrameBuilderの出力。}\label{fig:format-svg-04-timeframebuilder}\end{figure}
+\caption{TimeFrameBuilderの出力。各読み出し元のSTFには\texttt{max-hbf}で指定した個数のHBFが入る。太字は前段から追加・変更された要素を示す。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}\label{fig:format-svg-04-timeframebuilder}\end{figure}
 
 \subsubsection{LogicFilter}
 LogicFilterは、読み出し元をまたいで同じハートビート区間に属するヒットを照合し、設定した論理条件が成立した時刻を求める。
@@ -70,7 +70,7 @@ TF内のハートビート区間数を$H$、区間$j$のトリガー数を$n_j$�
 
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/05-logicfilter.pdf}}}
-\caption{LogicFilterの出力。}\label{fig:format-svg-05-logicfilter}\end{figure}
+\caption{LogicFilterの出力。ハートビート区間ごとに一つのTrigger Timeブロックが入る。太字は前段から追加・変更された要素を示す。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}\label{fig:format-svg-05-logicfilter}\end{figure}
 
 \subsubsection{TimeFrameSlicerByLogicTiming}
 TimeFrameSlicerByLogicTiming（以下、Slicer）は、LogicFilterが記録したトリガー時刻を基準にヒットを切り出す。
@@ -92,7 +92,7 @@ Slicerの反復回数は入力STFを解析した際のHBF数から決まる。�
 
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/06-slicer.pdf}}}
-\caption{TimeFrameSlicerByLogicTimingの出力。}\label{fig:format-svg-06-slicer}\end{figure}
+\caption{TimeFrameSlicerByLogicTimingの出力。ハートビート区間ごとに一つのMETAと、トリガーごとに一つのSLICEを出力する。太字は前段から追加・変更された要素を示す。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}\label{fig:format-svg-06-slicer}\end{figure}
 
 \subsubsection{High Level Filter}
 High Level Filterの共通処理\texttt{FilterTimeFrameSliceABC}は、Slicerの出力をTF、STF、HBFの階層に分けて読み込む。
@@ -104,11 +104,11 @@ METAは常に保持し、SLICEは\texttt{ProcessSlice}の判定に従って保�
 
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/07-filter-input.pdf}}}
-\caption{入力：3個のSLICE}\label{fig:format-svg-07-filter-input}\end{figure}
+\caption{入力：3個のSLICE。High Level Filterによる選別前の構造。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}\label{fig:format-svg-07-filter-input}\end{figure}
 
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/07-filter-output.pdf}}}
-\caption{選別例：SLICE \#1を除去}\label{fig:format-svg-07-filter-output}\end{figure}
+\caption{選別例：SLICE \#1を除去。半透明・破線は選別時に除かれた要素の位置を示す。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}\label{fig:format-svg-07-filter-output}\end{figure}
 
 \subsubsection{FileSink}
 FileSinkは受け取ったMETAとSLICEを入力順に連結して書き込み、ファイルの先頭と末尾にFileSink HeaderとFileSink Trailerを置く（図\ref{fig:format-svg-08-filesink}）。
@@ -120,7 +120,7 @@ HeaderとTrailerのフィールド配置は共通で、\texttt{time\_t}が8 byte
 
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/08-filesink.pdf}}}
-\caption{FileSinkの出力。}\label{fig:format-svg-08-filesink}\end{figure}
+\caption{FileSinkの出力。元のTFに含まれるハートビート区間ごとに一つのMETAが保存される。太字は前段から追加・変更された要素を示す。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}\label{fig:format-svg-08-filesink}\end{figure}
 
 \FloatBarrier
 \subsection{DAQ wordとHeartbeat Delimiter}
@@ -133,7 +133,7 @@ UnpackTdc.h: tdc4n = TDC >> 12。femType=5。
 図\ref{fig:format-svg-hr-v3-bits}に示す。
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/hr-v3-bits.pdf}}}
-\caption{TDC64H\_V3 / hitのビット配置}\label{fig:format-svg-hr-v3-bits}\end{figure}
+\caption{TDC64H\_V3 / hitのビット配置。1ワードは64 bit（8 byte）。左端が最上位ビット（63）、右端が最下位ビット（0）である。}\label{fig:format-svg-hr-v3-bits}\end{figure}
 
 \FloatBarrier
 {\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.3\linewidth}p{0.12\linewidth}p{0.48\linewidth}}
@@ -153,7 +153,7 @@ UnpackTdc.h: tdc4n = TDC >> 2。femType=6。
 図\ref{fig:format-svg-lr-v3-bits}に示す。
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/lr-v3-bits.pdf}}}
-\caption{TDC64L\_V3 / hitのビット配置}\label{fig:format-svg-lr-v3-bits}\end{figure}
+\caption{TDC64L\_V3 / hitのビット配置。1ワードは64 bit（8 byte）。左端が最上位ビット（63）、右端が最下位ビット（0）である。}\label{fig:format-svg-lr-v3-bits}\end{figure}
 
 \FloatBarrier
 {\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.3\linewidth}p{0.12\linewidth}p{0.48\linewidth}}
@@ -174,7 +174,7 @@ AmQStrTdcData.h v1。UnpackTdc.h V3はflag、toffset、hartbeatを抽出する�
 図\ref{fig:format-svg-hbd1-bits}に示す。
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/hbd1-bits.pdf}}}
-\caption{Heartbeat Delimiter / 1st wordのビット配置}\label{fig:format-svg-hbd1-bits}\end{figure}
+\caption{Heartbeat Delimiter / 1st wordのビット配置。1ワードは64 bit（8 byte）。左端が最上位ビット（63）、右端が最下位ビット（0）である。}\label{fig:format-svg-hbd1-bits}\end{figure}
 
 \FloatBarrier
 {\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.3\linewidth}p{0.12\linewidth}p{0.48\linewidth}}
@@ -195,7 +195,7 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
 図\ref{fig:format-svg-hbd2-bits}に示す。
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/hbd2-bits.pdf}}}
-\caption{Heartbeat Delimiter / 2nd wordのビット配置}\label{fig:format-svg-hbd2-bits}\end{figure}
+\caption{Heartbeat Delimiter / 2nd wordのビット配置。1ワードは64 bit（8 byte）。左端が最上位ビット（63）、右端が最下位ビット（0）である。}\label{fig:format-svg-hbd2-bits}\end{figure}
 
 \FloatBarrier
 {\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.3\linewidth}p{0.12\linewidth}p{0.48\linewidth}}
@@ -257,7 +257,7 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 図\ref{fig:format-svg-tf-bytes}に示す。
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/tf-bytes.pdf}}}
-\caption{TimeFrame::v1::Headerのバイト配置}\label{fig:format-svg-tf-bytes}\end{figure}
+\caption{TimeFrame::v1::Headerのバイト配置。全長は24 byte。アドレスは各行の左から右へ増加し、行は上から下へ並ぶ。}\label{fig:format-svg-tf-bytes}\end{figure}
 
 \clearpage
 \subsubsection{SubTimeFrame::v1::Header / 48 byte}
@@ -290,7 +290,7 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 図\ref{fig:format-svg-stf-bytes}に示す。
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/stf-bytes.pdf}}}
-\caption{SubTimeFrame::v1::Headerのバイト配置}\label{fig:format-svg-stf-bytes}\end{figure}
+\caption{SubTimeFrame::v1::Headerのバイト配置。全長は48 byte。アドレスは各行の左から右へ増加し、行は上から下へ並ぶ。}\label{fig:format-svg-stf-bytes}\end{figure}
 
 \clearpage
 \subsubsection{HeartbeatFrame::Header / 16 byte}
@@ -316,7 +316,7 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 図\ref{fig:format-svg-hbf-bytes}に示す。
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/hbf-bytes.pdf}}}
-\caption{HeartbeatFrame::Headerのバイト配置}\label{fig:format-svg-hbf-bytes}\end{figure}
+\caption{HeartbeatFrame::Headerのバイト配置。全長は16 byte。アドレスは各行の左から右へ増加し、行は上から下へ並ぶ。}\label{fig:format-svg-hbf-bytes}\end{figure}
 
 \clearpage
 \subsubsection{Filter::v1::Header / 56 byte}
@@ -350,7 +350,7 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 図\ref{fig:format-svg-filter-bytes}に示す。
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/filter-bytes.pdf}}}
-\caption{Filter::v1::Headerのバイト配置}\label{fig:format-svg-filter-bytes}\end{figure}
+\caption{Filter::v1::Headerのバイト配置。全長は56 byte。アドレスは各行の左から右へ増加し、行は上から下へ並ぶ。}\label{fig:format-svg-filter-bytes}\end{figure}
 
 \clearpage
 \subsubsection{Filter::v1::TrgTimeHeader / 16 byte}
@@ -375,7 +375,7 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 図\ref{fig:format-svg-trigger-bytes}に示す。
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/trigger-bytes.pdf}}}
-\caption{Filter::v1::TrgTimeHeaderのバイト配置}\label{fig:format-svg-trigger-bytes}\end{figure}
+\caption{Filter::v1::TrgTimeHeaderのバイト配置。全長は16 byte。アドレスは各行の左から右へ増加し、行は上から下へ並ぶ。}\label{fig:format-svg-trigger-bytes}\end{figure}
 
 \clearpage
 \subsubsection{Filter::v1::TrgTime / 8 byte}
@@ -398,7 +398,7 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 図\ref{fig:format-svg-trgtime-bytes}に示す。
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/trgtime-bytes.pdf}}}
-\caption{Filter::v1::TrgTimeのバイト配置}\label{fig:format-svg-trgtime-bytes}\end{figure}
+\caption{Filter::v1::TrgTimeのバイト配置。全長は8 byte。アドレスは各行の左から右へ増加し、行は上から下へ並ぶ。}\label{fig:format-svg-trgtime-bytes}\end{figure}
 
 \clearpage
 \subsubsection{FileSinkHeader::v1::Header / 304 byte}
@@ -429,7 +429,7 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 図\ref{fig:format-svg-file-header-bytes}に示す。
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/file-header-bytes.pdf}}}
-\caption{FileSinkHeader::v1::Headerのバイト配置}\label{fig:format-svg-file-header-bytes}\end{figure}
+\caption{FileSinkHeader::v1::Headerのバイト配置。全長は304 byte。アドレスは各行の左から右へ増加し、行は上から下へ並ぶ。}\label{fig:format-svg-file-header-bytes}\end{figure}
 
 \clearpage
 \subsubsection{FileSinkTrailer::v1::Trailer / 304 byte}
@@ -460,7 +460,7 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 図\ref{fig:format-svg-file-trailer-bytes}に示す。
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/file-trailer-bytes.pdf}}}
-\caption{FileSinkTrailer::v1::Trailerのバイト配置}\label{fig:format-svg-file-trailer-bytes}\end{figure}
+\caption{FileSinkTrailer::v1::Trailerのバイト配置。全長は304 byte。アドレスは各行の左から右へ増加し、行は上から下へ並ぶ。}\label{fig:format-svg-file-trailer-bytes}\end{figure}
 
 \FloatBarrier
 \subsection{サイズと個数の関係}
