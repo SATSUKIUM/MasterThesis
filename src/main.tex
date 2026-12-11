@@ -53,7 +53,7 @@
 \newif\ifwritingmemos
 \writingmemostrue
 % \writingmemosfalse
-% 1個だけ隠す場合は、その \begin{writingmemo} の直前に置く。
+% 1個だけ隠す場合は、その writingmemo または writingmemo* の直前に置く。
 \newif\ifskipnextmemo
 \newcommand{\skipnextmemo}{\global\skipnextmemotrue}
 % タイトルは省略可能。本文を先に取り込み、非表示時は実行しない。
@@ -67,6 +67,14 @@
       \end{tcolorbox}%
     \fi
   \fi
+}{}
+
+% 全体を隠す設定でも表示する。表示設定の切り替えはこの環境内に限る。
+\NewDocumentEnvironment{writingmemo*}{O{執筆メモ} +b}{%
+  \writingmemostrue
+  \begin{writingmemo}[{#1}]
+    #2
+  \end{writingmemo}%
 }{}
 
 
