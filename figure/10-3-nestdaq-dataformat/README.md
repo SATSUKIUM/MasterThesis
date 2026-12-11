@@ -28,7 +28,7 @@ python3 build.py
 
 後者は `editable-svg/` に文字入りSVGも出力し、`svg/` にはNoto Serifを輪郭化した表示用SVGを生成します。元の `build_format.py` はプロジェクト内のパス構造を前提とするため、直接実行する代わりに `build.py` を使います。外部のGoogle Driveや元プロジェクトを参照せず、公開やZIP作成も行いません。論文全体のPDFビルドは別です。
 
-初回収録は `--from-existing-svg` で元SVGのバイト列を保持してPDF変換しています。`article/` は元資料の保存用で、再生成後のSVGは `svg/`、付録本文は `appendix-body.tex` です。記事内容を更新する場合は `article/index.html` を編集して本文を再生成します。各図・表の元HTMLとの対応は `article-mapping.json` を参照してください。
+初回収録は `--from-existing-svg` で元SVGのバイト列を保持してPDF変換しています。`article/` は元資料の保存用で、再生成後のSVGは `svg/`、保存記事のTeX変換結果は `appendix-body.tex` に出力します。論文の付録本文は [10-3-appendix-nestdaq-dataformat.tex](../../src/subfiles/10-3-appendix-nestdaq-dataformat.tex) で直接編集します。各図・表の元HTMLとの対応は `article-mapping.json` を参照してください。
 
 ## 引用
 
