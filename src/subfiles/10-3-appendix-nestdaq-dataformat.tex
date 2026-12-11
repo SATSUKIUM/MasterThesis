@@ -4,174 +4,216 @@
 \label{sec:nestdaq-dataformat}
 本付録では、NestDAQで扱うV1ヘッダとV3 TDCのデータ形式、および各デバイスの出力データの構造を示す。対象とする\texttt{nestdaq-user-impl}のコミットは\texttt{3dd6b69f9b3c37eaa6b97f11c11d0b659c5ab064}である。
 
-FEE $\rightarrow$ Sampler $\rightarrow$ STFBuilder $\rightarrow$ TimeFrameBuilder $\rightarrow$ LogicFilter $\rightarrow$ TimeFrameSlicerByLogicTiming $\rightarrow$ FilterTimeFrameBySomething $\rightarrow$ FileSink。各段階のデータを、既存のKeynote図と同じ色分けの入れ子図で示す。図中の並びは上から下がデータ順。箱の面積はbyte数に比例しない。\textbf{太字は前段から追加・変更された要素}を示す。
-
-
-\FloatBarrier
-\subsection{対象と読み方}
-この資料はnestdaq-user-implのローカルスナップショットをもとに、v1ヘッダとV3 TDCを中心に整理したものです。対象コードの内容は行番号付きの参照ソース、SHA-256はソースmanifestに記録しています。NestDAQ全運用・全世代を一律に規定するものではありません。
-
-緑：TF、橙：STF、灰青：HBF、濃灰：DAQ word/HBD、青緑：Filter/Trigger、濃い緑：同期したheartbeat group、ウォームグレー：FileSink。\textit{S}＝TFのソース数、\textit{H}＝1ソースのSTFに含むHBF数、\textit{n\textsubscript{j}}＝HBF jのtrigger数。概念上の枠の見出しは左揃え、実際に記録されるHeader・DAQ words・HBD・TrgTimeは中央揃え。DAQ wordsの下にHBDを別の箱で示す。代表例では複数の要素を描き、「$\times$ number of …」は図示分を含む総繰り返し数を表す。
-
-
 \FloatBarrier
 \subsection{デバイスを通るデータ構造}
 \label{sec:format-html-pipeline}
 
-\subsubsection{max-hbfが決めるパッキングの単位}
-\textbf{Heartbeat groupは、時刻同期された同じHeartbeatを共通の基準とする、複数ソース（FEM）のDAQ wordのまとまり}を表す。各ソースの同じheartbeat区間を対応付け、そのHBD情報をMETA、同じ区間内のtrigger窓で切り出したDAQ wordをSLICEとしてまとめる。単に受信順が近いデータを束ねたものではない。
-
-\texttt{STFBuilder --max-hbf H} $\rightarrow$ 各ソースのSTFにH個のHBF $\rightarrow$ 元のTF区間にH個のheartbeat位置 $\rightarrow$ Slicerが\textbf{H個のMETAレコード}を生成。各METAに、そのHBFで見つかったtrigger数だけSLICEレコードが続く。
-
-
-\FloatBarrier
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.24\linewidth}p{0.66\linewidth}}
-\caption{max-hbfが決めるパッキングの単位。}\label{tab:format-html-1}\\
-\hline
-段階 & 1つの元TF区間に対応する構造 \\ \hline\endfirsthead
-\hline 段階 & 1つの元TF区間に対応する構造 \\ \hline\endhead
-{STFBuilder} & {各FEM：STF Header + HBF $\times$ \textit{H}。\textit{H} = \texttt{max-hbf}} \\
-{TimeFrameBuilder} & {TF Header + STF $\times$ ソース数。各STFは同じ\textit{H}個のheartbeat位置を持つ} \\
-{Slicer} & {[META\textsubscript{j} + SLICE $\times$ \textit{n\textsubscript{j}}] $\times$ \textit{H}個のheartbeat group} \\
-{後段Filter} & {[META\textsubscript{j} + 採用SLICE $\times$ \textit{k\textsubscript{j}}] $\times$ \textit{H}。0 $\leq$ \textit{k\textsubscript{j}} $\leq$ \textit{n\textsubscript{j}}} \\
-\hline\end{longtable}}
-例：\texttt{max-hbf=3}、各HBFのtrigger数が2、0、1なら、出力順は \texttt{[META$_0$, SLICE$_0$,$_0$, SLICE$_0$,$_1$] [META$_1$] [META$_2$, SLICE$_2$,$_0$]}。METAは3個、SLICEの合計は3個。triggerが0個のHBFにもMETAは残る。
-
-Slicer以後の図では、これらを共通の\textbf{TimeFrame（元の入力TF区間）}の外枠で囲み、その中へHBFごとのまとまりを入れる。外枠とheartbeat groupは説明用の概念で、追加のHeaderやlengthを持つ保存レコードではない。実際のTF Header(type=META/SLICE)は各レコードの先頭にあり、METAとSLICEはbyte列上で順に並ぶ。
-
-上の個数関係は各ソースのHBFが揃う通常の入力を想定する。\texttt{max-hbf}の既定値は1、1未満の指定は1へ補正される（パラメータ読出し、既定値）。Slicerはmax-hbfのオプション値を直接読むのではなく、入力中の実HBF数に沿って反復する（実HBF数）。
-
+FEE（Front-End Electronics）から受信した連続データは、まずハートビート区間ごとに区切られ、同じ時間区間のデータが読み出し元をまたいで一つのフレームにまとめられる。
+LogicFilterはそのフレームにトリガー時刻を付加する。後段ではトリガー時刻の周辺を切り出し、選別したデータをファイルに書き込む。
+各出力の構造をデータ処理の順に示す。図では箱が上から下にデータの順に並び、箱の大きさはバイト数を表さない。
 
 \subsubsection{FEE}
-FEE出力の連続word列。HBDを含み、ソフトウェアのHBF Headerはまだない。
+FEEは、ヒットのTDC値、TOT値、チャンネル番号などを64 bitのDAQ wordとして出力する。
+ハートビート区間の末尾には、ヒットの有無にかかわらず2ワードのHeartbeat Delimiter（HBD）を挿入する。
+ヒットとHBDの配置を図\ref{fig:format-svg-01-fee}に示す。ハートビート区間内の相対時刻は、後段でSTFに付けるUNIX時刻とは別の時刻情報である。
+データ列にはスロットリングやスピルを示す制御ワードも含まれる。
 
-図のDAQ wordを1 wordずつ描き、複数ヒットの区間と0ヒットの区間を並べた。半透明・破線のDAQ wordは任意／不在を示す説明用の印であり、その位置に空のwordが記録される意味ではない。0ヒットでもHBD1/HBD2は区間の末尾に現れる。
-
-FEE（Front-End Electronics）がヒットのTDC・TOT・CH番号などをDAQ wordとして出力し、heartbeat区間の末尾にHBD1/HBD2を挿入する。図では通常のhitとHBDを示す。実際にはthrottlingやspillなどの制御wordもあり、任意の64 bit wordをhitとして読むことはできない。
-
-元のメモにある周期は524.288 $\mu$s。HBDの周期はハードウェア・firmware側の仕様として扱い、今回のソフトウェアコードだけから周期設定を確定してはいない。時刻を説明する際は「HBDに対応するheartbeat区間内の相対時刻」と、STFのUNIX時刻を分ける。
-
-
-図\ref{fig:format-svg-01-fee}に示す。
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/01-fee.pdf}}}
-\caption{FEEの出力。DAQ wordは0個以上。先頭の区間は複数hitの例、続く区間は0 hitの例。各区間はHBDで終わる。半透明・破線のwordは任意／不在の説明用で、空wordが記録されるわけではない。}\label{fig:format-svg-01-fee}\end{figure}
+\caption{FEEの出力。先頭は複数ヒット、続く区間はヒットがない例。どちらの区間も末尾にHBDを持つ。}\label{fig:format-svg-01-fee}\end{figure}
 
 \subsubsection{Sampler}
-コードでは受信したword列をFairMQ messageへ入れて送信。元資料の参考図2のHBFラップは実装上STFBuilderで行う。FEMInfoは別の初期化メッセージ。
+\texttt{AmQStrTdcSampler}は、FEEから受信したワード列をFairMQのメッセージに格納して送信する（図\ref{fig:format-svg-02-sampler}）。
+メッセージの境界は受信バッファに従うため、HBDの位置と一致するとは限らない。
+初期化時には読み出しモジュール（Front-End Module, FEM）を識別する24 byteの\texttt{FEMInfo}を別のメッセージで送る。
+\texttt{SendFEMInfo}が送信するデータの先頭8 byteはマジック値\texttt{0x4f464e492d4d4546}（リトルエンディアンで\texttt{FEM-INFO}）であり、オフセット8に\texttt{FEMType}、12に\texttt{FEMId}があり、16から23は予約領域である。
 
-実機用の \texttt{AmQStrTdcSampler} は、受信バッファをそのままサイズ付きのFairMQ messageに載せて送る（受信データの送信処理）。受信chunkの境界はHBD境界と一致するとは限らない。後段のSTFBuilderは残りのwordを保持して次の受信と結合する。
-
-初期化時には別途24 byteのFEMInfoを送れる（SendFEMInfo）。magicは \texttt{0x4f464e492d4d4546}、LE文字列は \texttt{"FEM-INFO"}。送信処理ではoffset 8にFEMType、12にFEMIdを配置し、16〜23はreserved。C++構造体宣言のFEMId/FEMTypeの順序とは違うため、受信wire配置は送信処理で確認する。
-
-参考の2.pngはHBF Header付きの姿を示す。今回の実装ではそのHeaderを付けるのはSTFBuilderなので、この段階の図はコードに合わせて受信word列とした。HBFという論理区間と、HBF Headerを付けた出力オブジェクトを区別する。
-
-
-図\ref{fig:format-svg-02-sampler}に示す。
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/02-sampler.pdf}}}
 \caption{Samplerの出力。}\label{fig:format-svg-02-sampler}\end{figure}
 
 \subsubsection{STFBuilder}
-STFBuilderのmax-hbfで、STFあたりにまとめるHBF数を指定する。通常の揃った入力ではH = max-hbf。
+STFBuilderは、HBDを目印に一つのハートビート区間のデータを取り出す。
+区間が受信メッセージをまたぐ場合はワード列をつなぎ合わせる。
+区間の先頭に16 byteのHBF Headerを付け、末尾のHBDを含むHeartbeat Frame（HBF）として格納する。
+HBF Headerの\texttt{length}はヘッダとペイロードを含む全長である。
 
-HBDを認識し、受信chunkをまたぐデータも集めて、HBF Header 16 byteを追加する（FillData）。末尾のHBDもpayloadとして残る。HBFの \texttt{length} はHeaderとpayloadの合計。
+次に、一つの読み出し元の連続するHBFを\texttt{max-hbf}で指定した個数ごとにまとめ、48 byteのSTF Headerを先頭に付けてSubTimeFrame（STF）を作る（図\ref{fig:format-svg-03-stfbuilder}）。
+\texttt{max-hbf}の既定値は1で、1未満の指定は1に補正される。
+STF Headerには読み出し元の種別とID、\texttt{timeFrameId}およびタイムスタンプを格納する。
+\texttt{length}はヘッダを含む全メッセージ長の合計であり、\texttt{numMessages}はSTF Headerを除くメッセージ数である。
+STF Headerと各HBFはそれぞれFairMQ multipartの一つのpartに格納されるので、この段階の\texttt{numMessages}はHBFの個数に等しい。
 
-\texttt{max-hbf}で指定したHBF数に達するとSTF Header 48 byteを先頭に置く。ソースのFEM種別・ID、timeFrameId、タイムスタンプを設定する（FinalizeSTF）。STFの \texttt{length} はHeaderを含む全メッセージ長の合計、\texttt{numMessages} はSTF Headerを除くpayloadメッセージ数。この経路では各payloadがHBFなので、ここではHBF数に対応する。
-
-FairMQ multipartの概形は \texttt{[STF Header] [HBF 0] [HBF 1] …}。HBF HeaderとDAQ word/HBDは同じpartに格納される。
-
-
-図\ref{fig:format-svg-03-stfbuilder}に示す。
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/03-stfbuilder.pdf}}}
 \caption{STFBuilderの出力。}\label{fig:format-svg-03-stfbuilder}\end{figure}
 
 \subsubsection{TimeFrameBuilder}
-同じtimeFrameIdのSTFをソース間で集約。TF Headerの後に各ソースのSTFが並ぶ。
+TimeFrameBuilderは、同じ\texttt{timeFrameId}を持つSTFを読み出し元ごとに集め、必要な読み出し元が揃った時点でTimeFrame（TF）を構成する。
+出力では24 byteのTF Headerの後に、各読み出し元のSTFが順に並ぶ（図\ref{fig:format-svg-04-timeframebuilder}）。
+TF Headerには\texttt{numSource}、\texttt{timeFrameId}および全長を格納する。
+この段階では受け取ったSTFの内容を保ったまま出力のmultipartに移す。
 
-各FEMからのSTFをtimeFrameIdで対応付け、必要なソースが揃ったTFを構築する。単に異なる時刻のSTFを足し合わせるのではなく、同じIDに属するソースの集合をまとめる。ソース数Sは通常の構成では読み出しFEM数に対応するが、実際には設定と参加ソースの集合で決まる。
-
-出力は \texttt{[TF Header] [source 0のSTF Header] [そのHBF列] [source 1のSTF Header] [そのHBF列] …}。Headerは24 byteで、numSource、timeFrameId、全長を設定する（TFの生成処理）。既存STFのメッセージを出力multipartへ移すため、DAQ wordのbit配置はここでは変わらない。
-
-
-図\ref{fig:format-svg-04-timeframebuilder}に示す。
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/04-timeframebuilder.pdf}}}
 \caption{TimeFrameBuilderの出力。}\label{fig:format-svg-04-timeframebuilder}\end{figure}
 
 \subsubsection{LogicFilter}
-単一のFilter HeaderとHBF別のTrigger TimeブロックをTF HeaderとSTF列の間へ挿入。
+LogicFilterは、読み出し元をまたいで同じハートビート区間に属するヒットを照合し、設定した論理条件が成立した時刻を求める。
+出力のTF HeaderとSTF列の間に、TF全体で一つのFilter Headerと、ハートビート区間ごとのTrigger Timeブロックを挿入する（図\ref{fig:format-svg-05-logicfilter}）。
+各ブロックは16 byteのTrigger Time Headerと、1件8 byteの\texttt{TrgTime}列で構成される。
+\texttt{TrgTime}は32 bitの\texttt{time}と\texttt{type}を持ち、LogicFilterは\texttt{type}に\texttt{0xaa000000}を設定する。
 
-各HBF内のヒットをソース間で照合し、設定した論理条件の成立時刻を求める。TF Headerの直後に、\textbf{単一のFilter Header}と、HBFごとの \texttt{[Trigger Time Header][TrgTime列]} を追加する。その後にSTF列が続く（出力の組み立て、Filter情報の生成）。参考5.pngにはFilter Headerが複数描かれているが、この実装経路では1個。
+TF内のハートビート区間数を$H$、区間$j$のトリガー数を$n_j$とすると、Filter Headerの\texttt{numTrigs}は$\sum_j n_j$、\texttt{numMessages}はFilter Header自身を含む$1+H$である。
+トリガーを含まない区間にもTrigger Time Headerは存在し得る。
+データ抑制を有効にした場合、LogicFilterは送出対象外のHBFをHBF HeaderとHBDだけを持つ空のHBFで置き換えることがある。
 
-Trigger Time Headerは16 byte、TrgTimeは1個8 byte。\texttt{numTrigs = $\sum$ n\_\allowbreak{}j}、\texttt{Filter::\allowbreak{}numMessages = 1 + H}。各HBFのtriggerが0個でも、そのHBFに対応するTrigger Time Headerを持ち得る。TrgTimeは \texttt{uint32\_\allowbreak{}t time} と \texttt{uint32\_\allowbreak{}t type} の組で、LogicFilterはtypeに \texttt{0xaa000000} を書く。
-
-data suppressionを有効にした経路では、送らないHBFのDAQ wordを落とし、Headerと末尾HBD2 wordを持つblank HBFに置き換える場合がある（BlankHBF）。図はtrigger情報の追加が見える代表構造。DAQ wordが常に全量保存されるとは限らない。
-
-
-図\ref{fig:format-svg-05-logicfilter}に示す。
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/05-logicfilter.pdf}}}
 \caption{LogicFilterの出力。}\label{fig:format-svg-05-logicfilter}\end{figure}
 
 \subsubsection{TimeFrameSlicerByLogicTiming}
-HBF jごとにMETA TFを1個、そのHBFの各triggerにつきSLICE TFを1個生成。METAにHBDとtrigger情報、SLICEに窓内DAQ wordとHBDを収める。
+TimeFrameSlicerByLogicTiming（以下、Slicer）は、LogicFilterが記録したトリガー時刻を基準にヒットを切り出す。
+入力TFのハートビート区間$j$について、区間の情報を格納するMETAレコードを一つ作り、その後に各トリガーに対応するSLICEレコードを一つずつ並べる（図\ref{fig:format-svg-06-slicer}）。
+各レコードは、それぞれ\texttt{type}が\texttt{META}または\texttt{SLICE}のTF Headerを持つ。
 
-入力TFのHBF番号jに注目し、\texttt{[META TF\_\allowbreak{}j] [SLICE TF\_\allowbreak{}j,0] … [SLICE TF\_\allowbreak{}j,n\_\allowbreak{}j−1]} を作る。これを各HBFについて繰り返す。入力1 TFから、基本形では \textbf{H個のMETA TFと$\sum$n\_j個のSLICE TF} が生まれる（HBFごとの反復）。実装のfNumHBFは最後にパースしたSTFのHBF数から決まる。欠損・不揃い入力は別途確認が必要。
+METAにはFilter Header、区間$j$のTrigger Time Headerと\texttt{TrgTime}列、および各読み出し元のSTF HeaderとHBF Headerを格納する。
+通常のデータSTFのペイロードからは末尾2ワードのHBDを残す。入力STFがMETA型の場合は、そのHBFのデータ全体をコピーする。
 
-\textbf{META：}TF HeaderのtypeをMETAにし、Filter Header・HBF jのTrigger Time HeaderとTrgTime列、各ソースのSTF Header・HBF Header・HBDを入れる。通常のデータSTFではDAQ wordをコピーせず、末尾のHBD2 wordだけを残す。入力STFが既にMETAの場合はそのHBFデータ全体をコピーする例外がある（METAの作成）。
+SLICEには、トリガー時刻$t_{\mathrm{trig}}$と同じ単位で表したヒット時刻$t_{\mathrm{hit}}$が
+$t_{\mathrm{trig}} + \texttt{offsetBegin} \leq t_{\mathrm{hit}} \leq t_{\mathrm{trig}} + \texttt{offsetEnd}$
+を満たすDAQ wordと、末尾2ワードのHBDを格納する。入力がMETA型のSTFはSLICEの対象から外れる。
+トリガー時刻の一覧は当該区間のMETAに格納される。
+複数の時間窓が重なる場合は、その範囲のヒットが複数のSLICEに含まれることがある。
 
-\textbf{SLICE：}triggerごとにTF HeaderのtypeをSLICEにし、各データソースから \texttt{trig + offsetBegin $\leq$ tdc4n $\leq$ trig + offsetEnd} のDAQ wordを取り出す。HBFの末尾HBD2 wordもコピーする。META型の入力STFはSLICEには含めない。Trigger情報そのものはSLICE内には入らず、直前のMETA側に置かれる（triggerごとのSLICE作成）。
+Slicerの反復回数は入力STFを解析した際のHBF数から決まる。各STFに$H$個のHBFが揃う場合、入力1 TFから$H$個のMETAと$\sum_j n_j$個のSLICEが出力される。
+同じハートビート区間に属するMETAとSLICEの列は、一つの連続バッファに格納される。
+図中の\texttt{heartbeat group}はこのまとまりを指す。外側のTimeFrame枠は元の入力TFの範囲を表し、ヘッダが付くのは個々のMETAとSLICEである。
 
-各HBFの \texttt{META + SLICE列} は1個の連続バッファ／FairMQ partにシリアライズされる。図では元の入力区間をTimeFrameの共通外枠で囲む。その中のMETA/SLICEは順に並ぶ独立レコードであり、外枠の分だけ追加Headerが付くわけではない。窓が重なるtriggerについては読み出し位置を戻すため、同じhitが複数SLICEに含まれることもある。
-
-
-図\ref{fig:format-svg-06-slicer}に示す。
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/06-slicer.pdf}}}
 \caption{TimeFrameSlicerByLogicTimingの出力。}\label{fig:format-svg-06-slicer}\end{figure}
 
-\subsubsection{FilterTimeFrameSlice / high level filter}
-実装名はFilterTimeFrameSliceBySomething。METAを保持、SLICEはProcessSliceで選択。Filter/Trigger Time情報は再シリアライズ時に落ちる。現状のBySomethingは全SLICEを保持。
+\subsubsection{High Level Filter}
+High Level Filterの共通処理\texttt{FilterTimeFrameSliceABC}は、Slicerの出力をTF、STF、HBFの階層に分けて読み込む。
+METAは常に保持し、SLICEは\texttt{ProcessSlice}の判定に従って保持する。
+保持したレコードを再び連続バッファに書き出す際には、METAのFilter HeaderとTrigger Timeブロックを除き、TFの\texttt{length}を再計算する。
 
-ここでの実ファイル名は \texttt{FilterTimeFrameSliceBySomething}。共通の \texttt{FilterTimeFrameSliceABC::\allowbreak{}ParseMessages} が、連続バッファからTF/STF/HBFを \texttt{FrameContainer.h} のコンテナへパースする。Filter Headerは読み飛ばし、Trigger Timeブロックはlengthぶん進めるため、再出力用のコンテナには含めない（ParseMessages）。
+図\ref{fig:format-svg-07-filter-input}と図\ref{fig:format-svg-07-filter-output}は、入力に含まれる三つのSLICEのうち一つが選別条件を満たさない場合の例である。
+出力図の半透明・破線は選別で除かれた位置を示す。対象コミットの雛形\texttt{FilterTimeFrameSliceBySomething}では、\texttt{ProcessSlice}が常に真を返すため、SLICEはすべて保持される。
 
-共通処理はMETAを無条件に保持し、その他のTFは \texttt{ProcessSlice(tf)} の結果で保持する。採用されたTFを \texttt{CopyAllTo} で再出力するため、METAのFilter/Trigger情報はこの段階で除かれる。TFのlengthは再計算される（選別と再出力、コンテナのシリアライズ）。
-
-BySomethingはhigh level filterのスケルトンであり、現在の有効なProcessSlice()は \texttt{return true;} なので、SLICEはすべて残る（雛形の実装）。7.pngの「SLICEを落とす」表現は、具体的な選別処理を実装した場合の動作。TOT・TOF・Multiplicity等の派生フィルタで選別条件を与える。左右の比較図はこの選別動作の例であり、現在のスケルトンがSLICEを落とすことを示すものではない。ただしMETAのFilter/Trigger情報を除く共通処理は、ProcessSlice()のreturn trueとは独立して行われる。
-
-\textbf{選別動作の例：}左は入力、右は不採用SLICEを半透明・破線で示した説明図。不採用SLICEとFilter/Trigger情報は実際の出力byte列には存在しない。表示位置を揃えて消えた部分を比較するために描いている。現在のBySomethingのProcessSlice()はreturn trueなので、このSLICE除去はまだ行わない。
-
-
-図\ref{fig:format-svg-07-filter-input}に示す。
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/07-filter-input.pdf}}}
 \caption{入力：3個のSLICE}\label{fig:format-svg-07-filter-input}\end{figure}
 
-図\ref{fig:format-svg-07-filter-output}に示す。
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/07-filter-output.pdf}}}
 \caption{選別例：SLICE \#1を除去}\label{fig:format-svg-07-filter-output}\end{figure}
 
 \subsubsection{FileSink}
-入力順にTF列を書き、ファイル先頭と末尾へ304 byteのFileSink Header/Trailerを付ける。図は非圧縮の論理byte列。
+FileSinkは受け取ったMETAとSLICEを入力順に連結して書き込み、ファイルの先頭と末尾にFileSink HeaderとFileSink Trailerを置く（図\ref{fig:format-svg-08-filesink}）。
+非圧縮のファイルでは、各レコードのマジック値と\texttt{length}を使って次のレコードをたどれる。
 
-非圧縮の論理byte列は \texttt{[FileSink Header] [META TF] [採用SLICE TF列] [次のMETA TF] … [FileSink Trailer]}。入力の順序を保つ。multipartのpart境界を示す別のレコードはこの書き込み経路では付けず、連結して書く（WriteMultipartData）。読出しは各ヘッダのmagicとlengthなどで構造をたどる。
+HeaderとTrailerのフィールド配置は共通で、\texttt{time\_t}が8 byteのレイアウトではそれぞれ304 byteである。
+両者はマジック値で識別でき、\texttt{stopUnixtime}にはHeaderで0、Trailerで終了時刻が入る。
+図は圧縮およびファイル分割を行わない場合の構成を示す。
 
-FileSink Header/Trailerはtime\_t=8 byteの環境で各304 byte。同じフィールド配置だがmagicが違い、HeaderのstopUnixtimeは0、Trailerには終了時刻が入る（Headerの設定、Trailerの設定）。圧縮やファイル分割を有効にした場合は、保存ファイルの物理構造をその設定と併せて読む。
-
-
-図\ref{fig:format-svg-08-filesink}に示す。
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/08-filesink.pdf}}}
 \caption{FileSinkの出力。}\label{fig:format-svg-08-filesink}\end{figure}
 
 \FloatBarrier
+\subsection{DAQ wordとHeartbeat Delimiter}
+\label{sec:format-html-words}
+TDC64H\_V3とTDC64L\_V3では、ヒット1件を64 bit（8 byte）のDAQ wordで表す。ヒットを識別する\texttt{type}は上位6 bit（[63:58]）にあり、値は\texttt{0x0b}である。ハートビート区間の末尾にあるHBDは2ワードで構成される。ビット配置の図は上位ビットから下位ビットの順に示す。
+
+\subsubsection{TDC64H\_V3 / hit}
+UnpackTdc.h: tdc4n = TDC >> 12。femType=5。
+
+図\ref{fig:format-svg-hr-v3-bits}に示す。
+\begin{figure}[htbp]\centering
+\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/hr-v3-bits.pdf}}}
+\caption{TDC64H\_V3 / hitのビット配置}\label{fig:format-svg-hr-v3-bits}\end{figure}
+
+\FloatBarrier
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.3\linewidth}p{0.12\linewidth}p{0.48\linewidth}}
+\caption{TDC64H\_V3 / hit。}\label{tab:format-html-11}\\
+\hline
+bit範囲 & 幅 & field \\ \hline\endfirsthead
+\hline bit範囲 & 幅 & field \\ \hline\endhead
+{[63:58]} & {6} & {type} \\
+{[57:51]} & {7} & {ch} \\
+{[50:29]} & {22} & {TOT} \\
+{[28:0]} & {29} & {TDC} \\
+\hline\end{longtable}}
+
+\subsubsection{TDC64L\_V3 / hit}
+UnpackTdc.h: tdc4n = TDC >> 2。femType=6。
+
+図\ref{fig:format-svg-lr-v3-bits}に示す。
+\begin{figure}[htbp]\centering
+\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/lr-v3-bits.pdf}}}
+\caption{TDC64L\_V3 / hitのビット配置}\label{fig:format-svg-lr-v3-bits}\end{figure}
+
+\FloatBarrier
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.3\linewidth}p{0.12\linewidth}p{0.48\linewidth}}
+\caption{TDC64L\_V3 / hit。}\label{tab:format-html-12}\\
+\hline
+bit範囲 & 幅 & field \\ \hline\endfirsthead
+\hline bit範囲 & 幅 & field \\ \hline\endhead
+{[63:58]} & {6} & {type} \\
+{[57:50]} & {8} & {ch} \\
+{[49:34]} & {16} & {TOT} \\
+{[33:15]} & {19} & {TDC} \\
+{[14:0]} & {15} & {zero / reserved} \\
+\hline\end{longtable}}
+
+\subsubsection{Heartbeat Delimiter / 1st word}
+AmQStrTdcData.h v1。UnpackTdc.h V3はflag、toffset、hartbeatを抽出する。
+
+図\ref{fig:format-svg-hbd1-bits}に示す。
+\begin{figure}[htbp]\centering
+\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/hbd1-bits.pdf}}}
+\caption{Heartbeat Delimiter / 1st wordのビット配置}\label{fig:format-svg-hbd1-bits}\end{figure}
+
+\FloatBarrier
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.3\linewidth}p{0.12\linewidth}p{0.48\linewidth}}
+\caption{Heartbeat Delimiter / 1st word。}\label{tab:format-html-13}\\
+\hline
+bit範囲 & 幅 & field \\ \hline\endfirsthead
+\hline bit範囲 & 幅 & field \\ \hline\endhead
+{[63:58]} & {6} & {type=0x1c} \\
+{[57:56]} & {2} & {reserved} \\
+{[55:40]} & {16} & {flag} \\
+{[39:24]} & {16} & {time offset} \\
+{[23:0]} & {24} & {HB frame ID} \\
+\hline\end{longtable}}
+
+\subsubsection{Heartbeat Delimiter / 2nd word}
+AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして読み出す。
+
+図\ref{fig:format-svg-hbd2-bits}に示す。
+\begin{figure}[htbp]\centering
+\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/hbd2-bits.pdf}}}
+\caption{Heartbeat Delimiter / 2nd wordのビット配置}\label{fig:format-svg-hbd2-bits}\end{figure}
+
+\FloatBarrier
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.3\linewidth}p{0.12\linewidth}p{0.48\linewidth}}
+\caption{Heartbeat Delimiter / 2nd word。}\label{tab:format-html-14}\\
+\hline
+bit範囲 & 幅 & field \\ \hline\endfirsthead
+\hline bit範囲 & 幅 & field \\ \hline\endhead
+{[63:58]} & {6} & {type=0x1e} \\
+{[57:56]} & {2} & {reserved} \\
+{[55:40]} & {16} & {userReg} \\
+{[39:20]} & {20} & {generated size} \\
+{[19:0]} & {20} & {transferred size} \\
+\hline\end{longtable}}
+
+\FloatBarrier
 \subsection{ヘッダ・レコード定義とmagic}
 \label{sec:format-html-headers}
-magicはuint64\_tの定数値と、\textbf{little-endianでメモリ／ファイルに並べた8 byteの文字表現}を示す。\texttt{\textbackslash{}0}は実byte 0x00。コードコメントの末尾空白と、実定数のNULは区別する。ASCII表現はC文字列として途中で打ち切らず8 byteで読む。
-
+各ヘッダの先頭にある\texttt{magic}は、レコードの種類を識別する8 byteの整数である。表\ref{tab:format-html-2}に定数値と、リトルエンディアンで格納した場合のバイト列を示す。文字表現中の\texttt{\textbackslash{}0}はNUL（\texttt{0x00}）を表す。バイト配置の図はアドレスの小さい順に並ぶ。
 
 \FloatBarrier
 {\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.22\linewidth}p{0.06\linewidth}p{0.22\linewidth}p{0.17\linewidth}p{0.2\linewidth}}
@@ -188,13 +230,10 @@ magicはuint64\_tの定数値と、\textbf{little-endianでメモリ／ファイ
 {FileSinkTrailer::v1::Trailer} & {304} & {\texttt{0x004c5254454c4946}} & {\texttt{"FILETRL\textbackslash{}0"}} & {\texttt{46 49 4c 45 54 52 4c 00}} \\
 {Filter::v1::TrgTime} & {8} & {なし} & {なし} & {—} \\
 \hline\end{longtable}}
-この環境のclang++で全構造体のsizeofと全フィールドのoffsetofを検査済み（64項目）。。別のABIや旧版ファイルの配置まで保証するものではない。byte図はアドレス順、bit図はMSB$\rightarrow$LSBで読む。
-
 
 \clearpage
 \subsubsection{TimeFrame::v1::Header / 24 byte}
-根拠：TimeFrameHeader.h（v1を参照）。
-
+定義は\texttt{TimeFrameHeader.h}の該当する構造体を参照する。
 
 \begin{itemize}
 \item META=0x0001、SLICE=0x0002。typeの上位8 bitはframework用、下位8 bitは実験用。
@@ -222,13 +261,12 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 
 \clearpage
 \subsubsection{SubTimeFrame::v1::Header / 48 byte}
-根拠：SubTimeFrameHeader.h（v1を参照）。
-
+定義は\texttt{SubTimeFrameHeader.h}の該当する構造体を参照する。
 
 \begin{itemize}
-\item META=1。STFBuilderはtypeにthrottling状態を設定する。段階に応じた意味を読むこと。
+\item META=1。STFBuilderはtypeにthrottling状態を設定する。
 \item femType：NULDEV=0、TDC64L\_V1=1、TDC64H/V1=2、TDC64L/V2=3、TDC64H\_V3=5、TDC64L\_V3=6、INPUT\_REG=21、FLT\_TDC=0x1000。
-\item SlicerのSLICEではnumMessages=2が書かれる。常にHBF数と同一とみなすことはできない。
+\item SlicerのSLICEではnumMessages=2が書かれる。
 \end{itemize}
 
 \FloatBarrier
@@ -256,8 +294,7 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 
 \clearpage
 \subsubsection{HeartbeatFrame::Header / 16 byte}
-根拠：HeartbeatFrameHeader.h。
-
+定義は\texttt{HeartbeatFrameHeader.h}の該当する構造体を参照する。
 
 \begin{itemize}
 \item STFBuilder内の別定義HBFHeaderも同じ先頭16 byte配置。offset 14はreserveという名前で0に初期化される。
@@ -283,12 +320,11 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 
 \clearpage
 \subsubsection{Filter::v1::Header / 56 byte}
-根拠：FilterHeader.h（v1を参照）。
-
+定義は\texttt{FilterHeader.h}の該当する構造体を参照する。
 
 \begin{itemize}
 \item LogicFilter出力では単一のFilter HeaderとHBF別Trigger Timeブロックが続く。
-\item AddFilterMessageのlength計算はTrgTimeを4 byteとして数えているが、実際の出力は8 byte。資料では宣言値・実際のbyte数を区別する。
+\item AddFilterMessageのlength計算はTrgTimeを4 byteとして数えているが、実際の出力は8 byte。
 \end{itemize}
 
 \FloatBarrier
@@ -318,8 +354,7 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 
 \clearpage
 \subsubsection{Filter::v1::TrgTimeHeader / 16 byte}
-根拠：FilterHeader.h（v1を参照）。
-
+定義は\texttt{FilterHeader.h}の該当する構造体を参照する。
 
 \begin{itemize}
 \item 直後にTrgTimeがN個続く。length=16+8N。Trigger数が0でも16 byteのHeaderはあり得る。
@@ -343,9 +378,31 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 \caption{Filter::v1::TrgTimeHeaderのバイト配置}\label{fig:format-svg-trigger-bytes}\end{figure}
 
 \clearpage
-\subsubsection{FileSinkHeader::v1::Header / 304 byte}
-根拠：FileSinkHeader.h（v1を参照）。
+\subsubsection{Filter::v1::TrgTime / 8 byte}
+定義は\texttt{FilterHeader.h}の該当する構造体を参照する。
 
+\begin{itemize}
+\item magicは持たない。各レコードは8 byte。timeの比較単位は4 ns系（tdc4n）。
+\end{itemize}
+
+\FloatBarrier
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.1\linewidth}p{0.1\linewidth}p{0.29\linewidth}p{0.39\linewidth}}
+\caption{Filter::v1::TrgTime / 8 byte。}\label{tab:format-html-10}\\
+\hline
+offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
+\hline offset [B] & size [B] & field / type & 内容 \\ \hline\endhead
+{0} & {4} & {\texttt{time} \texttt{uint32\_\allowbreak{}t}} & {trigger時刻。Slicerはtdc4nと比較する} \\
+{4} & {4} & {\texttt{type} \texttt{uint32\_\allowbreak{}t}} & {LogicFilterは0xaa000000を出力。little-endian末尾byteは0xaa} \\
+\hline\end{longtable}}
+
+図\ref{fig:format-svg-trgtime-bytes}に示す。
+\begin{figure}[htbp]\centering
+\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/trgtime-bytes.pdf}}}
+\caption{Filter::v1::TrgTimeのバイト配置}\label{fig:format-svg-trgtime-bytes}\end{figure}
+
+\clearpage
+\subsubsection{FileSinkHeader::v1::Header / 304 byte}
+定義は\texttt{FileSinkHeader.h}の該当する構造体を参照する。
 
 \begin{itemize}
 \item offset 8〜15はuint64\_t sizeとのunion。length / hLength / typeとしても参照する。
@@ -376,8 +433,7 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 
 \clearpage
 \subsubsection{FileSinkTrailer::v1::Trailer / 304 byte}
-根拠：FileSinkTrailer.h（v1を参照）。
-
+定義は\texttt{FileSinkTrailer.h}の該当する構造体を参照する。
 
 \begin{itemize}
 \item offset 8〜15はuint64\_t sizeとのunion。length / hLength / typeとしても参照する。
@@ -406,131 +462,32 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/file-trailer-bytes.pdf}}}
 \caption{FileSinkTrailer::v1::Trailerのバイト配置}\label{fig:format-svg-file-trailer-bytes}\end{figure}
 
-\clearpage
-\subsubsection{Filter::v1::TrgTime / 8 byte}
-根拠：FilterHeader.h（v1を参照）。
-
-
-\begin{itemize}
-\item magicは持たない。各レコードは8 byte。timeの比較単位は4 ns系（tdc4n）。
-\end{itemize}
-
-\FloatBarrier
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.1\linewidth}p{0.1\linewidth}p{0.29\linewidth}p{0.39\linewidth}}
-\caption{Filter::v1::TrgTime / 8 byte。}\label{tab:format-html-10}\\
-\hline
-offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
-\hline offset [B] & size [B] & field / type & 内容 \\ \hline\endhead
-{0} & {4} & {\texttt{time} \texttt{uint32\_\allowbreak{}t}} & {trigger時刻。Slicerはtdc4nと比較する} \\
-{4} & {4} & {\texttt{type} \texttt{uint32\_\allowbreak{}t}} & {LogicFilterは0xaa000000を出力。little-endian末尾byteは0xaa} \\
-\hline\end{longtable}}
-
-図\ref{fig:format-svg-trgtime-bytes}に示す。
-\begin{figure}[htbp]\centering
-\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/trgtime-bytes.pdf}}}
-\caption{Filter::v1::TrgTimeのバイト配置}\label{fig:format-svg-trgtime-bytes}\end{figure}
-
-\FloatBarrier
-\subsection{DAQ wordとHeartbeat Delimiter}
-\label{sec:format-html-words}
-ここではSlicerが処理するTDC64H\_V3 / TDC64L\_V3を対象にする。hitは64 bit＝8 byte。hitのtypeは0x0b（[63:58]）。HBDは2 word＝16 byteで、ソフトウェアのHBF Header 16 byteとは別に存在する。bit抽出の根拠：UnpackTdc.h:296、UnpackTdc.h:383。HBD宣言：AmQStrTdcData.h:111（v1）。
-
-
-\subsubsection{TDC64H\_V3 / hit}
-UnpackTdc.h: tdc4n = TDC >> 12。femType=5。
-
-
-図\ref{fig:format-svg-hr-v3-bits}に示す。
-\begin{figure}[htbp]\centering
-\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/hr-v3-bits.pdf}}}
-\caption{TDC64H\_V3 / hitのビット配置}\label{fig:format-svg-hr-v3-bits}\end{figure}
-
-\FloatBarrier
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.3\linewidth}p{0.12\linewidth}p{0.48\linewidth}}
-\caption{TDC64H\_V3 / hit。}\label{tab:format-html-11}\\
-\hline
-bit範囲 & 幅 & field \\ \hline\endfirsthead
-\hline bit範囲 & 幅 & field \\ \hline\endhead
-{[63:58]} & {6} & {type} \\
-{[57:51]} & {7} & {ch} \\
-{[50:29]} & {22} & {TOT} \\
-{[28:0]} & {29} & {TDC} \\
-\hline\end{longtable}}
-
-\subsubsection{TDC64L\_V3 / hit}
-UnpackTdc.h: tdc4n = TDC >> 2。femType=6。
-
-
-図\ref{fig:format-svg-lr-v3-bits}に示す。
-\begin{figure}[htbp]\centering
-\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/lr-v3-bits.pdf}}}
-\caption{TDC64L\_V3 / hitのビット配置}\label{fig:format-svg-lr-v3-bits}\end{figure}
-
-\FloatBarrier
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.3\linewidth}p{0.12\linewidth}p{0.48\linewidth}}
-\caption{TDC64L\_V3 / hit。}\label{tab:format-html-12}\\
-\hline
-bit範囲 & 幅 & field \\ \hline\endfirsthead
-\hline bit範囲 & 幅 & field \\ \hline\endhead
-{[63:58]} & {6} & {type} \\
-{[57:50]} & {8} & {ch} \\
-{[49:34]} & {16} & {TOT} \\
-{[33:15]} & {19} & {TDC} \\
-{[14:0]} & {15} & {zero / reserved} \\
-\hline\end{longtable}}
-
-\subsubsection{Heartbeat Delimiter / 1st word}
-AmQStrTdcData.h v1。UnpackTdc.h V3はflag、toffset、hartbeatを抽出する。
-
-
-図\ref{fig:format-svg-hbd1-bits}に示す。
-\begin{figure}[htbp]\centering
-\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/hbd1-bits.pdf}}}
-\caption{Heartbeat Delimiter / 1st wordのビット配置}\label{fig:format-svg-hbd1-bits}\end{figure}
-
-\FloatBarrier
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.3\linewidth}p{0.12\linewidth}p{0.48\linewidth}}
-\caption{Heartbeat Delimiter / 1st word。}\label{tab:format-html-13}\\
-\hline
-bit範囲 & 幅 & field \\ \hline\endfirsthead
-\hline bit範囲 & 幅 & field \\ \hline\endhead
-{[63:58]} & {6} & {type=0x1c} \\
-{[57:56]} & {2} & {reserved} \\
-{[55:40]} & {16} & {flag} \\
-{[39:24]} & {16} & {time offset} \\
-{[23:0]} & {24} & {HB frame ID} \\
-\hline\end{longtable}}
-
-\subsubsection{Heartbeat Delimiter / 2nd word}
-AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして読み出す。
-
-
-図\ref{fig:format-svg-hbd2-bits}に示す。
-\begin{figure}[htbp]\centering
-\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/hbd2-bits.pdf}}}
-\caption{Heartbeat Delimiter / 2nd wordのビット配置}\label{fig:format-svg-hbd2-bits}\end{figure}
-
-\FloatBarrier
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.3\linewidth}p{0.12\linewidth}p{0.48\linewidth}}
-\caption{Heartbeat Delimiter / 2nd word。}\label{tab:format-html-14}\\
-\hline
-bit範囲 & 幅 & field \\ \hline\endfirsthead
-\hline bit範囲 & 幅 & field \\ \hline\endhead
-{[63:58]} & {6} & {type=0x1e} \\
-{[57:56]} & {2} & {reserved} \\
-{[55:40]} & {16} & {userReg} \\
-{[39:20]} & {20} & {generated size} \\
-{[19:0]} & {20} & {transferred size} \\
-\hline\end{longtable}}
-
 \FloatBarrier
 \subsection{サイズと個数の関係}
 \label{sec:format-html-sizes}
-以下はV3のHBDが2 wordで、通常のデータソースだけが存在し、ソースごとにH個のHBFが揃う代表例。D\textsubscript{s,j}をDAQ word数、n\textsubscript{j}をHBF jのtrigger数とする。制御word、既存METAソース、追加情報がある場合はその分を数える。
 
+各読み出し元のSTFに$H$個のHBFが揃う場合のレコード数を表\ref{tab:format-html-1}に示す。
+ここで$H$はSTFBuilderの\texttt{max-hbf}に等しい。$n_j$は区間$j$のトリガー数、$k_j$はHigh Level Filterで採用された同区間のSLICE数である。
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.24\linewidth}p{0.66\linewidth}}
+\caption{元のTF一つに対応する各段階のレコード構成}\label{tab:format-html-1}\\
+\hline
+段階 & 1つの元TF区間に対応する構造 \\ \hline\endfirsthead
+\hline 段階 & 1つの元TF区間に対応する構造 \\ \hline\endhead
+{STFBuilder} & {読み出し元ごとにSTF Header + HBF $\times H$} \\
+{TimeFrameBuilder} & {TF Headerに続いて、読み出し元ごとにSTFが一つ。各STFは同じ$H$区間に対応する} \\
+{Slicer} & {$H$区間それぞれについて、META一つと$n_j$個のSLICE} \\
+{High Level Filter} & {$H$区間それぞれについて、META一つと採用された$k_j$個のSLICE（$0 \leq k_j \leq n_j$）} \\
+\hline\end{longtable}}
+
+例えば$H=3$で、各区間のトリガー数が順に2、0、1の場合、Slicerは区間ごとにMETAを一つずつ出力し、その直後にSLICEをそれぞれ2個、0個、1個並べる。トリガーがない区間にもMETAが残る。
+
+$S$をTFに含まれる読み出し元の数、$D_{s,j}$を読み出し元$s$の区間$j$に含まれるDAQ word数とする。
+表\ref{tab:format-html-15}には、HBDが2ワードで、入力に通常のデータSTFのみを含む場合の非圧縮データ量を示す。
+制御ワードやMETA型の入力STFを含む場合は、それらのサイズを別途考慮する。
 
 \FloatBarrier
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.3\linewidth}p{0.12\linewidth}p{0.48\linewidth}}
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.24\linewidth}p{0.31\linewidth}p{0.35\linewidth}}
 \caption{サイズと個数の関係。}\label{tab:format-html-15}\\
 \hline
 対象 & 非圧縮の実byte数 & 意味 \\ \hline\endfirsthead
@@ -547,32 +504,30 @@ bit範囲 & 幅 & field \\ \hline\endfirsthead
 \hline\end{longtable}}
 Slicerは不要な時間領域を除く一方、TF/STF/HBFのHeaderを複製し、重なる窓のhitも複製し得る。そのため、切り出し後の総データ量が必ず小さくなるとは限らない。trigger密度・窓幅・ソース数によって決まる。
 
-
 \FloatBarrier
-\subsection{実装を読む際の注記}
+\subsection{処理段階によるフィールド値の違い}
 \label{sec:format-html-implementation}
-構造の意図と、今のソースが書くフィールド値を分けて整理する。以下はソース上の観察であり、実データでの発現確認や修正は今回行っていない。
-
+フィールドの値や解釈が処理段階によって異なる箇所を表\ref{tab:format-html-16}に示す。
 
 \FloatBarrier
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.3\linewidth}p{0.12\linewidth}p{0.48\linewidth}}
-\caption{実装を読む際の注記。}\label{tab:format-html-16}\\
+{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.20\linewidth}p{0.35\linewidth}p{0.35\linewidth}}
+\caption{処理段階によるフィールド値の違い。}\label{tab:format-html-16}\\
 \hline
-項目 & コードで確認したこと & 資料・解析への影響 \\ \hline\endfirsthead
-\hline 項目 & コードで確認したこと & 資料・解析への影響 \\ \hline\endhead
-{Filter.length} & {AddFilterMessageはlength計算でtriggerをsizeof(uint32\_t)＝4 Bとして数える。一方、出力とTrgTimeHeader.lengthは8 B/trigger。該当箇所} & {非suppression時のFilter.length初期値は実長より4$\sum$n\textsubscript{j} B短くなる。TF全長は出力partサイズから再計算。SlicerのMETA生成ではFilter.lengthも再計算される。} \\
-{numMessages} & {STFBuilderはSTF Headerを除くpart数。LogicFilterのFilter Headerは自分を含むpart数。SlicerのSLICE STFは2に設定。META生成ではコピー元の値が残る。STFBuilder / Slicer} & {一律に「HBF数」と訳さず、生成したデバイスごとの意味を併記する。特にシリアライズ後のレコード数とは区別する。} \\
-{timeUSec} & {STFBuilderはgettimeofdayのtv\_usec、LogicFilterはepochからの総$\mu$s。STF / Filter} & {同名でも意味が違う。Filterの時刻をtimeSec + timeUSec/10$^6$として加算すると二重計上になる。} \\
-{Header内type} & {TFにframework状態フラグがある一方、Slicerと共通FilterはMETAと直接等値比較し、SlicerはMETA/SLICEで上書きする。} & {資料のMETA/SLICE図は通常のtype値を対象にする。上位状態bitを含む入力の伝播は別途確認する。} \\
-{SLICEのHBF length更新} & {Slicerのhbfhidx位置をSubTimeFrame::Header*へcastしてlengthを書いている。該当箇所} & {現在は両Headerのlengthがoffset 8なので同じ場所を更新する。HBFの構造がSTFと同じという意味ではない。} \\
-{再出力時のlength} & {共通Filterが明示的に再計算するのはTF.length。STF/HBF Headerはコピーする。TF全長更新} & {派生ProcessSliceでHBFデータ数等を変更する場合は、下位Headerのlength更新責任も確認する。} \\
-{FileSink Header/Trailer} & {time\_tを含む。HeaderとTrailerは同じフィールド構成だが値は異なる。} & {304 Bはこの環境では検証済み。ファイルの移植性を考えると固定幅のwire型とABI依存の宣言を区別する。} \\
+項目 & フィールドの設定 & データ解釈への影響 \\ \hline\endfirsthead
+\hline 項目 & フィールドの設定 & データ解釈への影響 \\ \hline\endhead
+{Filter.length} & {AddFilterMessageはlength計算でtriggerをsizeof(uint32\_t)＝4 Bとして数える。一方、出力とTrgTimeHeader.lengthは8 B/trigger。} & {非suppression時のFilter.length初期値は実長より4$\sum$n\textsubscript{j} B短くなる。TF全長は出力partサイズから再計算。SlicerのMETA生成ではFilter.lengthも再計算される。} \\
+{numMessages} & {STFBuilderはSTF Headerを除くpart数。LogicFilterのFilter Headerは自分を含むpart数。SlicerのSLICE STFは2に設定。META生成ではコピー元の値が残る。} & {\texttt{numMessages}が数える範囲はヘッダと処理段階に依存する。} \\
+{timeUSec} & {STFBuilderはgettimeofdayのtv\_usec、LogicFilterはepochからの総$\mu$s。} & {同名でも意味が違う。Filterの時刻をtimeSec + timeUSec/10$^6$として加算すると二重計上になる。} \\
+{Header内type} & {TFにframework状態フラグがある一方、Slicerと共通FilterはMETAと直接等値比較し、SlicerはMETA/SLICEで上書きする。} & {等値比較では、上位の状態ビットも含めた\texttt{type}全体が比較される。} \\
+{SLICEのHBF length更新} & {Slicerのhbfhidx位置をSubTimeFrame::Header*へcastしてlengthを書いている。} & {両ヘッダの\texttt{length}はオフセット8にあるため、この書き込みはHBFの\texttt{length}を更新する。} \\
+{再出力時のlength} & {共通Filterが明示的に再計算するのはTF.length。STF/HBF Headerはコピーする。} & {派生クラスがHBFの長さを変える場合は、対応するSTFとHBFの\texttt{length}も更新する必要がある。} \\
+{FileSink Header/Trailer} & {time\_tを含む。HeaderとTrailerは同じフィールド構成だが値は異なる。} & {示した304 byteの配置は、\texttt{time\_t}のサイズとフィールドのアラインメントに依存する。} \\
 \hline\end{longtable}}
 
 \FloatBarrier
 \subsection{参照箇所}
-本付録の説明と定義の参照箇所を表\ref{tab:format-source-lines}に示す。行番号は同梱したスナップショットに対するものである。
-{\footnotesize\begin{longtable}{p{0.70\linewidth}r}\caption{説明HTMLから引き継いだ参照ソースの行番号。}\label{tab:format-source-lines}\\\hline ソース & 行 \\ \hline\endfirsthead\hline ソース & 行 \\ \hline\endhead
+本付録の説明と定義の参照箇所を表\ref{tab:format-source-lines}に示す。行番号は本付録の冒頭で示したコミットに対応する。
+{\footnotesize\begin{longtable}{p{0.70\linewidth}r}\caption{データ構造と処理の参照箇所}\label{tab:format-source-lines}\\\hline ソース & 行 \\ \hline\endfirsthead\hline ソース & 行 \\ \hline\endhead
 \texttt{AmQStrTdcData.h} & 111 \\
 \texttt{AmQStrTdcSampler.cxx} & 122 \\
 \texttt{AmQStrTdcSampler.cxx} & 155 \\
