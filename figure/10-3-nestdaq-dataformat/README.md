@@ -6,7 +6,7 @@ Google Driveの `nestdaq-dataformat/publish/site/index.html` にある説明の1
 
 - `article/index.html`：元の説明HTMLの保存コピー（本文58段落、表16点、図21点）。関連CSS、ソースの行番号付きHTML、ライセンスも保持
 - `svg/`：このHTMLが使う既存のSVG図21点。初回収録時は元ファイルとSHA256一致
-- `pdf/`：上記SVGからrsvg-convertで変換したLaTeX取り込み用のベクターPDF。図の内容を描き直さない
+- `pdf/`：上記SVGの図本体をrsvg-convertで変換したLaTeX取り込み用のベクターPDF。上部の見出しと凡例は付録の図キャプションに置く
 - `build_format.py`：元のSVG生成スクリプトそのもの（改変なし）
 - `schema/`、`fonts/`、`packing-notes.html`、`pipeline-notes.html`、`format-notes.html`、`font-controls.js`：元スクリプトの入力一式
 - `reference/source/`：参照コードとMITライセンス。コミットと各ファイルSHA256は `reference/manifest.json`
@@ -20,7 +20,7 @@ Google Driveの `nestdaq-dataformat/publish/site/index.html` にある説明の1
 このフォルダを単体でコピーして使用できます。Python 3（標準ライブラリのみ）、clang++、librsvgのrsvg-convertが必要です。
 
 ```sh
-# 既存SVGをそのままPDFへ変換し、説明HTMLから付録本文を生成
+# 保存したSVGから付録掲載用の図PDFと、説明HTMLのTeX変換結果を生成
 python3 build.py --from-existing-svg
 # 元のスクリプト・JSON・フォントからSVG自体も再生成
 python3 build.py
@@ -28,7 +28,7 @@ python3 build.py
 
 後者は `editable-svg/` に文字入りSVGも出力し、`svg/` にはNoto Serifを輪郭化した表示用SVGを生成します。元の `build_format.py` はプロジェクト内のパス構造を前提とするため、直接実行する代わりに `build.py` を使います。外部のGoogle Driveや元プロジェクトを参照せず、公開やZIP作成も行いません。論文全体のPDFビルドは別です。
 
-初回収録は `--from-existing-svg` で元SVGのバイト列を保持してPDF変換しています。`article/` は元資料の保存用で、再生成後のSVGは `svg/`、保存記事のTeX変換結果は `appendix-body.tex` に出力します。論文の付録本文は [10-3-appendix-nestdaq-dataformat.tex](../../src/subfiles/10-3-appendix-nestdaq-dataformat.tex) で直接編集します。各図・表の元HTMLとの対応は `article-mapping.json` を参照してください。
+`--from-existing-svg` は `svg/` のバイト列を保持し、PDFに変換する際の描画範囲だけを調整します。`article/` は元資料の保存用で、再生成後のSVGは `svg/`、保存記事のTeX変換結果は `appendix-body.tex` に出力します。論文の付録本文とキャプションは [10-3-appendix-nestdaq-dataformat.tex](../../src/subfiles/10-3-appendix-nestdaq-dataformat.tex) で直接編集します。各図・表の元HTMLとの対応は `article-mapping.json` を参照してください。
 
 ## 引用
 
