@@ -51,8 +51,8 @@
 
 % 執筆メモ：全体を隠す場合は次の true を false に変更する。
 \newif\ifwritingmemos
-\writingmemostrue
-% \writingmemosfalse
+% \writingmemostrue
+\writingmemosfalse
 % 1個だけ隠す場合は、その writingmemo または writingmemo* の直前に置く。
 \newif\ifskipnextmemo
 \newcommand{\skipnextmemo}{\global\skipnextmemotrue}
@@ -150,7 +150,7 @@
 
 % 執筆用の表記統一メモ。提出時は false に変更する。
 \newif\ifnotationnotes
-\notationnotestrue
+\notationnotesfalse
 
 \begin{document}
 \hypersetup{pageanchor=false}
@@ -192,6 +192,6 @@
 \subfile{subfiles/10-3-appendix-nestdaq-dataformat.tex}
 \clearpage
 % 暫定の参考メモ
-\markboth{参考(暫定)}{}
-\subfile{subfiles/11-reference-notes.tex}
+% \markboth{参考(暫定)}{}
+% \subfile{subfiles/11-reference-notes.tex}
 \end{document}

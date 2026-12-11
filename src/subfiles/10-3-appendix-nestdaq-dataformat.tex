@@ -2,25 +2,41 @@
 \begin{document}
 \section{NestDAQデータフォーマットとデバイス間の構造変化}
 \label{sec:nestdaq-dataformat}
-本付録では、NestDAQで扱うV1ヘッダとV3 TDCのデータ形式、および各デバイスの出力データの構造を示す。対象とする\texttt{nestdaq-user-impl}のコミットは\texttt{3dd6b69f9b3c37eaa6b97f11c11d0b659c5ab064}である。
+本付録では本編で評価したFirst Level FilterとHigh Level Filterの処理するデータの構造を説明するためにフロントエンドの読み出し基板から送られてくるデータが最終的にディスクに書き込まれるまでのデータ処理の流れとデータ構造の変化について整理する。データ処理とデータ構造はnestdaq-user-implで定義されており、この章の内容はコミットハッシュ \texttt{3dd6b69f9b3c37eaa6b97f11c11d0b659c5ab064}に準拠している。
+
+% \FloatBarrier
+% \subsection{凡例と図の見方}
+% 緑：TF、橙：STF、灰青：HBF、濃灰：DAQ word/HBD、青緑：Filter/Trigger、濃い緑：同期したheartbeat group、ウォームグレー：FileSinkとしている。
+
+% \textit{S}＝TFのソース数、\textit{H}＝1ソースのSTFに含むHBF数、\textit{n\textsubscript{j}}＝HBF jのtrigger数。概念上の枠の見出しは左揃え、実際に記録されるHeader・DAQ words・HBD・TrgTimeは中央揃え。DAQ wordsの下にHBDを別の箱で示す。代表例では複数の要素を描き、「$\times$ number of …」は図示分を含む総繰り返し数を表す。
 
 \FloatBarrier
 \subsection{デバイスを通るデータ構造}
 \label{sec:format-html-pipeline}
+NestDAQはFEE(Front-End Electronics)の出力するデータを受け取り、ディスクに保存するまでの処理を多段のデバイスで行う。したがって各段階のデバイスを通るデータの構造が変化する。この節では次に示すオンラインフィルターを含む処理を想定しつつデータ構造の変化について述べる。
+\begin{description}
+  \item[FEEからのデータの受け取り] Samplerと呼ばれるデバイスが1つのFEEから出力されるデータを受け取る。ヒット情報と区切り文字(Heartbeat Delimiter, HBD)を含むデータ列を受信するとそれをHeartBeatFrame(HBF)として格納し、後段のプロセスに送信する。1つのSamplerプロセスは1つのFEEからのデータ受信を担当する。
+  \item[バッファリング] Samplerから出力されるメッセージをSTFBuilderと呼ばれるデバイスが受信し、時系列の複数のHBFをまとめてSubTimeFrame(STF)として格納し、後段のプロセスに送信する。後述の通り、まとめるHBFの個数はユーザーが指定できる。1つのSTFBuilderプロセスは1つのSamplerプロセスからのメッセージ受信を担当する。
+  \item[タイムフレームの構築] 複数のSTFBuilderから出力されるメッセージを同じ時間区間のデータの集まりであるTimeFrame(TF)にまとめる。1つのTimeFrameBuilderプロセスはFEEの数だけのSTFBuilderプロセスの出力するSTFをTFへとまとめ、TFを後段プロセスに送信する。
+  \item[オンラインフィルター] TimeFrameBuilderから出力されるTFに対してオンラインフィルターは2段階のデータ削減処理を行う。First Level Filterは以下のLogicFilterとTimeFrameSlicerの2つのデバイスで構成され、コインシデンス時刻付近のヒット情報を切り出すことでデータ削減を試みる。後段のHigh Level Filterが解析を行うイベントパケットを切り出しているとも言える。 
+  \begin{description}
+    \item[コインシデンス時刻の付与] TimeFrameBuilderの出力されるTFを受け取ったLogicFilterは、検出器のヒットのタイミング一致の条件を満たす基準時刻を求め、TFにトリガー時刻を付加する。
+    \item[イベントパケットの切り出し] LogicFilterの出力するTFを受け取ったTimeFrameSlicerは、トリガー時刻の周辺を切り出し、イベントパケットとして格納する。イベントパケットはTimeFrameSlicerの出力するメッセージに格納され、後段のHigh Level Filterに送信される。
+    \item[物理情報の解析とイベントの取捨選択] TimeFrameSlicerの出力するイベントパケットを受け取ったHigh Level Filterは、イベントパケットを解析し、保存する価値のあるものか判断して取捨選択を行う。High Level Filterの出力するメッセージには保存する価値のあるイベントパケットのみが格納され、後段のFileSinkに送信される。
+  \end{description}
+  \item[ディスクへの書き込み] High Level Filterの出力するメッセージを受け取ったFileSinkは、保存する価値のあるイベントパケットをディスクに書き込む。
+\end{description}
 
-FEE（Front-End Electronics）から受信した連続データは、まずハートビート区間ごとに区切られ、同じ時間区間のデータが読み出し元をまたいで一つのフレームにまとめられる。
-LogicFilterはそのフレームにトリガー時刻を付加する。後段ではトリガー時刻の周辺を切り出し、選別したデータをファイルに書き込む。
-各出力の構造をデータ処理の順に示す。図では箱が上から下にデータの順に並び、箱の大きさはバイト数を表さない。
+各出力の構造をデータ処理の順に示す。図では箱が上から下にデータの順に並ぶ。
 
-\subsubsection{FEE}
-FEEは、ヒットのTDC値、TOT値、チャンネル番号などを64 bitのDAQ wordとして出力する。
-ハートビート区間の末尾には、ヒットの有無にかかわらず2ワードのHeartbeat Delimiter（HBD）を挿入する。
-ヒットとHBDの配置を図\ref{fig:format-svg-01-fee}に示す。ハートビート区間内の相対時刻は、後段でSTFに付けるUNIX時刻とは別の時刻情報である。
-データ列にはスロットリングやスピルを示す制御ワードも含まれる。
+\subsubsection{FEEの出力}
+連続読み出し式DAQに対応したFEEは1ヒットの情報を1ワードのDAQ wordとして出力する。DAQ wordは64 bitで、ヒットのTDC値、TOT値、チャンネル番号などを含む。ハートビート区間の末尾にはヒットの有無にかかわらず2ワードのHeartbeat Delimiter（HBD）が挿入される。
+
+図\ref{fig:format-svg-01-fee}にFEEから出力されるデータストリームのイメージを示す。先頭は複数ヒット、続く区間はヒットがない例。どちらの区間も末尾にHBDを持つ。
 
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/01-fee.pdf}}}
-\caption{FEEの出力。先頭は複数ヒット、続く区間はヒットがない例。どちらの区間も末尾にHBDを持つ。中央に表示したラベルは格納されるワードを示す。}\label{fig:format-svg-01-fee}\end{figure}
+\caption{FEEの出力。中央に表示したラベルは格納されるワードを示す。}\label{fig:format-svg-01-fee}\end{figure}
 
 \subsubsection{Sampler}
 \texttt{AmQStrTdcSampler}は、FEEから受信したワード列をFairMQのメッセージに格納して送信する（図\ref{fig:format-svg-02-sampler}）。
