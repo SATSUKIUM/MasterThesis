@@ -8,7 +8,10 @@
     .structure { stroke: #454e54; stroke-width: 1.7; }
     .tf { fill: #b6d7a5; }
     .stf { fill: #f9cfa0; }
-    .hbf { fill: #adb8c6; }
+    .one { fill: #dce6f7; }
+    .two { fill: #dceeea; }
+    .three { fill: #f6e4d7; }
+    .four { fill: #e9e0f3; }
   </style>
   <defs>
     <g id="more-stfs" fill="#000">
@@ -23,23 +26,23 @@
     <text class="heading" x="89" y="54">TimeFrame（TF）</text>
     <rect class="structure stf" x="91" y="68" width="1318" height="85"/>
     <text x="115" y="93">SubTimeFrame（STF 1）</text>
-    <rect class="structure hbf" x="115" y="105" width="300" height="34"/>
+    <rect class="structure one" x="115" y="105" width="300" height="34"/>
     <text x="131" y="130">HBF（区間 1）</text>
-    <rect class="structure hbf" x="438" y="105" width="300" height="34"/>
+    <rect class="structure two" x="438" y="105" width="300" height="34"/>
     <text x="454" y="130">HBF（区間 2）</text>
-    <rect class="structure hbf" x="761" y="105" width="300" height="34"/>
+    <rect class="structure three" x="761" y="105" width="300" height="34"/>
     <text x="777" y="130">HBF（区間 3）</text>
-    <rect class="structure hbf" x="1084" y="105" width="300" height="34"/>
+    <rect class="structure four" x="1084" y="105" width="300" height="34"/>
     <text x="1100" y="130">HBF（区間 4）</text>
     <rect class="structure stf" x="91" y="163" width="1318" height="85"/>
     <text x="115" y="188">SubTimeFrame（STF 2）</text>
-    <rect class="structure hbf" x="115" y="200" width="300" height="34"/>
+    <rect class="structure one" x="115" y="200" width="300" height="34"/>
     <text x="131" y="225">HBF（区間 1）</text>
-    <rect class="structure hbf" x="438" y="200" width="300" height="34"/>
+    <rect class="structure two" x="438" y="200" width="300" height="34"/>
     <text x="454" y="225">HBF（区間 2）</text>
-    <rect class="structure hbf" x="761" y="200" width="300" height="34"/>
+    <rect class="structure three" x="761" y="200" width="300" height="34"/>
     <text x="777" y="225">HBF（区間 3）</text>
-    <rect class="structure hbf" x="1084" y="200" width="300" height="34"/>
+    <rect class="structure four" x="1084" y="200" width="300" height="34"/>
     <text x="1100" y="225">HBF（区間 4）</text>
     <use href="#more-stfs" x="750" y="265"/>
   </g>
