@@ -38,7 +38,7 @@
   \draw[connector,draw=exclusiveSumColor] (-0.19,-3.05) -- (-0.19,-2.90) -- (11.21,-2.90) -- (11.21,-3.05);
   \draw[mapping,draw=exclusiveSumColor] (5.51,-2.35) -- (5.51,-2.90);
 
-  \node[operation] at (1.40,-4.55) {フラグが1なら、累積和を\\添字として、元のビン番号を\\出力配列に書き込む};
+  \node[operation] at (1.40,-4.55) {立ち上がりフラグが1なら、排他的累積和\\の値をインデックスとして、元のビン番号を\\出力配列に書き込む};
   \node[row label] at (2.95,-5.60) {出力配列の添字};
   \node[row label] at (2.95,-6.20) {出力配列の値（ビン番号）};
   \foreach \sourceBin [count=\destination from 0] in {2,6,10,16,23,27} {
