@@ -182,10 +182,10 @@ TDC64H\_V3とTDC64L\_V3では、ヒット1件を64 bit（8 byte）のDAQ wordで
 \end{figure}
 \FloatBarrier
 
-\subsubsection{データ構造 TDC64L\_V3}
+\subsubsection{データ構造 低分解能TDC DAQワード}
 \texttt{TDC64L\_V3}
 % （\texttt{femType}=6）
-のデータ構造を図\ref{fig:format-svg-lr-v3-bits}に示す。TOT（Time over Threshold）とTDC値は、ともに1カウントが1~nsに相当する\cite{spadi:amaneq-strlrtdc}。
+のデータ構造を図\ref{fig:format-svg-lr-v3-bits}に示す。TOT（Time over Threshold）とTDC値はともに1カウントが1~nsに相当する\cite{spadi:amaneq-strlrtdc}。
 \begin{figure}[htbp]
   \centering
   \daqwordbitlayout{
