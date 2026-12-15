@@ -478,7 +478,7 @@ Scan TimeRegionの出力である立ち上がりフラグの配列を、その�
 \begin{figure}[htbp]
   \centering
   \input{\subfix{../../figure/06-logicfilter/gpu-stream-compaction/diagram.tex}}
-  \caption{Stream Compactionにおける入力ビンから出力要素への対応。フラグが1の6ビンについて、排他的累積和を出力先の添字として用い、元のビン番号を時刻順に格納する。}
+  \caption{Stream CompactionにおけるTimeRegionのビンから出力要素への対応。LUT出力が直前のビンの0から1に変わると、立ち上がりフラグが1になる。フラグが1の6ビンについて、排他的累積和を出力先の添字として用い、元のビン番号を時刻順に格納する。}
   \label{fig:logicfilter-gpu-stream-compaction}
 \end{figure}
 
