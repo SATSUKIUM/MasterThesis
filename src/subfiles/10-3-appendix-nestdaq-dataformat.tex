@@ -132,9 +132,32 @@ TDC64H\_V3とTDC64L\_V3では、ヒット1件を64 bit（8 byte）のDAQ wordで
 UnpackTdc.h: tdc4n = TDC >> 12。femType=5。
 
 図\ref{fig:format-svg-hr-v3-bits}に示す。
-\begin{figure}[htbp]\centering
-\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/hr-v3-bits.pdf}}}
-\caption{TDC64H\_V3 / hitのビット配置。1ワードは64 bit（8 byte）。左端が最上位ビット（63）、右端が最下位ビット（0）である。}\label{fig:format-svg-hr-v3-bits}\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \begingroup
+  \setlength{\tabcolsep}{0pt}
+  \newcommand{\bitnumber}[1]{\makebox[\dimexpr(\linewidth-65\arrayrulewidth)/64\relax]{\tiny #1}}
+  \begin{tabular}{|*{64}{c|}}
+    \hline
+    \bitnumber{63} & \bitnumber{62} & \bitnumber{61} & \bitnumber{60} & \bitnumber{59} & \bitnumber{58} & \bitnumber{57} & \bitnumber{56} &
+    \bitnumber{55} & \bitnumber{54} & \bitnumber{53} & \bitnumber{52} & \bitnumber{51} & \bitnumber{50} & \bitnumber{49} & \bitnumber{48} &
+    \bitnumber{47} & \bitnumber{46} & \bitnumber{45} & \bitnumber{44} & \bitnumber{43} & \bitnumber{42} & \bitnumber{41} & \bitnumber{40} &
+    \bitnumber{39} & \bitnumber{38} & \bitnumber{37} & \bitnumber{36} & \bitnumber{35} & \bitnumber{34} & \bitnumber{33} & \bitnumber{32} &
+    \bitnumber{31} & \bitnumber{30} & \bitnumber{29} & \bitnumber{28} & \bitnumber{27} & \bitnumber{26} & \bitnumber{25} & \bitnumber{24} &
+    \bitnumber{23} & \bitnumber{22} & \bitnumber{21} & \bitnumber{20} & \bitnumber{19} & \bitnumber{18} & \bitnumber{17} & \bitnumber{16} &
+    \bitnumber{15} & \bitnumber{14} & \bitnumber{13} & \bitnumber{12} & \bitnumber{11} & \bitnumber{10} & \bitnumber{9} & \bitnumber{8} &
+    \bitnumber{7} & \bitnumber{6} & \bitnumber{5} & \bitnumber{4} & \bitnumber{3} & \bitnumber{2} & \bitnumber{1} & \bitnumber{0} \\
+    \hline
+    \multicolumn{6}{|c|}{\texttt{type}} &
+    \multicolumn{7}{c|}{\texttt{ch}} &
+    \multicolumn{22}{c|}{\texttt{TOT}} &
+    \multicolumn{29}{c|}{\texttt{TDC}} \\
+    \hline
+  \end{tabular}
+  \endgroup
+  \caption{TDC64H\_V3のヒットワードのビット配置。上段にビット番号、下段に各フィールドを示す。}
+  \label{fig:format-svg-hr-v3-bits}
+\end{figure}
 
 \FloatBarrier
 {\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.3\linewidth}p{0.12\linewidth}p{0.48\linewidth}}
