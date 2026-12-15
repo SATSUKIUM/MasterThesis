@@ -157,10 +157,10 @@ UnpackTdc.h: tdc4n = TDC >> 12。femType=5。
 \begin{figure}[htbp]
   \centering
   \daqwordbitlayout{
-    \multicolumn{6}{|c|}{\texttt{type}} &
-    \multicolumn{7}{c|}{\texttt{ch}} &
-    \multicolumn{22}{c|}{\texttt{TOT}} &
-    \multicolumn{29}{c|}{\texttt{TDC}}
+    \multicolumn{6}{|c|}{type} &
+    \multicolumn{7}{c|}{ch} &
+    \multicolumn{22}{c|}{TOT} &
+    \multicolumn{29}{c|}{TDC}
   }
   \caption{TDC64H\_V3のヒットワードのビット配置。}
   \label{fig:format-svg-hr-v3-bits}
@@ -174,10 +174,10 @@ UnpackTdc.h: tdc4n = TDC >> 2。femType=6。
 \begin{figure}[htbp]
   \centering
   \daqwordbitlayout{
-    \multicolumn{6}{|c|}{\texttt{type}} &
-    \multicolumn{8}{c|}{\texttt{ch}} &
-    \multicolumn{16}{c|}{\texttt{TOT}} &
-    \multicolumn{19}{c|}{\texttt{TDC}} &
+    \multicolumn{6}{|c|}{type} &
+    \multicolumn{8}{c|}{ch} &
+    \multicolumn{16}{c|}{TOT} &
+    \multicolumn{19}{c|}{TDC} &
     \multicolumn{15}{c|}{zero / reserved}
   }
   \caption{TDC64L\_V3のヒットワードのビット配置。}
@@ -192,13 +192,13 @@ AmQStrTdcData.h v1。UnpackTdc.h V3はflag、toffset、hartbeatを抽出する�
 \begin{figure}[htbp]
   \centering
   \daqwordbitlayout{
-    \multicolumn{6}{|c|}{\texttt{type}} &
-    \multicolumn{2}{c|}{\texttt{R}} &
-    \multicolumn{16}{c|}{\texttt{flag}} &
+    \multicolumn{6}{|c|}{type} &
+    \multicolumn{2}{c|}{R} &
+    \multicolumn{16}{c|}{flag} &
     \multicolumn{16}{c|}{time offset} &
     \multicolumn{24}{c|}{HB frame ID}
   }
-  \caption{Heartbeat Delimiterの第1ワード。上位6ビットの\texttt{type}は\texttt{0x1c}であり、\texttt{R}は予約領域を示す。}
+  \caption{Heartbeat Delimiterの第1ワード。上位6ビットのtypeは\texttt{0x1c}であり、Rは予約領域を示す。}
   \label{fig:format-svg-hbd1-bits}
 \end{figure}
 \FloatBarrier
@@ -210,13 +210,13 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
 \begin{figure}[htbp]
   \centering
   \daqwordbitlayout{
-    \multicolumn{6}{|c|}{\texttt{type}} &
-    \multicolumn{2}{c|}{\texttt{R}} &
-    \multicolumn{16}{c|}{\texttt{userReg}} &
+    \multicolumn{6}{|c|}{type} &
+    \multicolumn{2}{c|}{R} &
+    \multicolumn{16}{c|}{userReg} &
     \multicolumn{20}{c|}{generated size} &
     \multicolumn{20}{c|}{transferred size}
   }
-  \caption{Heartbeat Delimiterの第2ワード。上位6ビットの\texttt{type}は\texttt{0x1e}であり、\texttt{R}は予約領域を示す。}
+  \caption{Heartbeat Delimiterの第2ワード。上位6ビットのtypeは\texttt{0x1e}であり、Rは予約領域を示す。}
   \label{fig:format-svg-hbd2-bits}
 \end{figure}
 
