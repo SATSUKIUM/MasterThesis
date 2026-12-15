@@ -5,13 +5,15 @@
   selected/.style={fill=blue!12, font=\scriptsize\bfseries},
   output cell/.style={cell, minimum width=7.8mm},
   row label/.style={anchor=east, inner sep=1pt},
-  connector/.style={draw=blue!65!black, line width=0.65pt},
-  mapping/.style={connector, -{Latex[length=2mm,width=1.4mm]}}
+  operation/.style={row label, text=black!85, align=left},
+  connector/.style={draw=black!85, line width=0.9pt},
+  mapping/.style={connector, -{Latex[length=2.3mm,width=1.6mm]}}
 ]
   \node[row label] at (-0.34,0) {TimeRegionビン番号};
   \node[row label] at (-0.34,-0.60) {LUT評価値};
-  \node[row label,text=blue!65!black] at (-0.34,-1.25) {rising edge検出};
+  \node[operation] at (-0.34,-1.25) {rising edge検出};
   \node[row label] at (-0.34,-1.85) {立ち上がりフラグ};
+  \node[operation] at (-0.34,-2.40) {exclusive sum（全ビン）};
   \node[row label] at (-0.34,-2.95) {排他的累積和};
 
   \foreach \lutValue/\flagValue/\prefixCount [count=\bin from 0] in {
@@ -25,11 +27,12 @@
       \tikzset{input cell/.style={cell}}
     \fi
     \node[input cell] at ({0.38*\bin},0) {\bin};
-    \node[input cell] (lut-\bin) at ({0.38*\bin},-0.60) {\lutValue};
+    \node[cell] (lut-\bin) at ({0.38*\bin},-0.60) {\lutValue};
     \node[input cell] (flag-\bin) at ({0.38*\bin},-1.85) {\flagValue};
     \node[input cell] (prefix-\bin) at ({0.38*\bin},-2.95) {\prefixCount};
   }
 
+  \node[operation] at (1.40,-4.25) {フラグが1なら、累積和を\\添字として、元のビン番号を\\出力配列に書き込む};
   \node[row label] at (2.95,-5.60) {出力配列の添字};
   \node[row label] at (2.95,-6.20) {出力配列の値（ビン番号）};
   \foreach \sourceBin [count=\destination from 0] in {2,6,10,16,23,27} {
