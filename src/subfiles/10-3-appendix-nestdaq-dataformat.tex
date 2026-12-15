@@ -225,9 +225,9 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
 \FloatBarrier
 \subsection{ヘッダ・レコード定義とmagic}
 \label{sec:format-html-headers}
-各ヘッダの先頭にある\texttt{magic}は、レコードの種類を識別する8 byteの整数である。表\ref{tab:format-html-2}に定数値と、リトルエンディアンで格納した場合のバイト列を示す。文字表現中の\texttt{\textbackslash{}0}はNUL（\texttt{0x00}）を表す。バイト配置の図はアドレスの小さい順に並ぶ。
+各ヘッダの先頭にある\texttt{magic}は、レコードの種類を識別する8 byteの整数である。表\ref{tab:format-html-2}に定数値と、リトルエンディアンで格納した場合のバイト列を示す。文字表現中の\texttt{\textbackslash{}0}はNUL（\texttt{0x00}）を表す。後続のヘッダ全体のバイト配置図では、バイトをアドレスの小さい順に示す。
 
-図\ref{fig:format-magic-bytes}に、各magicの8バイトを格納順に1文字ずつ示す。Byte~0はヘッダ先頭のバイトである。
+図\ref{fig:format-magic-bytes}では、各magicの8バイトを左からByte~7、…、Byte~0の順に示す。Byte~0はヘッダ先頭のバイトであり、リトルエンディアンでの格納順は図の右から左へたどる。
 
 \begin{figure}[htbp]
   \centering
@@ -235,22 +235,22 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
   \small
   \setlength{\tabcolsep}{3pt}
   \resizebox{\linewidth}{!}{%
-  \begin{tabular}{|l|*{8}{c|}l|}
+  \begin{tabular}{|l@{\hspace{\tabcolsep}\vrule width 1pt\relax\hspace{\tabcolsep}}*{8}{c|}l|}
     \hline
-    magic [hex] & Byte~0 & Byte~1 & Byte~2 & Byte~3 & Byte~4 & Byte~5 & Byte~6 & Byte~7 & Contents \\
+    magic [hex] & Byte~7 & Byte~6 & Byte~5 & Byte~4 & Byte~3 & Byte~2 & Byte~1 & Byte~0 & Contents \\
     \hline
-    \texttt{0x004d5246454d4954} & \texttt{'T'} & \texttt{'I'} & \texttt{'M'} & \texttt{'E'} & \texttt{'F'} & \texttt{'R'} & \texttt{'M'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"TIMEFRM\textbackslash{}0"} \\
-    \texttt{0x00454d4954425553} & \texttt{'S'} & \texttt{'U'} & \texttt{'B'} & \texttt{'T'} & \texttt{'I'} & \texttt{'M'} & \texttt{'E'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"SUBTIME\textbackslash{}0"} \\
-    \texttt{0x0054414542545248} & \texttt{'H'} & \texttt{'R'} & \texttt{'T'} & \texttt{'B'} & \texttt{'E'} & \texttt{'A'} & \texttt{'T'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"HRTBEAT\textbackslash{}0"} \\
-    \texttt{0x0049474f4c544c46} & \texttt{'F'} & \texttt{'L'} & \texttt{'T'} & \texttt{'L'} & \texttt{'O'} & \texttt{'G'} & \texttt{'I'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"FLTLOGI\textbackslash{}0"} \\
-    \texttt{0x00454d4954475254} & \texttt{'T'} & \texttt{'R'} & \texttt{'G'} & \texttt{'T'} & \texttt{'I'} & \texttt{'M'} & \texttt{'E'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"TRGTIME\textbackslash{}0"} \\
-    \texttt{0x004b4e53454c4946} & \texttt{'F'} & \texttt{'I'} & \texttt{'L'} & \texttt{'E'} & \texttt{'S'} & \texttt{'N'} & \texttt{'K'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"FILESNK\textbackslash{}0"} \\
-    \texttt{0x004c5254454c4946} & \texttt{'F'} & \texttt{'I'} & \texttt{'L'} & \texttt{'E'} & \texttt{'T'} & \texttt{'R'} & \texttt{'L'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"FILETRL\textbackslash{}0"} \\
+    \texttt{0x004d5246454d4954} & \texttt{'\textbackslash{}0'} & \texttt{'M'} & \texttt{'R'} & \texttt{'F'} & \texttt{'E'} & \texttt{'M'} & \texttt{'I'} & \texttt{'T'} & Little endian of \texttt{"TIMEFRM\textbackslash{}0"} \\
+    \texttt{0x00454d4954425553} & \texttt{'\textbackslash{}0'} & \texttt{'E'} & \texttt{'M'} & \texttt{'I'} & \texttt{'T'} & \texttt{'B'} & \texttt{'U'} & \texttt{'S'} & Little endian of \texttt{"SUBTIME\textbackslash{}0"} \\
+    \texttt{0x0054414542545248} & \texttt{'\textbackslash{}0'} & \texttt{'T'} & \texttt{'A'} & \texttt{'E'} & \texttt{'B'} & \texttt{'T'} & \texttt{'R'} & \texttt{'H'} & Little endian of \texttt{"HRTBEAT\textbackslash{}0"} \\
+    \texttt{0x0049474f4c544c46} & \texttt{'\textbackslash{}0'} & \texttt{'I'} & \texttt{'G'} & \texttt{'O'} & \texttt{'L'} & \texttt{'T'} & \texttt{'L'} & \texttt{'F'} & Little endian of \texttt{"FLTLOGI\textbackslash{}0"} \\
+    \texttt{0x00454d4954475254} & \texttt{'\textbackslash{}0'} & \texttt{'E'} & \texttt{'M'} & \texttt{'I'} & \texttt{'T'} & \texttt{'G'} & \texttt{'R'} & \texttt{'T'} & Little endian of \texttt{"TRGTIME\textbackslash{}0"} \\
+    \texttt{0x004b4e53454c4946} & \texttt{'\textbackslash{}0'} & \texttt{'K'} & \texttt{'N'} & \texttt{'S'} & \texttt{'E'} & \texttt{'L'} & \texttt{'I'} & \texttt{'F'} & Little endian of \texttt{"FILESNK\textbackslash{}0"} \\
+    \texttt{0x004c5254454c4946} & \texttt{'\textbackslash{}0'} & \texttt{'L'} & \texttt{'R'} & \texttt{'T'} & \texttt{'E'} & \texttt{'L'} & \texttt{'I'} & \texttt{'F'} & Little endian of \texttt{"FILETRL\textbackslash{}0"} \\
     \hline
   \end{tabular}%
   }
   \endgroup
-  \caption{ヘッダのmagicをリトルエンディアンで格納したときのバイト配置。}
+  \caption{ヘッダのmagicのバイト配置。左からByte~7、…、Byte~0の順に示す。}
   \label{fig:format-magic-bytes}
 \end{figure}
 
