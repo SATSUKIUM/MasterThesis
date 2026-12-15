@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>FileSinkの図のラベル整理</title>
+<h1>FileSinkの図のラベル整理</h1>
+<p>2026年12月15日</p>
+<p>FileSinkの出力図で、TimeFrame、META record、SLICE recordの見出しから <code>original input interval</code>, <code>one per HBF</code>, <code>one per kept trigger</code> の補足を省き、<code>DAQ words across sources share the same Heartbeat reference</code> の注記行を取り除いた。</p>
+<p><code>schema/pipeline.json</code> を更新し、<code>build.py</code> で対象のSVGと図PDFを再生成した。論文PDFは生成していない。</p>
+</html>

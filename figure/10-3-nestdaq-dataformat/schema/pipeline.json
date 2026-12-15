@@ -1407,7 +1407,7 @@
             "changed": true
           },
           {
-            "label": "TimeFrame / original input interval",
+            "label": "TimeFrame",
             "kind": "tf",
             "role": "concept",
             "children": [
@@ -1417,12 +1417,7 @@
                 "role": "concept",
                 "children": [
                   {
-                    "label": "DAQ words across sources share the same Heartbeat reference",
-                    "kind": "ellipsis",
-                    "role": "annotation"
-                  },
-                  {
-                    "label": "META record / one per HBF",
+                    "label": "META record",
                     "kind": "tf",
                     "children": [
                       {
@@ -1497,7 +1492,7 @@
                     "role": "concept"
                   },
                   {
-                    "label": "SLICE record / one per kept trigger",
+                    "label": "SLICE record",
                     "kind": "tf",
                     "children": [
                       {
