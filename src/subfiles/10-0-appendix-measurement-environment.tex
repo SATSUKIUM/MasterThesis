@@ -10,201 +10,186 @@
 \label{sec:environment-marq04}
 Intel Xeon E5-2630 v4はXeon E5 v4ファミリーに属し、Broadwellアーキテクチャを採用している。発売時期は2016年第1四半期である。
 
-\begingroup
-\small
-\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{0.21\linewidth}|p{0.70\linewidth}|}
-\caption{marq04の構成}\label{tab:environment-marq04}\\
-\hline
-項目 & 内容 \\
-\hline
-\endfirsthead
-\hline
-項目 & 内容 \\
-\hline
-\endhead
-CPU & Intel Xeon E5-2630 v4 $\times 2$, 合計20コア/40スレッド, NUMA 2ノード \\
-\hline
-CPUクロック & Base 2.20\,GHz, 最大Turbo 3.10\,GHz \\
-\hline
-キャッシュ & L1合計1.25\,MiB, L2合計5\,MiB, L3合計50\,MiB \\
-\hline
-メモリ & 64\,GiB(8\,GiB $\times 8$), DDR4 ECC 2133\,MT/s \\
-\hline
-GPU & NVIDIA RTX A4000 $\times 2$, 16376\,MiB/GPU \\
-\hline
-ストレージ & Crucial MX500, 2\,TB SATA SSD \\
-\hline
-プラットフォーム & ASRockRack 3U8G+, Intel C610/X99 \\
-\hline
-OS & AlmaLinux 9.8 (x86\_64) \\
-\hline
-稼働カーネル & \texttt{5.14.0-687.57.1.el9\_8.x86\_64} \\
-\hline
-開発環境 & GCC 11.5.0, nvcc CUDA 13.4 (V13.4.92), NVIDIAドライバ615.71.09 \\
-\hline
-ネットワーク & Intel X540-AT2 10GbE $\times 2$, Intel I350 GbE $\times 2$ \\
-\hline
-\end{longtable}
-\endgroup
+\begin{table}[H]
+  \centering
+  \caption{marq04の構成}
+  \label{tab:environment-marq04}
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{|p{0.21\linewidth}|p{0.70\linewidth}|}
+    \hline
+    項目 & 内容 \\
+    \hline
+    CPU & Intel Xeon E5-2630 v4 $\times 2$, 合計20コア/40スレッド, NUMA 2ノード \\
+    \hline
+    CPUクロック & Base 2.20\,GHz, 最大Turbo 3.10\,GHz \\
+    \hline
+    キャッシュ & L1合計1.25\,MiB, L2合計5\,MiB, L3合計50\,MiB \\
+    \hline
+    メモリ & 64\,GiB(8\,GiB $\times 8$), DDR4 ECC 2133\,MT/s \\
+    \hline
+    GPU & NVIDIA RTX A4000 $\times 2$, 16376\,MiB/GPU \\
+    \hline
+    ストレージ & Crucial MX500, 2\,TB SATA SSD \\
+    \hline
+    プラットフォーム & ASRockRack 3U8G+, Intel C610/X99 \\
+    \hline
+    OS & AlmaLinux 9.8 (x86\_64) \\
+    \hline
+    稼働カーネル & \texttt{5.14.0-687.57.1.el9\_8.x86\_64} \\
+    \hline
+    開発環境 & GCC 11.5.0, nvcc CUDA 13.4 (V13.4.92), NVIDIAドライバ615.71.09 \\
+    \hline
+    ネットワーク & Intel X540-AT2 10GbE $\times 2$, Intel I350 GbE $\times 2$ \\
+    \hline
+  \end{tabular}
+\end{table}
 
 
 \subsection{marq05}
 \label{sec:environment-marq05}
 AMD Ryzen 9 3900XTは第3世代Ryzenであり、Zen2アーキテクチャを採用している。発売時期は2020年7月である。
 
-\begingroup
-\small
-\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{0.21\linewidth}|p{0.70\linewidth}|}
-\caption{marq05の構成}\label{tab:environment-marq05}\\
-\hline
-項目 & 内容 \\
-\hline
-\endfirsthead
-\hline
-項目 & 内容 \\
-\hline
-\endhead
-CPU & AMD Ryzen 9 3900XT, 12コア/24スレッド \\
-\hline
-CPUクロック & Base 3.8\,GHz, 最大Boost 4.7\,GHz \\
-\hline
-キャッシュ & L1合計768\,KiB, L2合計6\,MiB, L3合計64\,MiB \\
-\hline
-メモリ & 128\,GiB (32\,GiB $\times 4$), DDR4 UDIMM, 3200\,MT/s \\
-\hline
-GPU & NVIDIA GeForce GT 710 \\
-\hline
-ストレージ & Intel SSD 660P, 約2.05\,TB NVMe SSD \\
-\hline
-プラットフォーム & GIGABYTE X570 AORUS ELITE, AMD X570 \\
-\hline
-OS & AlmaLinux 9.7 (x86\_64) \\
-\hline
-稼働カーネル & \texttt{5.14.0-611.41.1.el9\_7.x86\_64} \\
-\hline
-ネットワーク & Intel I211 GbE \\
-\hline
-\end{longtable}
-\endgroup
+\begin{table}[H]
+  \centering
+  \caption{marq05の構成}
+  \label{tab:environment-marq05}
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{|p{0.21\linewidth}|p{0.70\linewidth}|}
+    \hline
+    項目 & 内容 \\
+    \hline
+    CPU & AMD Ryzen 9 3900XT, 12コア/24スレッド \\
+    \hline
+    CPUクロック & Base 3.8\,GHz, 最大Boost 4.7\,GHz \\
+    \hline
+    キャッシュ & L1合計768\,KiB, L2合計6\,MiB, L3合計64\,MiB \\
+    \hline
+    メモリ & 128\,GiB (32\,GiB $\times 4$), DDR4 UDIMM, 3200\,MT/s \\
+    \hline
+    GPU & NVIDIA GeForce GT 710 \\
+    \hline
+    ストレージ & Intel SSD 660P, 約2.05\,TB NVMe SSD \\
+    \hline
+    プラットフォーム & GIGABYTE X570 AORUS ELITE, AMD X570 \\
+    \hline
+    OS & AlmaLinux 9.7 (x86\_64) \\
+    \hline
+    稼働カーネル & \texttt{5.14.0-611.41.1.el9\_7.x86\_64} \\
+    \hline
+    ネットワーク & Intel I211 GbE \\
+    \hline
+  \end{tabular}
+\end{table}
 
 
 \subsection{marq06}
 \label{sec:environment-marq06}
 AMD Ryzen 9 7900はRyzen 7000シリーズに属し、Zen4アーキテクチャを採用している。発売時期は2023年1月である。
 
-\begingroup
-\small
-\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{0.21\linewidth}|p{0.70\linewidth}|}
-\caption{marq06の構成}\label{tab:environment-marq06}\\
-\hline
-項目 & 内容 \\
-\hline
-\endfirsthead
-\hline
-項目 & 内容 \\
-\hline
-\endhead
-CPU & AMD Ryzen 9 7900, 12コア/24スレッド \\
-\hline
-CPUクロック & Base 3.7\,GHz, 最大Boost 5.4\,GHz \\
-\hline
-キャッシュ & L1合計768\,KiB, L2合計12\,MiB, L3合計64\,MiB \\
-\hline
-メモリ & 128\,GiB (32\,GiB $\times 4$), DDR5 UDIMM, 3600\,MT/s \\
-\hline
-GPU & AMD/ATI Raphael \\
-\hline
-ストレージ & Crucial P5 Plus 2\,TB NVMe SSD, WDC 10\,TB SATA HDD \\
-\hline
-プラットフォーム & ASRock X670E Steel Legend, AMD X670 \\
-\hline
-OS & AlmaLinux 9.8 (x86\_64) \\
-\hline
-稼働カーネル & \texttt{5.14.0-503.15.1.el9\_5.x86\_64} \\
-\hline
-ネットワーク & 1GbE, 2.5GbE, 10GbE $\times 2$ \\
-\hline
-\end{longtable}
-\endgroup
+\begin{table}[H]
+  \centering
+  \caption{marq06の構成}
+  \label{tab:environment-marq06}
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{|p{0.21\linewidth}|p{0.70\linewidth}|}
+    \hline
+    項目 & 内容 \\
+    \hline
+    CPU & AMD Ryzen 9 7900, 12コア/24スレッド \\
+    \hline
+    CPUクロック & Base 3.7\,GHz, 最大Boost 5.4\,GHz \\
+    \hline
+    キャッシュ & L1合計768\,KiB, L2合計12\,MiB, L3合計64\,MiB \\
+    \hline
+    メモリ & 128\,GiB (32\,GiB $\times 4$), DDR5 UDIMM, 3600\,MT/s \\
+    \hline
+    GPU & AMD/ATI Raphael \\
+    \hline
+    ストレージ & Crucial P5 Plus 2\,TB NVMe SSD, WDC 10\,TB SATA HDD \\
+    \hline
+    プラットフォーム & ASRock X670E Steel Legend, AMD X670 \\
+    \hline
+    OS & AlmaLinux 9.8 (x86\_64) \\
+    \hline
+    稼働カーネル & \texttt{5.14.0-503.15.1.el9\_5.x86\_64} \\
+    \hline
+    ネットワーク & 1GbE, 2.5GbE, 10GbE $\times 2$ \\
+    \hline
+  \end{tabular}
+\end{table}
 
 
 \subsection{marq07}
 \label{sec:environment-marq07}
 AMD EPYC 9554は第4世代EPYCであり、Zen4アーキテクチャを採用している。発売日は2022年11月である。
-\begingroup
-\small
-\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{0.21\linewidth}|p{0.70\linewidth}|}
-\caption{marq07の構成}\label{tab:environment-marq07}\\
-\hline
-項目 & 内容 \\
-\hline
-\endfirsthead
-\hline
-項目 & 内容 \\
-\hline
-\endhead
-CPU & AMD EPYC 9554, 64コア/128スレッド \\
-\hline
-CPUクロック & Base 3.1\,GHz, 最大Boost 3.75\,GHz \\
-\hline
-キャッシュ & L1合計4\,MiB, L2合計64\,MiB, L3合計256\,MiB \\
-\hline
-メモリ & 256\,GiB (32\,GiB $\times 8$), DDR5 Registered ECC, 4800\,MT/s \\
-\hline
-画面表示 & ASPEED Graphics Family \\
-\hline
-ストレージ & Crucial T500 1\,TB NVMe SSD $\times 2$, MegaRAID 80\,TB論理ディスク \\
-\hline
-プラットフォーム & Supermicro H13SSL-N, AMD EPYC SoC \\
-\hline
-OS & AlmaLinux 9.7 (x86\_64) \\
-\hline
-稼働カーネル & \texttt{5.14.0-611.20.1.el9\_7.x86\_64} \\
-\hline
-ネットワーク & Broadcom BCM5720 1GbE $\times 2$, Intel X710 10GbE SFP+ $\times 2$ \\
-\hline
-\end{longtable}
-\endgroup
+\begin{table}[H]
+  \centering
+  \caption{marq07の構成}
+  \label{tab:environment-marq07}
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{|p{0.21\linewidth}|p{0.70\linewidth}|}
+    \hline
+    項目 & 内容 \\
+    \hline
+    CPU & AMD EPYC 9554, 64コア/128スレッド \\
+    \hline
+    CPUクロック & Base 3.1\,GHz, 最大Boost 3.75\,GHz \\
+    \hline
+    キャッシュ & L1合計4\,MiB, L2合計64\,MiB, L3合計256\,MiB \\
+    \hline
+    メモリ & 256\,GiB (32\,GiB $\times 8$), DDR5 Registered ECC, 4800\,MT/s \\
+    \hline
+    画面表示 & ASPEED Graphics Family \\
+    \hline
+    ストレージ & Crucial T500 1\,TB NVMe SSD $\times 2$, MegaRAID 80\,TB論理ディスク \\
+    \hline
+    プラットフォーム & Supermicro H13SSL-N, AMD EPYC SoC \\
+    \hline
+    OS & AlmaLinux 9.7 (x86\_64) \\
+    \hline
+    稼働カーネル & \texttt{5.14.0-611.20.1.el9\_7.x86\_64} \\
+    \hline
+    ネットワーク & Broadcom BCM5720 1GbE $\times 2$, Intel X710 10GbE SFP+ $\times 2$ \\
+    \hline
+  \end{tabular}
+\end{table}
 
 
 \subsection{e50server03}
 \label{sec:environment-e50server03}
 AMD EPYC 74F3は第3世代EPYCであり、Zen3アーキテクチャを採用している。発売時期は2021年3月である。表の構成は2026年11月16日の実機確認に基づく。測定時のCPU設定は2025年の発表資料に基づく。
 
-\begingroup
-\small
-\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{0.21\linewidth}|p{0.70\linewidth}|}
-\caption{e50server03の構成}\label{tab:environment-e50server03}\\
-\hline
-項目 & 内容 \\
-\hline
-\endfirsthead
-\hline
-項目 & 内容 \\
-\hline
-\endhead
-CPU & AMD EPYC 74F3, 24コア/48スレッド \\
-\hline
-CPU周波数 & ベース3.2\,GHz, 最大ブースト4.0\,GHz（公称） \\
-\hline
-L3キャッシュ & 256\,MB（公称） \\
-\hline
-メモリ & 64\,GiB (8\,GiB $\times 8$), DDR4 ECC RDIMM, 3200\,MT/s \\
-\hline
-プラットフォーム & Supermicro H12SSL-i \\
-\hline
-OS & CentOS Linux 7 (x86\_64) \\
-\hline
-稼働カーネル & \texttt{3.10.0-1160.119.1.el7.x86\_64} \\
-\hline
-測定時のCPU設定 & 全コア3.2\,GHz固定, 省電力・ブースト機能無効 \\
-\hline
-\end{longtable}
-\endgroup
+\begin{table}[H]
+  \centering
+  \caption{e50server03の構成}
+  \label{tab:environment-e50server03}
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{|p{0.21\linewidth}|p{0.70\linewidth}|}
+    \hline
+    項目 & 内容 \\
+    \hline
+    CPU & AMD EPYC 74F3, 24コア/48スレッド \\
+    \hline
+    CPU周波数 & ベース3.2\,GHz, 最大ブースト4.0\,GHz（公称） \\
+    \hline
+    L3キャッシュ & 256\,MB（公称） \\
+    \hline
+    メモリ & 64\,GiB (8\,GiB $\times 8$), DDR4 ECC RDIMM, 3200\,MT/s \\
+    \hline
+    プラットフォーム & Supermicro H12SSL-i \\
+    \hline
+    OS & CentOS Linux 7 (x86\_64) \\
+    \hline
+    稼働カーネル & \texttt{3.10.0-1160.119.1.el7.x86\_64} \\
+    \hline
+    測定時のCPU設定 & 全コア3.2\,GHz固定, 省電力・ブースト機能無効 \\
+    \hline
+  \end{tabular}
+\end{table}
 
 \end{document}

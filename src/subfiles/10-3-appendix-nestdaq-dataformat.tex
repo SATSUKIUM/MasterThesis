@@ -276,20 +276,26 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
 \end{figure}
 
 \FloatBarrier
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.22\linewidth}p{0.06\linewidth}p{0.22\linewidth}p{0.17\linewidth}p{0.2\linewidth}}
-\caption{ヘッダ・レコード定義とmagic。}\label{tab:format-html-2}\\
-\hline
-構造体 & size [B] & magic [hex] & 8 byteの文字表現（LE） & 実byte [hex] \\ \hline\endfirsthead
-\hline 構造体 & size [B] & magic [hex] & 8 byteの文字表現（LE） & 実byte [hex] \\ \hline\endhead
-{TimeFrame::v1::Header} & {24} & {\texttt{0x004d5246454d4954}} & {\texttt{"TIMEFRM\textbackslash{}0"}} & {\texttt{54 49 4d 45 46 52 4d 00}} \\
-{SubTimeFrame::v1::Header} & {48} & {\texttt{0x00454d4954425553}} & {\texttt{"SUBTIME\textbackslash{}0"}} & {\texttt{53 55 42 54 49 4d 45 00}} \\
-{HeartbeatFrame::Header} & {16} & {\texttt{0x0054414542545248}} & {\texttt{"HRTBEAT\textbackslash{}0"}} & {\texttt{48 52 54 42 45 41 54 00}} \\
-{Filter::v1::Header} & {56} & {\texttt{0x0049474f4c544c46}} & {\texttt{"FLTLOGI\textbackslash{}0"}} & {\texttt{46 4c 54 4c 4f 47 49 00}} \\
-{Filter::v1::TrgTimeHeader} & {16} & {\texttt{0x00454d4954475254}} & {\texttt{"TRGTIME\textbackslash{}0"}} & {\texttt{54 52 47 54 49 4d 45 00}} \\
-{FileSinkHeader::v1::Header} & {304} & {\texttt{0x004b4e53454c4946}} & {\texttt{"FILESNK\textbackslash{}0"}} & {\texttt{46 49 4c 45 53 4e 4b 00}} \\
-{FileSinkTrailer::v1::Trailer} & {304} & {\texttt{0x004c5254454c4946}} & {\texttt{"FILETRL\textbackslash{}0"}} & {\texttt{46 49 4c 45 54 52 4c 00}} \\
-{Filter::v1::TrgTime} & {8} & {なし} & {なし} & {—} \\
-\hline\end{longtable}}
+\begin{table}[H]
+  \centering
+  \caption{ヘッダ・レコード定義とmagic。}
+  \label{tab:format-html-2}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{p{0.22\linewidth}p{0.06\linewidth}p{0.22\linewidth}p{0.17\linewidth}p{0.2\linewidth}}
+    \hline
+    構造体 & size [B] & magic [hex] & 8 byteの文字表現（LE） & 実byte [hex] \\ \hline
+    {TimeFrame::v1::Header} & {24} & {\texttt{0x004d5246454d4954}} & {\texttt{"TIMEFRM\textbackslash{}0"}} & {\texttt{54 49 4d 45 46 52 4d 00}} \\
+    {SubTimeFrame::v1::Header} & {48} & {\texttt{0x00454d4954425553}} & {\texttt{"SUBTIME\textbackslash{}0"}} & {\texttt{53 55 42 54 49 4d 45 00}} \\
+    {HeartbeatFrame::Header} & {16} & {\texttt{0x0054414542545248}} & {\texttt{"HRTBEAT\textbackslash{}0"}} & {\texttt{48 52 54 42 45 41 54 00}} \\
+    {Filter::v1::Header} & {56} & {\texttt{0x0049474f4c544c46}} & {\texttt{"FLTLOGI\textbackslash{}0"}} & {\texttt{46 4c 54 4c 4f 47 49 00}} \\
+    {Filter::v1::TrgTimeHeader} & {16} & {\texttt{0x00454d4954475254}} & {\texttt{"TRGTIME\textbackslash{}0"}} & {\texttt{54 52 47 54 49 4d 45 00}} \\
+    {FileSinkHeader::v1::Header} & {304} & {\texttt{0x004b4e53454c4946}} & {\texttt{"FILESNK\textbackslash{}0"}} & {\texttt{46 49 4c 45 53 4e 4b 00}} \\
+    {FileSinkTrailer::v1::Trailer} & {304} & {\texttt{0x004c5254454c4946}} & {\texttt{"FILETRL\textbackslash{}0"}} & {\texttt{46 49 4c 45 54 52 4c 00}} \\
+    {Filter::v1::TrgTime} & {8} & {なし} & {なし} & {—} \\
+    \hline
+  \end{tabular}
+\end{table}
 
 ヘッダ構造図のPositionは行の先頭のバイトオフセットである。同じ行のByte~0からByte~7は、その位置から数えた8バイトを左から順に示す。
 
@@ -316,18 +322,24 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
 \end{itemize}
 
 \FloatBarrier
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.1\linewidth}p{0.1\linewidth}p{0.29\linewidth}p{0.39\linewidth}}
-\caption{TimeFrame::v1::Header / 24 byte。}\label{tab:format-html-3}\\
-\hline
-offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
-\hline offset [B] & size [B] & field / type & 内容 \\ \hline\endhead
-{0} & {8} & {\texttt{magic} \texttt{uint64\_\allowbreak{}t}} & {} \\
-{8} & {4} & {\texttt{length} \texttt{uint32\_\allowbreak{}t}} & {自分のヘッダを含むフレーム長 [byte]} \\
-{12} & {2} & {\texttt{hLength} \texttt{uint16\_\allowbreak{}t}} & {ヘッダ長 [byte]} \\
-{14} & {2} & {\texttt{type} \texttt{uint16\_\allowbreak{}t}} & {} \\
-{16} & {4} & {\texttt{timeFrameId} \texttt{uint32\_\allowbreak{}t}} & {集約するSTFと対応するID} \\
-{20} & {4} & {\texttt{numSource} \texttt{uint32\_\allowbreak{}t}} & {TFに含めるソース数} \\
-\hline\end{longtable}}
+\begin{table}[H]
+  \centering
+  \caption{TimeFrame::v1::Header / 24 byte。}
+  \label{tab:format-html-3}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{p{0.1\linewidth}p{0.1\linewidth}p{0.29\linewidth}p{0.39\linewidth}}
+    \hline
+    offset [B] & size [B] & field / type & 内容 \\ \hline
+    {0} & {8} & {\texttt{magic} \texttt{uint64\_\allowbreak{}t}} & {} \\
+    {8} & {4} & {\texttt{length} \texttt{uint32\_\allowbreak{}t}} & {自分のヘッダを含むフレーム長 [byte]} \\
+    {12} & {2} & {\texttt{hLength} \texttt{uint16\_\allowbreak{}t}} & {ヘッダ長 [byte]} \\
+    {14} & {2} & {\texttt{type} \texttt{uint16\_\allowbreak{}t}} & {} \\
+    {16} & {4} & {\texttt{timeFrameId} \texttt{uint32\_\allowbreak{}t}} & {集約するSTFと対応するID} \\
+    {20} & {4} & {\texttt{numSource} \texttt{uint32\_\allowbreak{}t}} & {TFに含めるソース数} \\
+    \hline
+  \end{tabular}
+\end{table}
 
 図\ref{fig:format-svg-tf-bytes}に示す。
 \begin{figure}[htbp]
@@ -352,22 +364,28 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 \end{itemize}
 
 \FloatBarrier
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.1\linewidth}p{0.1\linewidth}p{0.29\linewidth}p{0.39\linewidth}}
-\caption{SubTimeFrame::v1::Header / 48 byte。}\label{tab:format-html-4}\\
-\hline
-offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
-\hline offset [B] & size [B] & field / type & 内容 \\ \hline\endhead
-{0} & {8} & {\texttt{magic} \texttt{uint64\_\allowbreak{}t}} & {} \\
-{8} & {4} & {\texttt{length} \texttt{uint32\_\allowbreak{}t}} & {自分のヘッダを含むフレーム長 [byte]} \\
-{12} & {2} & {\texttt{hLength} \texttt{uint16\_\allowbreak{}t}} & {ヘッダ長 [byte]} \\
-{14} & {2} & {\texttt{type} \texttt{uint16\_\allowbreak{}t}} & {} \\
-{16} & {4} & {\texttt{timeFrameId} \texttt{uint32\_\allowbreak{}t}} & {STFBuilderの設定によりHBD由来IDまたは連番} \\
-{20} & {4} & {\texttt{femType} \texttt{uint32\_\allowbreak{}t}} & {FEM種別・データ世代の識別} \\
-{24} & {4} & {\texttt{femId} \texttt{uint32\_\allowbreak{}t}} & {FEM識別子} \\
-{28} & {4} & {\texttt{numMessages} \texttt{uint32\_\allowbreak{}t}} & {STFBuilderではSTFヘッダを除くpayloadメッセージ数} \\
-{32} & {8} & {\texttt{timeSec} \texttt{uint64\_\allowbreak{}t}} & {STFBuilderではgettimeofday().tv\_sec} \\
-{40} & {8} & {\texttt{timeUSec} \texttt{uint64\_\allowbreak{}t}} & {STFBuilderではgettimeofday().tv\_usec：秒内の$\mu$s} \\
-\hline\end{longtable}}
+\begin{table}[H]
+  \centering
+  \caption{SubTimeFrame::v1::Header / 48 byte。}
+  \label{tab:format-html-4}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{p{0.1\linewidth}p{0.1\linewidth}p{0.29\linewidth}p{0.39\linewidth}}
+    \hline
+    offset [B] & size [B] & field / type & 内容 \\ \hline
+    {0} & {8} & {\texttt{magic} \texttt{uint64\_\allowbreak{}t}} & {} \\
+    {8} & {4} & {\texttt{length} \texttt{uint32\_\allowbreak{}t}} & {自分のヘッダを含むフレーム長 [byte]} \\
+    {12} & {2} & {\texttt{hLength} \texttt{uint16\_\allowbreak{}t}} & {ヘッダ長 [byte]} \\
+    {14} & {2} & {\texttt{type} \texttt{uint16\_\allowbreak{}t}} & {} \\
+    {16} & {4} & {\texttt{timeFrameId} \texttt{uint32\_\allowbreak{}t}} & {STFBuilderの設定によりHBD由来IDまたは連番} \\
+    {20} & {4} & {\texttt{femType} \texttt{uint32\_\allowbreak{}t}} & {FEM種別・データ世代の識別} \\
+    {24} & {4} & {\texttt{femId} \texttt{uint32\_\allowbreak{}t}} & {FEM識別子} \\
+    {28} & {4} & {\texttt{numMessages} \texttt{uint32\_\allowbreak{}t}} & {STFBuilderではSTFヘッダを除くpayloadメッセージ数} \\
+    {32} & {8} & {\texttt{timeSec} \texttt{uint64\_\allowbreak{}t}} & {STFBuilderではgettimeofday().tv\_sec} \\
+    {40} & {8} & {\texttt{timeUSec} \texttt{uint64\_\allowbreak{}t}} & {STFBuilderではgettimeofday().tv\_usec：秒内の$\mu$s} \\
+    \hline
+  \end{tabular}
+\end{table}
 
 図\ref{fig:format-svg-stf-bytes}に示す。
 \begin{figure}[htbp]
@@ -394,16 +412,22 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 \end{itemize}
 
 \FloatBarrier
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.1\linewidth}p{0.1\linewidth}p{0.29\linewidth}p{0.39\linewidth}}
-\caption{HeartbeatFrame::Header / 16 byte。}\label{tab:format-html-5}\\
-\hline
-offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
-\hline offset [B] & size [B] & field / type & 内容 \\ \hline\endhead
-{0} & {8} & {\texttt{magic} \texttt{uint64\_\allowbreak{}t}} & {} \\
-{8} & {4} & {\texttt{length} \texttt{uint32\_\allowbreak{}t}} & {自分のヘッダを含むフレーム長 [byte]} \\
-{12} & {2} & {\texttt{hLength} \texttt{uint16\_\allowbreak{}t}} & {ヘッダ長 [byte]} \\
-{14} & {2} & {\texttt{type} \texttt{uint16\_\allowbreak{}t}} & {} \\
-\hline\end{longtable}}
+\begin{table}[H]
+  \centering
+  \caption{HeartbeatFrame::Header / 16 byte。}
+  \label{tab:format-html-5}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{p{0.1\linewidth}p{0.1\linewidth}p{0.29\linewidth}p{0.39\linewidth}}
+    \hline
+    offset [B] & size [B] & field / type & 内容 \\ \hline
+    {0} & {8} & {\texttt{magic} \texttt{uint64\_\allowbreak{}t}} & {} \\
+    {8} & {4} & {\texttt{length} \texttt{uint32\_\allowbreak{}t}} & {自分のヘッダを含むフレーム長 [byte]} \\
+    {12} & {2} & {\texttt{hLength} \texttt{uint16\_\allowbreak{}t}} & {ヘッダ長 [byte]} \\
+    {14} & {2} & {\texttt{type} \texttt{uint16\_\allowbreak{}t}} & {} \\
+    \hline
+  \end{tabular}
+\end{table}
 
 図\ref{fig:format-svg-hbf-bytes}に示す。
 \begin{figure}[htbp]
@@ -426,24 +450,30 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 \end{itemize}
 
 \FloatBarrier
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.1\linewidth}p{0.1\linewidth}p{0.29\linewidth}p{0.39\linewidth}}
-\caption{Filter::v1::Header / 56 byte。}\label{tab:format-html-6}\\
-\hline
-offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
-\hline offset [B] & size [B] & field / type & 内容 \\ \hline\endhead
-{0} & {8} & {\texttt{magic} \texttt{uint64\_\allowbreak{}t}} & {} \\
-{8} & {4} & {\texttt{length} \texttt{uint32\_\allowbreak{}t}} & {自分のヘッダを含むフレーム長 [byte]} \\
-{12} & {2} & {\texttt{hLength} \texttt{uint16\_\allowbreak{}t}} & {ヘッダ長 [byte]} \\
-{14} & {2} & {\texttt{type} \texttt{uint16\_\allowbreak{}t}} & {} \\
-{16} & {4} & {\texttt{timeFrameId} \texttt{uint32\_\allowbreak{}t}} & {} \\
-{20} & {4} & {\texttt{numTrigs} \texttt{uint32\_\allowbreak{}t}} & {LogicFilterでは全HBFのtrigger数の合計} \\
-{24} & {4} & {\texttt{workerId} \texttt{uint32\_\allowbreak{}t}} & {} \\
-{28} & {4} & {\texttt{numMessages} \texttt{uint32\_\allowbreak{}t}} & {LogicFilterでは1 + Trigger Timeブロック数} \\
-{32} & {4} & {\texttt{elapseTime} \texttt{uint32\_\allowbreak{}t}} & {LogicFilterの処理経過時間 [$\mu$s]} \\
-{36} & {4} & {\texttt{reserve} \texttt{uint32\_\allowbreak{}t}} & {初期値0xff00ff00} \\
-{40} & {8} & {\texttt{timeSec} \texttt{uint64\_\allowbreak{}t}} & {LogicFilterではepochからの秒} \\
-{48} & {8} & {\texttt{timeUSec} \texttt{uint64\_\allowbreak{}t}} & {LogicFilterではepochからの総$\mu$s。STFのtimeUSecとは意味が異なる} \\
-\hline\end{longtable}}
+\begin{table}[H]
+  \centering
+  \caption{Filter::v1::Header / 56 byte。}
+  \label{tab:format-html-6}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{p{0.1\linewidth}p{0.1\linewidth}p{0.29\linewidth}p{0.39\linewidth}}
+    \hline
+    offset [B] & size [B] & field / type & 内容 \\ \hline
+    {0} & {8} & {\texttt{magic} \texttt{uint64\_\allowbreak{}t}} & {} \\
+    {8} & {4} & {\texttt{length} \texttt{uint32\_\allowbreak{}t}} & {自分のヘッダを含むフレーム長 [byte]} \\
+    {12} & {2} & {\texttt{hLength} \texttt{uint16\_\allowbreak{}t}} & {ヘッダ長 [byte]} \\
+    {14} & {2} & {\texttt{type} \texttt{uint16\_\allowbreak{}t}} & {} \\
+    {16} & {4} & {\texttt{timeFrameId} \texttt{uint32\_\allowbreak{}t}} & {} \\
+    {20} & {4} & {\texttt{numTrigs} \texttt{uint32\_\allowbreak{}t}} & {LogicFilterでは全HBFのtrigger数の合計} \\
+    {24} & {4} & {\texttt{workerId} \texttt{uint32\_\allowbreak{}t}} & {} \\
+    {28} & {4} & {\texttt{numMessages} \texttt{uint32\_\allowbreak{}t}} & {LogicFilterでは1 + Trigger Timeブロック数} \\
+    {32} & {4} & {\texttt{elapseTime} \texttt{uint32\_\allowbreak{}t}} & {LogicFilterの処理経過時間 [$\mu$s]} \\
+    {36} & {4} & {\texttt{reserve} \texttt{uint32\_\allowbreak{}t}} & {初期値0xff00ff00} \\
+    {40} & {8} & {\texttt{timeSec} \texttt{uint64\_\allowbreak{}t}} & {LogicFilterではepochからの秒} \\
+    {48} & {8} & {\texttt{timeUSec} \texttt{uint64\_\allowbreak{}t}} & {LogicFilterではepochからの総$\mu$s。STFのtimeUSecとは意味が異なる} \\
+    \hline
+  \end{tabular}
+\end{table}
 
 図\ref{fig:format-svg-filter-bytes}に示す。
 \begin{figure}[htbp]
@@ -470,16 +500,22 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 \end{itemize}
 
 \FloatBarrier
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.1\linewidth}p{0.1\linewidth}p{0.29\linewidth}p{0.39\linewidth}}
-\caption{Filter::v1::TrgTimeHeader / 16 byte。}\label{tab:format-html-7}\\
-\hline
-offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
-\hline offset [B] & size [B] & field / type & 内容 \\ \hline\endhead
-{0} & {8} & {\texttt{magic} \texttt{uint64\_\allowbreak{}t}} & {} \\
-{8} & {4} & {\texttt{length} \texttt{uint32\_\allowbreak{}t}} & {自分のヘッダを含むフレーム長 [byte]} \\
-{12} & {2} & {\texttt{hLength} \texttt{uint16\_\allowbreak{}t}} & {ヘッダ長 [byte]} \\
-{14} & {2} & {\texttt{type} \texttt{uint16\_\allowbreak{}t}} & {} \\
-\hline\end{longtable}}
+\begin{table}[H]
+  \centering
+  \caption{Filter::v1::TrgTimeHeader / 16 byte。}
+  \label{tab:format-html-7}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{p{0.1\linewidth}p{0.1\linewidth}p{0.29\linewidth}p{0.39\linewidth}}
+    \hline
+    offset [B] & size [B] & field / type & 内容 \\ \hline
+    {0} & {8} & {\texttt{magic} \texttt{uint64\_\allowbreak{}t}} & {} \\
+    {8} & {4} & {\texttt{length} \texttt{uint32\_\allowbreak{}t}} & {自分のヘッダを含むフレーム長 [byte]} \\
+    {12} & {2} & {\texttt{hLength} \texttt{uint16\_\allowbreak{}t}} & {ヘッダ長 [byte]} \\
+    {14} & {2} & {\texttt{type} \texttt{uint16\_\allowbreak{}t}} & {} \\
+    \hline
+  \end{tabular}
+\end{table}
 
 図\ref{fig:format-svg-trigger-bytes}に示す。
 \begin{figure}[htbp]
@@ -501,14 +537,20 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 \end{itemize}
 
 \FloatBarrier
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.1\linewidth}p{0.1\linewidth}p{0.29\linewidth}p{0.39\linewidth}}
-\caption{Filter::v1::TrgTime / 8 byte。}\label{tab:format-html-10}\\
-\hline
-offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
-\hline offset [B] & size [B] & field / type & 内容 \\ \hline\endhead
-{0} & {4} & {\texttt{time} \texttt{uint32\_\allowbreak{}t}} & {trigger時刻。Slicerはtdc4nと比較する} \\
-{4} & {4} & {\texttt{type} \texttt{uint32\_\allowbreak{}t}} & {LogicFilterは0xaa000000を出力。little-endian末尾byteは0xaa} \\
-\hline\end{longtable}}
+\begin{table}[H]
+  \centering
+  \caption{Filter::v1::TrgTime / 8 byte。}
+  \label{tab:format-html-10}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{p{0.1\linewidth}p{0.1\linewidth}p{0.29\linewidth}p{0.39\linewidth}}
+    \hline
+    offset [B] & size [B] & field / type & 内容 \\ \hline
+    {0} & {4} & {\texttt{time} \texttt{uint32\_\allowbreak{}t}} & {trigger時刻。Slicerはtdc4nと比較する} \\
+    {4} & {4} & {\texttt{type} \texttt{uint32\_\allowbreak{}t}} & {LogicFilterは0xaa000000を出力。little-endian末尾byteは0xaa} \\
+    \hline
+  \end{tabular}
+\end{table}
 
 図\ref{fig:format-svg-trgtime-bytes}に示す。
 \begin{figure}[htbp]
@@ -530,21 +572,27 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 \end{itemize}
 
 \FloatBarrier
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.1\linewidth}p{0.1\linewidth}p{0.29\linewidth}p{0.39\linewidth}}
-\caption{FileSinkHeader::v1::Header / 304 byte。}\label{tab:format-html-8}\\
-\hline
-offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
-\hline offset [B] & size [B] & field / type & 内容 \\ \hline\endhead
-{0} & {8} & {\texttt{magic} \texttt{uint64\_\allowbreak{}t}} & {} \\
-{8} & {4} & {\texttt{length} \texttt{uint32\_\allowbreak{}t}} & {自分のヘッダを含むフレーム長 [byte]} \\
-{12} & {2} & {\texttt{hLength} \texttt{uint16\_\allowbreak{}t}} & {ヘッダ長 [byte]} \\
-{14} & {2} & {\texttt{type} \texttt{uint16\_\allowbreak{}t}} & {} \\
-{16} & {8} & {\texttt{fairMQDeviceType} \texttt{uint64\_\allowbreak{}t}} & {FileSinkのHeaderで99に設定} \\
-{24} & {8} & {\texttt{runNumber} \texttt{uint64\_\allowbreak{}t}} & {} \\
-{32} & {8} & {\texttt{startUnixtime} \texttt{time\_\allowbreak{}t}} & {run開始時刻。ここではtime\_t=8を仮定} \\
-{40} & {8} & {\texttt{stopUnixtime} \texttt{time\_\allowbreak{}t}} & {Headerでは0、Trailerでは終了時刻} \\
-{48} & {256} & {\texttt{comments} \texttt{char[256]}} & {runコメント} \\
-\hline\end{longtable}}
+\begin{table}[H]
+  \centering
+  \caption{FileSinkHeader::v1::Header / 304 byte。}
+  \label{tab:format-html-8}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{p{0.1\linewidth}p{0.1\linewidth}p{0.29\linewidth}p{0.39\linewidth}}
+    \hline
+    offset [B] & size [B] & field / type & 内容 \\ \hline
+    {0} & {8} & {\texttt{magic} \texttt{uint64\_\allowbreak{}t}} & {} \\
+    {8} & {4} & {\texttt{length} \texttt{uint32\_\allowbreak{}t}} & {自分のヘッダを含むフレーム長 [byte]} \\
+    {12} & {2} & {\texttt{hLength} \texttt{uint16\_\allowbreak{}t}} & {ヘッダ長 [byte]} \\
+    {14} & {2} & {\texttt{type} \texttt{uint16\_\allowbreak{}t}} & {} \\
+    {16} & {8} & {\texttt{fairMQDeviceType} \texttt{uint64\_\allowbreak{}t}} & {FileSinkのHeaderで99に設定} \\
+    {24} & {8} & {\texttt{runNumber} \texttt{uint64\_\allowbreak{}t}} & {} \\
+    {32} & {8} & {\texttt{startUnixtime} \texttt{time\_\allowbreak{}t}} & {run開始時刻。ここではtime\_t=8を仮定} \\
+    {40} & {8} & {\texttt{stopUnixtime} \texttt{time\_\allowbreak{}t}} & {Headerでは0、Trailerでは終了時刻} \\
+    {48} & {256} & {\texttt{comments} \texttt{char[256]}} & {runコメント} \\
+    \hline
+  \end{tabular}
+\end{table}
 
 図\ref{fig:format-svg-file-header-bytes}に示す。
 \begin{figure}[htbp]
@@ -572,21 +620,27 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 \end{itemize}
 
 \FloatBarrier
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.1\linewidth}p{0.1\linewidth}p{0.29\linewidth}p{0.39\linewidth}}
-\caption{FileSinkTrailer::v1::Trailer / 304 byte。}\label{tab:format-html-9}\\
-\hline
-offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
-\hline offset [B] & size [B] & field / type & 内容 \\ \hline\endhead
-{0} & {8} & {\texttt{magic} \texttt{uint64\_\allowbreak{}t}} & {} \\
-{8} & {4} & {\texttt{length} \texttt{uint32\_\allowbreak{}t}} & {自分のヘッダを含むフレーム長 [byte]} \\
-{12} & {2} & {\texttt{hLength} \texttt{uint16\_\allowbreak{}t}} & {ヘッダ長 [byte]} \\
-{14} & {2} & {\texttt{type} \texttt{uint16\_\allowbreak{}t}} & {} \\
-{16} & {8} & {\texttt{fairMQDeviceType} \texttt{uint64\_\allowbreak{}t}} & {FileSinkのHeaderで99に設定} \\
-{24} & {8} & {\texttt{runNumber} \texttt{uint64\_\allowbreak{}t}} & {} \\
-{32} & {8} & {\texttt{startUnixtime} \texttt{time\_\allowbreak{}t}} & {run開始時刻。ここではtime\_t=8を仮定} \\
-{40} & {8} & {\texttt{stopUnixtime} \texttt{time\_\allowbreak{}t}} & {Headerでは0、Trailerでは終了時刻} \\
-{48} & {256} & {\texttt{comments} \texttt{char[256]}} & {runコメント} \\
-\hline\end{longtable}}
+\begin{table}[H]
+  \centering
+  \caption{FileSinkTrailer::v1::Trailer / 304 byte。}
+  \label{tab:format-html-9}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{p{0.1\linewidth}p{0.1\linewidth}p{0.29\linewidth}p{0.39\linewidth}}
+    \hline
+    offset [B] & size [B] & field / type & 内容 \\ \hline
+    {0} & {8} & {\texttt{magic} \texttt{uint64\_\allowbreak{}t}} & {} \\
+    {8} & {4} & {\texttt{length} \texttt{uint32\_\allowbreak{}t}} & {自分のヘッダを含むフレーム長 [byte]} \\
+    {12} & {2} & {\texttt{hLength} \texttt{uint16\_\allowbreak{}t}} & {ヘッダ長 [byte]} \\
+    {14} & {2} & {\texttt{type} \texttt{uint16\_\allowbreak{}t}} & {} \\
+    {16} & {8} & {\texttt{fairMQDeviceType} \texttt{uint64\_\allowbreak{}t}} & {FileSinkのHeaderで99に設定} \\
+    {24} & {8} & {\texttt{runNumber} \texttt{uint64\_\allowbreak{}t}} & {} \\
+    {32} & {8} & {\texttt{startUnixtime} \texttt{time\_\allowbreak{}t}} & {run開始時刻。ここではtime\_t=8を仮定} \\
+    {40} & {8} & {\texttt{stopUnixtime} \texttt{time\_\allowbreak{}t}} & {Headerでは0、Trailerでは終了時刻} \\
+    {48} & {256} & {\texttt{comments} \texttt{char[256]}} & {runコメント} \\
+    \hline
+  \end{tabular}
+\end{table}
 
 図\ref{fig:format-svg-file-trailer-bytes}に示す。
 \begin{figure}[htbp]
@@ -636,21 +690,27 @@ $S$をTFに含まれる読み出し元の数、$D_{s,j}$を読み出し元$s$の
 制御ワードやMETA型の入力STFを含む場合は、それらのサイズを別途考慮する。
 
 \FloatBarrier
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.24\linewidth}p{0.31\linewidth}p{0.35\linewidth}}
-\caption{サイズと個数の関係。}\label{tab:format-html-15}\\
-\hline
-対象 & 非圧縮の実byte数 & 意味 \\ \hline\endfirsthead
-\hline 対象 & 非圧縮の実byte数 & 意味 \\ \hline\endhead
-{FEEのheartbeat区間} & {8D\textsubscript{s,j} + 16} & {DAQ words + HBD1/HBD2} \\
-{HBF} & {16 + 8D\textsubscript{s,j} + 16} & {HBF Headerを追加} \\
-{STF} & {48 + $\sum$\textsubscript{j} HBF\textsubscript{s,j}} & {単一ソースのHBF列} \\
-{TFBuilder出力TF} & {24 + $\sum$\textsubscript{s} STF\textsubscript{s}} & {複数ソースを集約} \\
-{LogicFilter追加部分} & {56 + $\sum$\textsubscript{j}(16 + 8n\textsubscript{j})} & {suppressionなしの場合の増分。実装のFilter.length値とは差がある} \\
-{SlicerのMETA TF\textsubscript{j}} & {24 + 56 + 16 + 8n\textsubscript{j} + 80S} & {80＝STF Header 48 + HBF Header 16 + HBD 16} \\
-{SlicerのSLICE TF} & {24 + 80S + 8$\sum$\textsubscript{s}D\textsuperscript{window}\textsubscript{s}} & {窓内hitとHBDを残す} \\
-{後段FilterのMETA TF} & {24 + 80S} & {Filter/Trigger情報を除去} \\
-{FileSink出力} & {304 + $\sum$(保存するTFの実長) + 304} & {非圧縮・通常終了時の論理構成} \\
-\hline\end{longtable}}
+\begin{table}[H]
+  \centering
+  \caption{サイズと個数の関係。}
+  \label{tab:format-html-15}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{p{0.24\linewidth}p{0.31\linewidth}p{0.35\linewidth}}
+    \hline
+    対象 & 非圧縮の実byte数 & 意味 \\ \hline
+    {FEEのheartbeat区間} & {8D\textsubscript{s,j} + 16} & {DAQ words + HBD1/HBD2} \\
+    {HBF} & {16 + 8D\textsubscript{s,j} + 16} & {HBF Headerを追加} \\
+    {STF} & {48 + $\sum$\textsubscript{j} HBF\textsubscript{s,j}} & {単一ソースのHBF列} \\
+    {TFBuilder出力TF} & {24 + $\sum$\textsubscript{s} STF\textsubscript{s}} & {複数ソースを集約} \\
+    {LogicFilter追加部分} & {56 + $\sum$\textsubscript{j}(16 + 8n\textsubscript{j})} & {suppressionなしの場合の増分。実装のFilter.length値とは差がある} \\
+    {SlicerのMETA TF\textsubscript{j}} & {24 + 56 + 16 + 8n\textsubscript{j} + 80S} & {80＝STF Header 48 + HBF Header 16 + HBD 16} \\
+    {SlicerのSLICE TF} & {24 + 80S + 8$\sum$\textsubscript{s}D\textsuperscript{window}\textsubscript{s}} & {窓内hitとHBDを残す} \\
+    {後段FilterのMETA TF} & {24 + 80S} & {Filter/Trigger情報を除去} \\
+    {FileSink出力} & {304 + $\sum$(保存するTFの実長) + 304} & {非圧縮・通常終了時の論理構成} \\
+    \hline
+  \end{tabular}
+\end{table}
 Slicerは不要な時間領域を除く一方、TF/STF/HBFのHeaderを複製し、重なる窓のhitも複製し得る。そのため、切り出し後の総データ量が必ず小さくなるとは限らない。trigger密度・窓幅・ソース数によって決まる。
 
 \FloatBarrier
@@ -659,19 +719,25 @@ Slicerは不要な時間領域を除く一方、TF/STF/HBFのHeaderを複製し�
 フィールドの値や解釈が処理段階によって異なる箇所を表\ref{tab:format-html-16}に示す。
 
 \FloatBarrier
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.20\linewidth}p{0.35\linewidth}p{0.35\linewidth}}
-\caption{処理段階によるフィールド値の違い。}\label{tab:format-html-16}\\
-\hline
-項目 & フィールドの設定 & データ解釈への影響 \\ \hline\endfirsthead
-\hline 項目 & フィールドの設定 & データ解釈への影響 \\ \hline\endhead
-{Filter.length} & {AddFilterMessageはlength計算でtriggerをsizeof(uint32\_t)＝4 Bとして数える。一方、出力とTrgTimeHeader.lengthは8 B/trigger。} & {非suppression時のFilter.length初期値は実長より4$\sum$n\textsubscript{j} B短くなる。TF全長は出力partサイズから再計算。SlicerのMETA生成ではFilter.lengthも再計算される。} \\
-{numMessages} & {STFBuilderはSTF Headerを除くpart数。LogicFilterのFilter Headerは自分を含むpart数。SlicerのSLICE STFは2に設定。META生成ではコピー元の値が残る。} & {\texttt{numMessages}が数える範囲はヘッダと処理段階に依存する。} \\
-{timeUSec} & {STFBuilderはgettimeofdayのtv\_usec、LogicFilterはepochからの総$\mu$s。} & {同名でも意味が違う。Filterの時刻をtimeSec + timeUSec/10$^6$として加算すると二重計上になる。} \\
-{Header内type} & {TFにframework状態フラグがある一方、Slicerと共通FilterはMETAと直接等値比較し、SlicerはMETA/SLICEで上書きする。} & {等値比較では、上位の状態ビットも含めた\texttt{type}全体が比較される。} \\
-{SLICEのHBF length更新} & {Slicerのhbfhidx位置をSubTimeFrame::Header*へcastしてlengthを書いている。} & {両ヘッダの\texttt{length}はオフセット8にあるため、この書き込みはHBFの\texttt{length}を更新する。} \\
-{再出力時のlength} & {共通Filterが明示的に再計算するのはTF.length。STF/HBF Headerはコピーする。} & {派生クラスがHBFの長さを変える場合は、対応するSTFとHBFの\texttt{length}も更新する必要がある。} \\
-{FileSink Header/Trailer} & {time\_tを含む。HeaderとTrailerは同じフィールド構成だが値は異なる。} & {示した304 byteの配置は、\texttt{time\_t}のサイズとフィールドのアラインメントに依存する。} \\
-\hline\end{longtable}}
+\begin{table}[H]
+  \centering
+  \caption{処理段階によるフィールド値の違い。}
+  \label{tab:format-html-16}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{p{0.20\linewidth}p{0.35\linewidth}p{0.35\linewidth}}
+    \hline
+    項目 & フィールドの設定 & データ解釈への影響 \\ \hline
+    {Filter.length} & {AddFilterMessageはlength計算でtriggerをsizeof(uint32\_t)＝4 Bとして数える。一方、出力とTrgTimeHeader.lengthは8 B/trigger。} & {非suppression時のFilter.length初期値は実長より4$\sum$n\textsubscript{j} B短くなる。TF全長は出力partサイズから再計算。SlicerのMETA生成ではFilter.lengthも再計算される。} \\
+    {numMessages} & {STFBuilderはSTF Headerを除くpart数。LogicFilterのFilter Headerは自分を含むpart数。SlicerのSLICE STFは2に設定。META生成ではコピー元の値が残る。} & {\texttt{numMessages}が数える範囲はヘッダと処理段階に依存する。} \\
+    {timeUSec} & {STFBuilderはgettimeofdayのtv\_usec、LogicFilterはepochからの総$\mu$s。} & {同名でも意味が違う。Filterの時刻をtimeSec + timeUSec/10$^6$として加算すると二重計上になる。} \\
+    {Header内type} & {TFにframework状態フラグがある一方、Slicerと共通FilterはMETAと直接等値比較し、SlicerはMETA/SLICEで上書きする。} & {等値比較では、上位の状態ビットも含めた\texttt{type}全体が比較される。} \\
+    {SLICEのHBF length更新} & {Slicerのhbfhidx位置をSubTimeFrame::Header*へcastしてlengthを書いている。} & {両ヘッダの\texttt{length}はオフセット8にあるため、この書き込みはHBFの\texttt{length}を更新する。} \\
+    {再出力時のlength} & {共通Filterが明示的に再計算するのはTF.length。STF/HBF Headerはコピーする。} & {派生クラスがHBFの長さを変える場合は、対応するSTFとHBFの\texttt{length}も更新する必要がある。} \\
+    {FileSink Header/Trailer} & {time\_tを含む。HeaderとTrailerは同じフィールド構成だが値は異なる。} & {示した304 byteの配置は、\texttt{time\_t}のサイズとフィールドのアラインメントに依存する。} \\
+    \hline
+  \end{tabular}
+\end{table}
 
 % \FloatBarrier
 % \subsection{参照箇所}
