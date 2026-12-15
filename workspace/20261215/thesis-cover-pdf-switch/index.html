@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>表紙PDFへの切り替え</title>
+<h1>表紙PDFへの切り替え</h1>
+<p>2026年12月15日</p>
+<p>既定ではLaTeXの表紙を使う。Wordから <code>docs/cover/cover_M-thesis.pdf</code> に出力し、<code>src/main.tex</code> の <code>\pdfcovertrue</code> のコメントを外すと、PDFの先頭ページを表紙として差し込む。概要以降のページ番号はLaTeX表紙の場合と同じく1から始める。</p>
+<p>切り替え箇所、PDFの参照パス、ページ番号の処理をソースで確認した。表紙PDFと論文PDFは生成していない。</p>
+</html>

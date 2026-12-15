@@ -25,6 +25,7 @@
   showstringspaces=false
 }
 \usepackage{amsmath,latexsym,mathtools,bm,ulem,tikz,circuitikz,graphicx}
+\usepackage{pdfpages}
 \usepackage{times}
 \usepackage[subrefformat=parens]{subcaption}
 \usepackage{here}
@@ -147,12 +148,21 @@
 \newif\ifnotationnotes
 \notationnotesfalse
 
+% Wordの表紙を docs/cover/cover_M-thesis.pdf に出力し、次の行を有効にすると差し替わる。
+\newif\ifpdfcover
+% \pdfcovertrue
+
 \begin{document}
 \hypersetup{pageanchor=false}
 \ifnotationnotes
   \subfile{subfiles/01-notation-notes.tex}
   \clearpage
 \fi
+\ifpdfcover
+  \includepdf[pages=1,pagecommand={\thispagestyle{empty}}]{../docs/cover/cover_M-thesis.pdf}
+  % titlepage環境と同様、次のページを1から始める。
+  \setcounter{page}{1}
+\else
 % 表紙の内容と配置は docs/cover/cover_M-thesis.docx に基づく。
 \begin{titlepage}
   \vspace*{6mm}
@@ -178,6 +188,7 @@
     大阪大学大学院理学研究科\par}
   \vspace*{22mm}
 \end{titlepage}
+\fi
 \hypersetup{pageanchor=true}
 % 概要
 \subfile{subfiles/02-abstract.tex}
