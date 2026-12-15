@@ -15,13 +15,13 @@
         "-r",
         "%WORKSPACE_FOLDER%/.latexmkrc",
         "-synctex=1",
-        "-outdir=%OUTDIR%",
         "%DOC%"
       ]
     }
   ],
   "latex-workshop.latex.recipe.default": "first",
   "latex-workshop.latex.outDir": "%WORKSPACE_FOLDER%/out",
+  "latex-workshop.latex.auxDir": "%WORKSPACE_FOLDER%/build/latexmk",
   "latex-workshop.latex.autoBuild.run": "never",
   "latex-workshop.latex.autoClean.run": "onSucceeded",
   "latex-workshop.latex.clean.method": "glob",
