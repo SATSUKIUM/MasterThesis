@@ -100,25 +100,27 @@ High Level Filterの共通処理\texttt{FilterTimeFrameSliceABC}は、Slicerの�
 METAは常に保持し、SLICEは\texttt{ProcessSlice}の判定に従って保持する。
 保持したレコードを再び連続バッファに書き出す際には、METAのFilter HeaderとTrigger Timeブロックを除き、TFの\texttt{length}を再計算する。
 
-図\ref{fig:format-svg-07-filter-input}と図\ref{fig:format-svg-07-filter-output}は、入力に含まれる三つのSLICEのうち一つが選別条件を満たさない場合の例である。
-出力図の半透明・破線は選別で除かれた位置を示す。対象コミットの雛形\texttt{FilterTimeFrameSliceBySomething}では、\texttt{ProcessSlice}が常に真を返すため、SLICEはすべて保持される。
+図\ref{fig:format-svg-07-filter}は、入力に含まれる三つのSLICEのうち一つが選別条件を満たさない場合の例である。
+対象コミットの雛形\texttt{FilterTimeFrameSliceBySomething}では、\texttt{ProcessSlice}が常に真を返すため、SLICEはすべて保持される。
 
 \begin{figure}[htbp]
   \centering
-  \begin{minipage}[t]{0.49\linewidth}
+  \begin{subfigure}[t]{0.49\linewidth}
     \centering
     \vspace{0pt}
     \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.85\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/07-filter-input.pdf}}}
-    \caption{入力：3個のSLICE。High Level Filterによる選別前の構造。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}
+    \caption{選別前。入力に3個のSLICEが含まれる。}
     \label{fig:format-svg-07-filter-input}
-  \end{minipage}\hfill
-  \begin{minipage}[t]{0.49\linewidth}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\linewidth}
     \centering
     \vspace{0pt}
     \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.85\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/07-filter-output.pdf}}}
-    \caption{選別例：SLICE \#1を除去。半透明・破線は選別時に除かれた要素の位置を示す。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}
+    \caption{選別後。SLICE \#1を除去する。半透明・破線は除去された要素の位置を示す。}
     \label{fig:format-svg-07-filter-output}
-  \end{minipage}
+  \end{subfigure}
+  \caption{High Level FilterによるSLICE選別の前後でのデータ構造。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}
+  \label{fig:format-svg-07-filter}
 \end{figure}
 
 \subsubsection{FileSink}
