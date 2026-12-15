@@ -182,11 +182,10 @@ TDC64H\_V3とTDC64L\_V3では、ヒット1件を64 bit（8 byte）のDAQ wordで
 \end{figure}
 \FloatBarrier
 
-\subsubsection{TDC64L\_V3 / hit}
-低分解能型のTDC64L\_V3（\texttt{femType}=6）では、TOTとTDC値はともに1カウントが1~nsに相当する\cite{spadi:amaneq-strlrtdc}。
-\texttt{UnpackTdc.h}では、\texttt{tdc4n = TDC >> 2}として4~ns刻みの時刻値を得る。
-
-図\ref{fig:format-svg-lr-v3-bits}に示す。
+\subsubsection{データ構造 TDC64L\_V3}
+\texttt{TDC64L\_V3}
+% （\texttt{femType}=6）
+のデータ構造を図\ref{fig:format-svg-lr-v3-bits}に示す。TOT（Time over Threshold）とTDC値は、ともに1カウントが1~nsに相当する\cite{spadi:amaneq-strlrtdc}。
 \begin{figure}[htbp]
   \centering
   \daqwordbitlayout{
@@ -196,7 +195,7 @@ TDC64H\_V3とTDC64L\_V3では、ヒット1件を64 bit（8 byte）のDAQ wordで
     \multicolumn{19}{c|}{TDC} &
     \multicolumn{15}{c|}{Zero padding}
   }
-  \caption{TDC64L\_V3のヒットワードのビット配置。}
+  \caption{LR-TDCのDAQワードのビット配置。}
   \label{fig:format-svg-lr-v3-bits}
 \end{figure}
 \FloatBarrier
