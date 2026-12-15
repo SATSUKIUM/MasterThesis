@@ -234,19 +234,21 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
   \begingroup
   \small
   \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{|*{8}{c|}l|}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{|l|*{8}{c|}l|}
     \hline
-    Byte~0 & Byte~1 & Byte~2 & Byte~3 & Byte~4 & Byte~5 & Byte~6 & Byte~7 & Contents \\
+    magic [hex] & Byte~0 & Byte~1 & Byte~2 & Byte~3 & Byte~4 & Byte~5 & Byte~6 & Byte~7 & Contents \\
     \hline
-    \texttt{'T'} & \texttt{'I'} & \texttt{'M'} & \texttt{'E'} & \texttt{'F'} & \texttt{'R'} & \texttt{'M'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"TIMEFRM\textbackslash{}0"} \\
-    \texttt{'S'} & \texttt{'U'} & \texttt{'B'} & \texttt{'T'} & \texttt{'I'} & \texttt{'M'} & \texttt{'E'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"SUBTIME\textbackslash{}0"} \\
-    \texttt{'H'} & \texttt{'R'} & \texttt{'T'} & \texttt{'B'} & \texttt{'E'} & \texttt{'A'} & \texttt{'T'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"HRTBEAT\textbackslash{}0"} \\
-    \texttt{'F'} & \texttt{'L'} & \texttt{'T'} & \texttt{'L'} & \texttt{'O'} & \texttt{'G'} & \texttt{'I'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"FLTLOGI\textbackslash{}0"} \\
-    \texttt{'T'} & \texttt{'R'} & \texttt{'G'} & \texttt{'T'} & \texttt{'I'} & \texttt{'M'} & \texttt{'E'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"TRGTIME\textbackslash{}0"} \\
-    \texttt{'F'} & \texttt{'I'} & \texttt{'L'} & \texttt{'E'} & \texttt{'S'} & \texttt{'N'} & \texttt{'K'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"FILESNK\textbackslash{}0"} \\
-    \texttt{'F'} & \texttt{'I'} & \texttt{'L'} & \texttt{'E'} & \texttt{'T'} & \texttt{'R'} & \texttt{'L'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"FILETRL\textbackslash{}0"} \\
+    \texttt{0x004d5246454d4954} & \texttt{'T'} & \texttt{'I'} & \texttt{'M'} & \texttt{'E'} & \texttt{'F'} & \texttt{'R'} & \texttt{'M'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"TIMEFRM\textbackslash{}0"} \\
+    \texttt{0x00454d4954425553} & \texttt{'S'} & \texttt{'U'} & \texttt{'B'} & \texttt{'T'} & \texttt{'I'} & \texttt{'M'} & \texttt{'E'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"SUBTIME\textbackslash{}0"} \\
+    \texttt{0x0054414542545248} & \texttt{'H'} & \texttt{'R'} & \texttt{'T'} & \texttt{'B'} & \texttt{'E'} & \texttt{'A'} & \texttt{'T'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"HRTBEAT\textbackslash{}0"} \\
+    \texttt{0x0049474f4c544c46} & \texttt{'F'} & \texttt{'L'} & \texttt{'T'} & \texttt{'L'} & \texttt{'O'} & \texttt{'G'} & \texttt{'I'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"FLTLOGI\textbackslash{}0"} \\
+    \texttt{0x00454d4954475254} & \texttt{'T'} & \texttt{'R'} & \texttt{'G'} & \texttt{'T'} & \texttt{'I'} & \texttt{'M'} & \texttt{'E'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"TRGTIME\textbackslash{}0"} \\
+    \texttt{0x004b4e53454c4946} & \texttt{'F'} & \texttt{'I'} & \texttt{'L'} & \texttt{'E'} & \texttt{'S'} & \texttt{'N'} & \texttt{'K'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"FILESNK\textbackslash{}0"} \\
+    \texttt{0x004c5254454c4946} & \texttt{'F'} & \texttt{'I'} & \texttt{'L'} & \texttt{'E'} & \texttt{'T'} & \texttt{'R'} & \texttt{'L'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"FILETRL\textbackslash{}0"} \\
     \hline
-  \end{tabular}
+  \end{tabular}%
+  }
   \endgroup
   \caption{ヘッダのmagicをリトルエンディアンで格納したときのバイト配置。}
   \label{fig:format-magic-bytes}
