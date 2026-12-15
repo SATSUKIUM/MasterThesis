@@ -143,11 +143,6 @@
 % 図のパスは章を単独コンパイルする場合にも対応する。
 \graphicspath{{\subfix{../figure/}}}
 
-\title{\large{修士論文}\\J-PARC チャームバリオン分光実験のためのリアルタイム事象識別
-プロセスの開発と評価}
-\author{大阪大学大学院 理学研究科 物理学専攻\\加島 駿一}
-\date{\today}
-
 % 執筆用の表記統一メモ。提出時は false に変更する。
 \newif\ifnotationnotes
 \notationnotesfalse
@@ -158,7 +153,31 @@
   \subfile{subfiles/01-notation-notes.tex}
   \clearpage
 \fi
-\maketitle
+% 表紙の内容と配置は docs/cover/cover_M-thesis.docx に基づく。
+\begin{titlepage}
+  \vspace*{6mm}
+  {\centering\fontsize{36pt}{44pt}\selectfont
+    修　士　論　文\par}
+
+  \vspace{14mm}
+  {\raggedright\fontsize{16pt}{24pt}\selectfont
+    J-PARC チャームバリオン分光実験のためのリアルタイム\par
+    事象識別プロセスの開発と評価\par}
+
+  \vfill
+  {\raggedleft\fontsize{16pt}{24pt}\selectfont
+    令和\hspace{2zw}9年\hspace{2zw}1月\hspace{2zw}26日\par
+    \vspace{8mm}
+    \begin{tabular}{@{}l@{\hspace{2zw}}l@{}}
+      専攻名 & 物理学専攻 \\
+      氏\hspace{1zw}名 & 加島 駿一
+    \end{tabular}\hspace*{5zw}\par}
+
+  \vspace{12mm}
+  {\centering\fontsize{24pt}{32pt}\selectfont
+    大阪大学大学院理学研究科\par}
+  \vspace*{22mm}
+\end{titlepage}
 \hypersetup{pageanchor=true}
 % 概要
 \subfile{subfiles/02-abstract.tex}
