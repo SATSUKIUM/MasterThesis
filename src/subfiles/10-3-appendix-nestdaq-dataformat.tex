@@ -135,12 +135,21 @@ HeaderとTrailerのフィールド配置は共通で、\texttt{time\_t}が8 byte
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.95\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/08-filesink.pdf}}}
 \caption{FileSinkの出力。元のTFに含まれるハートビート区間ごとに一つのMETAが保存される。太字は前段から追加・変更された要素を示す。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}\label{fig:format-svg-08-filesink}\end{figure}
 
+
 \FloatBarrier
 \subsection{DAQ wordとHeartbeat Delimiter}
 \label{sec:format-html-words}
+ここではフロントエンドの出力が何を含むかを示すためにDAQ wordとHeartbeat Delimiterの内余について説明する。
 
+現行の連続読み出し式TDCモジュール2種類のデータ構造を次に示す。高分解能TDCであるStr-HRTDCと低分解能TDCであるStr-LRTDCのデータ構造について述べる。
 
-TDC64H\_V3とTDC64L\_V3では、ヒット1件を64 bit（8 byte）のDAQ wordで表す。ヒットを識別する\texttt{type}は上位6 bit（[63:58]）にあり、値は\texttt{0x0b}である。ハートビート区間の末尾にあるHBDは2ワードで構成される。図の上段にビット番号を左から63、62、…、0の順に並べ、下段に各フィールドが占める範囲を示す。
+ヒット1件は64 bit（8 byte）のDAQ wordで表される。これらの解釈は名前空間\texttt{TDC64H\_V3}と\texttt{TDC64L\_V3}に定義されている。ヒットであると識別するためのフィールド \texttt{type}は上位6 bit（[63:58]）にあり、値は\texttt{0x0b}である。
+
+ハートビート区間の末尾にあるHBDは2ワードで構成される。
+
+続いてそれぞれのデータ構造の内容を整理する。
+
+% 図の上段にビット番号を左から63、62、…、0の順に並べ、下段に各フィールドが占める範囲を示す。
 
 % The four word diagrams share the same 64 bit columns.
 \newcommand{\daqwordbitlayout}[1]{%
@@ -164,11 +173,10 @@ TDC64H\_V3とTDC64L\_V3では、ヒット1件を64 bit（8 byte）のDAQ wordで
   \endgroup
 }
 
-\subsubsection{TDC64H\_V3 / hit}
-高分解能型のTDC64H\_V3（\texttt{femType}=5）では、TOT（Time over Threshold、信号がしきい値を超えている時間）とTDC値（ハートビート区間内のヒット時刻）は、ともに1カウントが$1/1024$~ns（約$0.98$~ps）に相当する\cite{spadi:amaneq-strhrtdc}。
-\texttt{UnpackTdc.h}では、\texttt{tdc4n = TDC >> 12}として4~ns刻みの時刻値を得る。
-
-図\ref{fig:format-svg-hr-v3-bits}に示す。
+\subsubsection{データ構造 高分解能TDC DAQワード}
+\texttt{TDC64H\_V3}
+% （\texttt{femType}=5）
+のデータ構造を図\ref{fig:format-svg-hr-v3-bits}に示す。TOT（Time over Threshold）とTDC値はともに1カウントが$1/1024$~nsに相当する\cite{spadi:amaneq-strhrtdc}。
 \begin{figure}[htbp]
   \centering
   \daqwordbitlayout{
@@ -177,7 +185,7 @@ TDC64H\_V3とTDC64L\_V3では、ヒット1件を64 bit（8 byte）のDAQ wordで
     \multicolumn{22}{c|}{TOT} &
     \multicolumn{29}{c|}{TDC}
   }
-  \caption{TDC64H\_V3のヒットワードのビット配置。}
+  \caption{HR-TDCのDAQワードのビット配置。}
   \label{fig:format-svg-hr-v3-bits}
 \end{figure}
 \FloatBarrier
