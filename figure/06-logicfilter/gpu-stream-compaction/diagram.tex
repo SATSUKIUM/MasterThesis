@@ -15,8 +15,8 @@
   \node[row label] at (-0.34,-0.60) {LUT評価値};
   \node[operation,text=edgeDetectionColor] at (-0.34,-1.25) {rising edge検出};
   \node[row label] at (-0.34,-1.85) {立ち上がりフラグ};
-  \node[operation,text=exclusiveSumColor] at (-0.34,-2.40) {exclusive sum（全ビン）};
-  \node[row label] at (-0.34,-2.95) {排他的累積和};
+  \node[operation,text=exclusiveSumColor] at (-0.34,-2.63) {exclusive sum（全ビン）};
+  \node[row label] at (-0.34,-3.40) {排他的累積和};
 
   \foreach \lutValue/\flagValue/\prefixCount [count=\bin from 0] in {
     1/0/0,0/0/0,1/1/0,1/0/1,0/0/1,0/0/1,1/1/1,1/0/2,0/0/2,0/0/2,
@@ -31,10 +31,14 @@
     \node[input cell] at ({0.38*\bin},0) {\bin};
     \node[cell] (lut-\bin) at ({0.38*\bin},-0.60) {\lutValue};
     \node[input cell] (flag-\bin) at ({0.38*\bin},-1.85) {\flagValue};
-    \node[input cell] (prefix-\bin) at ({0.38*\bin},-2.95) {\prefixCount};
+    \node[input cell] (prefix-\bin) at ({0.38*\bin},-3.40) {\prefixCount};
   }
 
-  \node[operation] at (1.40,-4.25) {フラグが1なら、累積和を\\添字として、元のビン番号を\\出力配列に書き込む};
+  \draw[connector,draw=exclusiveSumColor] (-0.19,-2.20) -- (-0.19,-2.35) -- (11.21,-2.35) -- (11.21,-2.20);
+  \draw[connector,draw=exclusiveSumColor] (-0.19,-3.05) -- (-0.19,-2.90) -- (11.21,-2.90) -- (11.21,-3.05);
+  \draw[mapping,draw=exclusiveSumColor] (5.51,-2.35) -- (5.51,-2.90);
+
+  \node[operation] at (1.40,-4.55) {フラグが1なら、累積和を\\添字として、元のビン番号を\\出力配列に書き込む};
   \node[row label] at (2.95,-5.60) {出力配列の添字};
   \node[row label] at (2.95,-6.20) {出力配列の値（ビン番号）};
   \foreach \sourceBin [count=\destination from 0] in {2,6,10,16,23,27} {
@@ -44,7 +48,6 @@
     \node[output cell] at ({3.50+0.78*\destination},-6.20) {\sourceBin};
     \draw[connector,draw=edgeDetectionColor] (lut-\previousBin.south) |- (edge-\sourceBin);
     \draw[mapping,draw=edgeDetectionColor] (lut-\sourceBin.south) -- (flag-\sourceBin.north);
-    \draw[mapping,draw=exclusiveSumColor] (flag-\sourceBin.south) -- (prefix-\sourceBin.north);
     \draw[mapping] (prefix-\sourceBin.south) -- (out-\destination.north);
   }
 \end{tikzpicture}%
