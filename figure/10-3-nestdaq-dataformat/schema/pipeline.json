@@ -1397,7 +1397,7 @@
     "caption": "入力順にTF列を書き、ファイル先頭と末尾へ304 byteのFileSink Header/Trailerを付ける。図は非圧縮の論理byte列。",
     "nodes": [
       {
-        "label": "File / uncompressed logical byte stream",
+        "label": "File",
         "kind": "file",
         "children": [
           {
