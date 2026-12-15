@@ -970,7 +970,7 @@
                     "role": "concept"
                   },
                   {
-                    "label": "SLICE record 0",
+                    "label": "SLICE #0",
                     "kind": "tf",
                     "children": [
                       {
@@ -1021,7 +1021,7 @@
                     "role": "concept"
                   },
                   {
-                    "label": "SLICE record 1",
+                    "label": "SLICE #1",
                     "kind": "tf",
                     "children": [
                       {
@@ -1072,7 +1072,7 @@
                     "role": "concept"
                   },
                   {
-                    "label": "SLICE record 2",
+                    "label": "SLICE #2",
                     "kind": "tf",
                     "children": [
                       {
@@ -1222,7 +1222,7 @@
                     "role": "concept"
                   },
                   {
-                    "label": "SLICE record 0",
+                    "label": "SLICE #0",
                     "kind": "tf",
                     "children": [
                       {
@@ -1327,7 +1327,7 @@
                     "changed": true
                   },
                   {
-                    "label": "SLICE record 2",
+                    "label": "SLICE #2",
                     "kind": "tf",
                     "children": [
                       {
