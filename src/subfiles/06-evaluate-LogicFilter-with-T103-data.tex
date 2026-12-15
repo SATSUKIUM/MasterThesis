@@ -372,7 +372,7 @@ LogicFilterはTimeFrame（TF）を受信し、各フロントエンド（FEE）�
 
 実装Cでは、DAQワード列をLogicFilterの受信バッファからGPU上の連続したバッファのFEEと時間区間の組に対応する所定の位置へ\texttt{cudaMemcpyAsync()}でHBFごとに個別に転送する。
 
-入力転送方式の比較に用いた構成では、39台のFEEと4ハートビート区間分に対応するワード列を1~TFあたり156回に分けて転送した。ホストは各ワード列について、転送先の先頭位置とワード数, フロントエンドのIDとTDC形式, 担当する最初のCUDAブロックの番号, バッチ内の時間区間の番号をdescriptorに記録し、descriptorの配列もGPUへ転送する。
+ホストは各ワード列について、転送先の先頭位置とワード数, フロントエンドのIDとTDC形式, 担当する最初のCUDAブロックの番号, バッチ内のハートビート時間区間の番号をdescriptorに記録し、descriptorの配列もGPUへ転送する。
 
 \begin{writingmemo}[実装Cで集めるHBFとH2D転送の内容]
   \begin{itemize}
@@ -400,13 +400,12 @@ LogicFilterはTimeFrame（TF）を受信し、各フロントエンド（FEE）�
   \end{itemize}
 \end{writingmemo}
 
-% \end{document}
-% 以下はまだ書きかけ
-
 \subsubsubsection{GPUでの並列Mark処理のアルゴリズム}
-図\ref{fig:logicfilter-gpu-mark-flowchart}にMarkの処理を示す。各スレッドはCUDAブロック番号から担当するワード列のdescriptorを探し、そのブロックのワード列内での位置とブロック内のスレッド番号から担当するDAQワードを求める。実装Cでは1ブロックあたり256スレッドで起動し、各スレッドが最大1ワードを処理する。
+DAQワード単位で並列でMark処理を行うアルゴリズムをCUDAで実装した。そのアルゴリズムは次の通りである。
 
-ワードがヒットデータであれば、チャンネル番号とヒット時刻を取り出し、チャンネルマップから所属グループ、時刻補正量、判定窓の幅を求める。補正後のヒット時刻に対応する範囲のビンについて、ANDサブグループに属するヒットはSubTimeRegionの対応ビットを落とし、それ以外はTimeRegionの対応ビットを立てる。複数のスレッドが同じビンを更新する場合は、アトミックなビット演算で各更新を反映する。
+図\ref{fig:logicfilter-gpu-mark-flowchart}に並列のMark処理を示す。各スレッドはCUDAブロック番号から担当するワード列に対応するdescriptorを取得し、そのブロックのワード列内での先頭位置とブロック内のスレッド番号から担当するDAQワードを求める。実装Cでは1ブロックあたり256スレッドで起動し、各スレッドが1ワードを処理する。
+
+ワードがヒットデータであれば、ワードからチャンネル番号とヒット時刻を取り出し、チャンネルマップから所属グループ、時刻オフセット、コインシデンス窓の幅を取得する。オフセット補正後のヒット時刻$\pm$コインシデンス窓幅にあるビンについて、ANDサブグループに属する検出器のヒットはSubTimeRegionの対応ビットを落とし、それ以外はTimeRegionの対応ビットを立てる。複数のスレッドが同じビンを更新することがありえるのでアトミックなビット演算で更新を行う。
 
 \begin{figure}[htbp]
   \centering
@@ -416,7 +415,7 @@ LogicFilterはTimeFrame（TF）を受信し、各フロントエンド（FEE）�
 \end{figure}
 
 \subsubsubsection{GPUでの並列Scanのアルゴリズム}
-Scan SubTimeRegionとScan TimeRegionでは、それぞれの段階の中で時間ビンを並列に処理する。実行順序は同じCUDAストリームで保証される。Markの完了後にScan SubTimeRegionを実行し、TimeRegionへの反映がすべて完了してからScan TimeRegionを実行する（図\ref{fig:logicfilter-gpu-scan-flowchart}）。
+Scan SubTimeRegionとScan TimeRegionでは、それぞれの段階の中で時間ビンを並列に処理する。Scan SubTimeRegionとScan TimeRegionの実行順序はCUDAストリームによって保証される。Markの完了後にScan SubTimeRegionを実行し、TimeRegionへの反映がすべて完了してからScan TimeRegionを実行する（図\ref{fig:logicfilter-gpu-scan-flowchart}）。
 
 Scan SubTimeRegionでは、ハートビート区間、ANDサブグループ、時間ビンの組ごとにスレッドを割り当てる。SubTimeRegionのビンの値が0ならAND条件が成立しているため、対応するTimeRegionのビンのビットをアトミックな論理和で立てる。Scan TimeRegionでは、各スレッドが同じハートビート区間の現在のビンと直前のビンをLUTで判定し、不成立から成立に変わったビンにフラグを立てる。区間の先頭ビンは直前の区間との比較を行わず、フラグを0とする。
 
