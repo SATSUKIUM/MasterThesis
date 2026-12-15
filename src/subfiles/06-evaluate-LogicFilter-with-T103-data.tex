@@ -453,32 +453,34 @@ Scan TimeRegionの出力である立ち上がりフラグの配列を、その�
 
 そこで、フラグが1のビン番号だけをGPU上で時刻順に詰めた配列を作り、その件数と配列をホストに転送することにした。このように条件を満たす要素だけを隙間なく並べる処理をStream Compactionと呼ぶ\cite{harris:stream-compaction}。まず、CUBの\texttt{DeviceScan::ExclusiveSum}でフラグ列の排他的累積和を求める。各ビンで得られる値は、そのビンより前にフラグが1となったビンの個数を表す。フラグが1のビンに対応するスレッドは、この値を出力配列の添字として、自身のビン番号を書き込む。
 
-表\ref{tab:logicfilter-gpu-stream-compaction}では、図\ref{fig:logicfilter-gpu-scan-bits}の先頭9ビンの例を30ビンに広げた。上段でフラグが1となるビンは3つあるため、下段の最初のビン15で排他的累積和は3となる。下段で最初にフラグが1となるビン16は、出力配列の添字3に書き込まれる。
+表\ref{tab:logicfilter-gpu-stream-compaction}では、図\ref{fig:logicfilter-gpu-scan-bits}の例を30ビンに広げた。例えば、ビン16より前にフラグが1のビンが3つあるため、ビン16の排他的累積和は3であり、出力配列の添字3にビン番号16を書き込む。
 
 \begin{table}[H]
   \centering
-  \caption{30ビンに対するStream Compactionの例。上段のビン0〜14に下段のビン15〜29が続く。}
+  \caption{30ビンに対するStream Compactionの例。}
   \label{tab:logicfilter-gpu-stream-compaction}
-  \small
-  \setlength{\tabcolsep}{4pt}
-  \renewcommand{\arraystretch}{1.25}
-  \begin{tabular}{l|*{15}{c}}
-    時間ビン & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 \\
+  \scriptsize
+  \setlength{\tabcolsep}{2.2pt}
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{l|*{30}{c}}
+    時間ビン & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 & 15 & 16 & 17 & 18 & 19 & 20 & 21 & 22 & 23 & 24 & 25 & 26 & 27 & 28 & 29 \\
     \hline
-    立ち上がりフラグ & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 \\
-    排他的累積和 & 0 & 0 & 0 & 1 & 1 & 1 & 1 & 2 & 2 & 2 & 2 & 3 & 3 & 3 & 3 \\
-    出力配列の添字 & -- & -- & \textbf{0} & -- & -- & -- & \textbf{1} & -- & -- & -- & \textbf{2} & -- & -- & -- & -- \\
-    \hline
-    \noalign{\vskip 0.8ex}
-    時間ビン & 15 & 16 & 17 & 18 & 19 & 20 & 21 & 22 & 23 & 24 & 25 & 26 & 27 & 28 & 29 \\
-    \hline
-    立ち上がりフラグ & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 0 \\
-    排他的累積和 & 3 & 3 & 4 & 4 & 4 & 4 & 4 & 4 & 4 & 5 & 5 & 5 & 5 & 6 & 6 \\
-    出力配列の添字 & -- & \textbf{3} & -- & -- & -- & -- & -- & -- & \textbf{4} & -- & -- & -- & \textbf{5} & -- & -- \\
+    立ち上がりフラグ & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 0 \\
+    排他的累積和 & 0 & 0 & 0 & 1 & 1 & 1 & 1 & 2 & 2 & 2 & 2 & 3 & 3 & 3 & 3 & 3 & 3 & 4 & 4 & 4 & 4 & 4 & 4 & 4 & 5 & 5 & 5 & 5 & 6 & 6 \\
+    出力配列の添字 & -- & -- & \textbf{0} & -- & -- & -- & \textbf{1} & -- & -- & -- & \textbf{2} & -- & -- & -- & -- & -- & \textbf{3} & -- & -- & -- & -- & -- & -- & \textbf{4} & -- & -- & -- & \textbf{5} & -- & -- \\
     \hline
   \end{tabular}\par\smallskip
   出力配列 $[2, 6, 10, 16, 23, 27]$\qquad 成立件数 6
 \end{table}
+
+図\ref{fig:logicfilter-gpu-stream-compaction}に、フラグと排他的累積和から書き込み先を決める様子を示す。フラグが1の列では、下向きの矢印をたどると、排他的累積和の値と同じ添字の出力要素に元の時間ビン番号が入る。
+
+\begin{figure}[htbp]
+  \centering
+  \input{\subfix{../../figure/06-logicfilter/gpu-stream-compaction/diagram.tex}}
+  \caption{Stream Compactionにおける入力ビンから出力要素への対応。フラグが1の6ビンについて、排他的累積和を出力先の添字として用い、元のビン番号を時刻順に格納する。}
+  \label{fig:logicfilter-gpu-stream-compaction}
+\end{figure}
 
 GPUは、最後のビンの排他的累積和にそのビン自身のフラグを加え、バッチ全体の成立件数を求める。ホストは同期コピー（\texttt{cudaMemcpy}）でまず件数を受け取り、1件以上の場合に限り、その件数分のビン番号を同じ方法で受け取る。受け取ったビン番号を1ハートビート区間あたりのビン数で割り、商からバッチ内の区間番号を、余りから区間内の時刻を求める。この時刻を後段でイベントパケットを切り出す基準として出力する。
 

@@ -1,0 +1,37 @@
+% 本文の30ビンの例と同じフラグから、成立したビンの出力先を示す。
+\begin{tikzpicture}[
+  font=\scriptsize,
+  cell/.style={draw=black!55, line width=0.35pt, minimum width=3.8mm, minimum height=6mm, inner sep=0pt},
+  selected/.style={fill=blue!12, font=\scriptsize\bfseries},
+  output cell/.style={cell, minimum width=7.8mm},
+  row label/.style={anchor=east, inner sep=1pt},
+  mapping/.style={-{Latex[length=2mm,width=1.4mm]}, draw=blue!65!black, line width=0.65pt}
+]
+  \node[row label] at (-0.34,0) {入力ビン番号};
+  \node[row label] at (-0.34,-1.0) {立ち上がりフラグ};
+  \node[row label] at (-0.34,-2.1) {排他的累積和};
+
+  \foreach \flagValue/\prefixCount [count=\bin from 0] in {
+    0/0,0/0,1/0,0/1,0/1,0/1,1/1,0/2,0/2,0/2,
+    1/2,0/3,0/3,0/3,0/3,0/3,1/3,0/4,0/4,0/4,
+    0/4,0/4,0/4,1/4,0/5,0/5,0/5,1/5,0/6,0/6
+  } {
+    \ifnum\flagValue=1
+      \tikzset{input cell/.style={cell,selected}}
+    \else
+      \tikzset{input cell/.style={cell}}
+    \fi
+    \node[input cell] (bin-\bin) at ({0.38*\bin},0) {\bin};
+    \node[input cell] (flag-\bin) at ({0.38*\bin},-1.0) {\flagValue};
+    \node[input cell] (prefix-\bin) at ({0.38*\bin},-2.1) {\prefixCount};
+  }
+
+  \node[row label] at (2.95,-4.75) {出力配列の添字};
+  \node[row label] at (2.95,-5.35) {出力配列の値（ビン番号）};
+  \foreach \sourceBin [count=\destination from 0] in {2,6,10,16,23,27} {
+    \node[output cell,selected] (out-\destination) at ({3.50+0.78*\destination},-4.75) {\destination};
+    \node[output cell] at ({3.50+0.78*\destination},-5.35) {\sourceBin};
+    \draw[mapping] (flag-\sourceBin.south) -- (prefix-\sourceBin.north);
+    \draw[mapping] (prefix-\sourceBin.south) -- (out-\destination.north);
+  }
+\end{tikzpicture}%
