@@ -474,7 +474,7 @@
     "caption": "HBF jごとにMETA TFを1個、そのHBFの各triggerにつきSLICE TFを1個生成。METAにHBDとtrigger情報、SLICEに窓内DAQ wordとHBDを収める。",
     "nodes": [
       {
-        "label": "TimeFrame / original input interval",
+        "label": "TimeFrame",
         "kind": "tf",
         "role": "concept",
         "children": [
@@ -484,12 +484,7 @@
             "role": "concept",
             "children": [
               {
-                "label": "DAQ words across sources share the same Heartbeat reference",
-                "kind": "ellipsis",
-                "role": "annotation"
-              },
-              {
-                "label": "META record / one per HBF",
+                "label": "META record",
                 "kind": "tf",
                 "children": [
                   {
@@ -504,7 +499,7 @@
                     "role": "record"
                   },
                   {
-                    "label": "Trigger Time block / current HBF",
+                    "label": "Trigger Time block",
                     "kind": "filter",
                     "children": [
                       {
@@ -706,7 +701,7 @@
     "caption": "実装名はFilterTimeFrameSliceBySomething。METAを保持、SLICEはProcessSliceで選択。Filter/Trigger Time情報は再シリアライズ時に落ちる。現状のBySomethingは全SLICEを保持。",
     "nodes": [
       {
-        "label": "TimeFrame / original input interval",
+        "label": "TimeFrame",
         "kind": "tf",
         "role": "concept",
         "children": [
@@ -716,12 +711,7 @@
             "role": "concept",
             "children": [
               {
-                "label": "DAQ words across sources share the same Heartbeat reference",
-                "kind": "ellipsis",
-                "role": "annotation"
-              },
-              {
-                "label": "META record / one per HBF",
+                "label": "META record",
                 "kind": "tf",
                 "children": [
                   {
@@ -902,7 +892,7 @@
         "device": "Input / three SLICE records",
         "nodes": [
           {
-            "label": "TimeFrame / original input interval",
+            "label": "TimeFrame",
             "kind": "tf",
             "role": "concept",
             "children": [
@@ -912,12 +902,7 @@
                 "role": "concept",
                 "children": [
                   {
-                    "label": "DAQ words across sources share the same Heartbeat reference",
-                    "kind": "ellipsis",
-                    "role": "annotation"
-                  },
-                  {
-                    "label": "META record / one per HBF",
+                    "label": "META record",
                     "kind": "tf",
                     "children": [
                       {
@@ -931,7 +916,7 @@
                         "role": "record"
                       },
                       {
-                        "label": "Trigger Time block / current HBF",
+                        "label": "Trigger Time block",
                         "kind": "filter",
                         "children": [
                           {
@@ -1152,7 +1137,7 @@
         "device": "Selection example / two kept SLICEs",
         "nodes": [
           {
-            "label": "TimeFrame / original input interval",
+            "label": "TimeFrame",
             "kind": "tf",
             "role": "concept",
             "children": [
@@ -1162,12 +1147,7 @@
                 "role": "concept",
                 "children": [
                   {
-                    "label": "DAQ words across sources share the same Heartbeat reference",
-                    "kind": "ellipsis",
-                    "role": "annotation"
-                  },
-                  {
-                    "label": "META record / one per HBF",
+                    "label": "META record",
                     "kind": "tf",
                     "children": [
                       {
@@ -1185,7 +1165,7 @@
                         "changed": true
                       },
                       {
-                        "label": "Trigger Time block / current HBF",
+                        "label": "Trigger Time block",
                         "kind": "filter",
                         "children": [
                           {
