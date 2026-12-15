@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>GPUの並列MarkとScanのアルゴリズム</title>
+<h1>GPUの並列MarkとScanのアルゴリズム</h1>
+<p>2026年12月15日</p>
+<p>第6章でMarkとScanを別の節にし、各節にフローチャートを掲載した。Markではスレッドが担当ワードを選んで該当ビンを更新する処理を示した。Scanでは各段階が時間ビンを並列に処理し、同じCUDAストリーム上でScan SubTimeRegionによる更新が完了してからScan TimeRegionを実行する順序を示した。</p>
+<p>参照実装は <code>20261128-packed-h2d-refresh</code> の <code>small-async</code> 計測時の <code>LogicFilter/GPU/Trigger.cxx</code>。<code>devMarkBatch</code>, <code>markWord</code>, <code>Scan</code>, <code>devScanSubTRandMarkMainTR</code>, <code>devFindRisingEdges</code> とブロックあたりのスレッド数を確認した。</p>
+<p>図のTikZソースをpLaTeXとdvipdfmxで図だけ組版し、処理箱と矢印の表示を確認した。論文全体のPDFは生成していない。</p>
+</html>

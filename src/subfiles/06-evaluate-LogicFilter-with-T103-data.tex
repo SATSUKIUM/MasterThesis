@@ -403,10 +403,29 @@ LogicFilterはTimeFrame（TF）を受信し、各フロントエンド（FEE）�
 % \end{document}
 % 以下はまだ書きかけ
 
-\subsubsubsection{GPUでのMarkとScan}
-% Markでは、各スレッドがdescriptorを基に担当するDAQワードを読み出す。ワードがヒットデータであれば、チャンネル番号とヒット時刻を取り出し、チャンネルマップから所属グループと時刻補正を求める。補正後のヒット時刻に対応する範囲のビンについて、TimeRegionでは対応ビットを立て、SubTimeRegionでは対応ビットを落とす。複数のスレッドが同じビンを更新する場合は、アトミックなビット演算で各更新を反映する。
+\subsubsubsection{GPUでの並列Mark処理のアルゴリズム}
+図\ref{fig:logicfilter-gpu-mark-flowchart}にMarkの処理を示す。各スレッドはCUDAブロック番号から担当するワード列のdescriptorを探し、そのブロックのワード列内での位置とブロック内のスレッド番号から担当するDAQワードを求める。実装Cでは1ブロックあたり256スレッドで起動し、各スレッドが最大1ワードを処理する。
 
-% Markが完了すると、Scanではまず、各SubTimeRegionの時間ビンにスレッドを割り当て、AND条件が成立したビンの結果をTimeRegionに反映する。次に、各スレッドが同じハートビート区間内の隣接する2ビンについてLUTで判定し、不成立から成立に変わったビンにフラグを立てる。各ビンの判定は確定したTimeRegionを参照するため、隣接ビンを読み出しても並列に実行できる。
+ワードがヒットデータであれば、チャンネル番号とヒット時刻を取り出し、チャンネルマップから所属グループ、時刻補正量、判定窓の幅を求める。補正後のヒット時刻に対応する範囲のビンについて、ANDサブグループに属するヒットはSubTimeRegionの対応ビットを落とし、それ以外はTimeRegionの対応ビットを立てる。複数のスレッドが同じビンを更新する場合は、アトミックなビット演算で各更新を反映する。
+
+\begin{figure}[htbp]
+  \centering
+  \makebox[\linewidth][c]{\input{\subfix{../../figure/06-logicfilter/gpu-mark-flowchart/diagram.tex}}}
+  \caption{GPUでの並列Mark処理。各スレッドが担当するDAQワードについて、該当する時間ビンを更新する。}
+  \label{fig:logicfilter-gpu-mark-flowchart}
+\end{figure}
+
+\subsubsubsection{GPUでの並列Scanのアルゴリズム}
+Scan SubTimeRegionとScan TimeRegionでは、それぞれの段階の中で時間ビンを並列に処理する。実行順序は同じCUDAストリームで保証される。Markの完了後にScan SubTimeRegionを実行し、TimeRegionへの反映がすべて完了してからScan TimeRegionを実行する（図\ref{fig:logicfilter-gpu-scan-flowchart}）。
+
+Scan SubTimeRegionでは、ハートビート区間、ANDサブグループ、時間ビンの組ごとにスレッドを割り当てる。SubTimeRegionのビンの値が0ならAND条件が成立しているため、対応するTimeRegionのビンのビットをアトミックな論理和で立てる。Scan TimeRegionでは、各スレッドが同じハートビート区間の現在のビンと直前のビンをLUTで判定し、不成立から成立に変わったビンにフラグを立てる。区間の先頭ビンは直前の区間との比較を行わず、フラグを0とする。
+
+\begin{figure}[htbp]
+  \centering
+  \makebox[\linewidth][c]{\input{\subfix{../../figure/06-logicfilter/gpu-scan-flowchart/diagram.tex}}}
+  \caption{GPUでの並列Scan。Scan SubTimeRegionがTimeRegionにAND条件の結果を反映し、Scan TimeRegionが確定したTimeRegionから立ち上がりを検出する。}
+  \label{fig:logicfilter-gpu-scan-flowchart}
+\end{figure}
 
 \subsubsubsection{コインシデンス時刻の集約と返送}
 % フラグ列の排他的累積和を求めると、各ビンについて、その手前で検出したコインシデンスの個数が得られる。この値を出力先の添字として、フラグが立ったビン番号を時刻順の一覧にまとめる。ホストは同期コピー（\texttt{cudaMemcpy}）でバッチ全体のコインシデンスの個数を受け取る。この呼び出しは、先に登録したGPU処理と個数の転送が完了するまでホストを待機させる。1件以上あれば、同じ方法でその個数分のビン番号を受け取る。ビン番号を1時間区間あたりのビン数で割った商と余りから、バッチ内の時間区間と区間内時刻を求め、後段でイベントパケットを切り出す基準時刻として出力する。

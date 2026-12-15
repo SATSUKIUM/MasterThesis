@@ -1,0 +1,20 @@
+% 実装Cの Scan における2カーネルの依存関係を示す。
+\begin{tikzpicture}[
+  font=\small,
+  stage/.style={draw=black!65, fill=blue!5, align=center, text width=96mm, inner sep=6pt},
+  terminal/.style={draw=black!65, fill=black!4, rounded corners, inner sep=6pt},
+  flow/.style={->, thick, draw=black!75}
+]
+  \node[terminal] (mark) at (0,0) {Mark完了};
+  \node[stage] (sub) at (0,-1.55) {\textbf{Scan SubTimeRegion}\\
+    区間・ANDサブグループ・時間ビンの組ごとに並列処理\\
+    AND条件が成立したビンをTimeRegionに反映};
+  \node[stage] (main) at (0,-3.85) {\textbf{Scan TimeRegion}\\
+    区間内の時間ビンごとに並列処理\\
+    現在と直前のビンをLUTで判定し、立ち上がりを検出};
+  \node[terminal] (flags) at (0,-5.45) {各時間ビンの立ち上がりフラグ};
+
+  \draw[flow] (mark) -- (sub);
+  \draw[flow] (sub) -- node[right,font=\footnotesize]{TimeRegionへの反映完了} (main);
+  \draw[flow] (main) -- (flags);
+\end{tikzpicture}%

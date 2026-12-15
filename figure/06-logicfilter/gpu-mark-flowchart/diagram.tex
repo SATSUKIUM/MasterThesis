@@ -1,0 +1,29 @@
+% 実装Cの devMarkBatch と markWord における1スレッドの処理を示す。
+\usetikzlibrary{shapes.geometric}
+\begin{tikzpicture}[
+  font=\small,
+  mark action/.style={draw=black!65, fill=blue!5, align=center, minimum height=9mm, inner sep=4pt},
+  check/.style={diamond, aspect=3.4, draw=black!65, fill=orange!9, align=center, inner sep=1pt},
+  flow/.style={->, thick, draw=black!75},
+  branch/.style={font=\footnotesize, fill=white, inner sep=2pt}
+]
+  \node[mark action, minimum width=76mm] (index) at (0,0) {担当するdescriptorとDAQワードの位置を求める};
+  \node[check] (hit) at (0,-1.5) {範囲内の\strut\\ヒットワードか};
+  \node[mark action, minimum width=76mm] (decode) at (0,-3.0) {チャンネル番号とヒット時刻を取り出す\\チャンネルマップを参照して時刻を補正する};
+  \node[check] (valid) at (0,-4.55) {対象チャンネルで\strut\\時刻が有効か};
+  \node[check] (group) at (0,-6.15) {ANDサブグループに\strut\\属するか};
+  \node[mark action, minimum width=49mm] (sub) at (-3.1,-7.75) {SubTimeRegionの該当ビン\\対応ビットを落とす};
+  \node[mark action, minimum width=49mm] (main) at (3.1,-7.75) {TimeRegionの該当ビン\\対応ビットを立てる};
+  \node[mark action, rounded corners, minimum width=34mm] (done) at (0,-9.20) {スレッドの処理を終了};
+
+  \draw[flow] (index) -- (hit);
+  \draw[flow] (hit) -- node[branch,right]{はい} (decode);
+  \draw[flow] (decode) -- (valid);
+  \draw[flow] (valid) -- node[branch,right]{はい} (group);
+  \draw[flow] (group.west) -| node[branch,near start,above]{はい} (sub.north);
+  \draw[flow] (group.east) -| node[branch,near start,above]{いいえ} (main.north);
+  \draw[flow] (sub.south) |- (done.west);
+  \draw[flow] (main.south) |- (done.east);
+  \draw[thick,draw=black!75] (hit.east) -- node[branch,above]{いいえ} (6.4,-1.5) -- (6.4,-9.20) -- (3.1,-9.20);
+  \draw[thick,draw=black!75] (valid.east) -- node[branch,above]{いいえ} (6.4,-4.55);
+\end{tikzpicture}%
