@@ -227,6 +227,31 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
 \label{sec:format-html-headers}
 各ヘッダの先頭にある\texttt{magic}は、レコードの種類を識別する8 byteの整数である。表\ref{tab:format-html-2}に定数値と、リトルエンディアンで格納した場合のバイト列を示す。文字表現中の\texttt{\textbackslash{}0}はNUL（\texttt{0x00}）を表す。バイト配置の図はアドレスの小さい順に並ぶ。
 
+図\ref{fig:format-magic-bytes}に、各magicの8バイトを格納順に1文字ずつ示す。Byte~0はヘッダ先頭のバイトである。
+
+\begin{figure}[htbp]
+  \centering
+  \begingroup
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{|*{8}{c|}l|}
+    \hline
+    Byte~0 & Byte~1 & Byte~2 & Byte~3 & Byte~4 & Byte~5 & Byte~6 & Byte~7 & Contents \\
+    \hline
+    \texttt{'T'} & \texttt{'I'} & \texttt{'M'} & \texttt{'E'} & \texttt{'F'} & \texttt{'R'} & \texttt{'M'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"TIMEFRM\textbackslash{}0"} \\
+    \texttt{'S'} & \texttt{'U'} & \texttt{'B'} & \texttt{'T'} & \texttt{'I'} & \texttt{'M'} & \texttt{'E'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"SUBTIME\textbackslash{}0"} \\
+    \texttt{'H'} & \texttt{'R'} & \texttt{'T'} & \texttt{'B'} & \texttt{'E'} & \texttt{'A'} & \texttt{'T'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"HRTBEAT\textbackslash{}0"} \\
+    \texttt{'F'} & \texttt{'L'} & \texttt{'T'} & \texttt{'L'} & \texttt{'O'} & \texttt{'G'} & \texttt{'I'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"FLTLOGI\textbackslash{}0"} \\
+    \texttt{'T'} & \texttt{'R'} & \texttt{'G'} & \texttt{'T'} & \texttt{'I'} & \texttt{'M'} & \texttt{'E'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"TRGTIME\textbackslash{}0"} \\
+    \texttt{'F'} & \texttt{'I'} & \texttt{'L'} & \texttt{'E'} & \texttt{'S'} & \texttt{'N'} & \texttt{'K'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"FILESNK\textbackslash{}0"} \\
+    \texttt{'F'} & \texttt{'I'} & \texttt{'L'} & \texttt{'E'} & \texttt{'T'} & \texttt{'R'} & \texttt{'L'} & \texttt{'\textbackslash{}0'} & Little endian of \texttt{"FILETRL\textbackslash{}0"} \\
+    \hline
+  \end{tabular}
+  \endgroup
+  \caption{ヘッダのmagicをリトルエンディアンで格納したときのバイト配置。}
+  \label{fig:format-magic-bytes}
+\end{figure}
+
 \FloatBarrier
 {\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.22\linewidth}p{0.06\linewidth}p{0.22\linewidth}p{0.17\linewidth}p{0.2\linewidth}}
 \caption{ヘッダ・レコード定義とmagic。}\label{tab:format-html-2}\\
