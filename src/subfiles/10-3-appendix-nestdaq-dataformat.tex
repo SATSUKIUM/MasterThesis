@@ -92,7 +92,7 @@ SLICEを作るときは、トリガー時刻$t_{\mathrm{trig}}$に開始と終�
 Slicerは一つの区間のMETAとSLICEを順に一つのバッファに格納する。図の\texttt{heartbeat group}はこのまとまりを示し、外側のTimeFrame枠は元の入力TFの範囲を示す。出力ではレコードごとにTF Headerが付き、その\texttt{type}で\texttt{META}と\texttt{SLICE}を識別できる。各入力STFに$H$個のHBFが揃い、区間$j$に$n_j$個のトリガーがある場合、入力TF一つに対して$H$個のMETAと$\sum_j n_j$個のSLICEが出力される。
 
 \begin{figure}[htbp]\centering
-\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/06-slicer.pdf}}}
+\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.80\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/06-slicer.pdf}}}
 \caption{TimeFrameSlicerByLogicTimingの出力。ハートビート区間ごとに一つのMETAと、トリガーごとに一つのSLICEを出力する。太字は前段から追加・変更された要素を示す。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}\label{fig:format-svg-06-slicer}\end{figure}
 
 \subsubsection{High Level Filter}
@@ -108,15 +108,15 @@ METAは常に保持し、SLICEは\texttt{ProcessSlice}の判定に従って保�
   \begin{subfigure}[t]{0.49\linewidth}
     \centering
     \vspace{0pt}
-    \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.85\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/07-filter-input.pdf}}}
-    \caption{選別前。入力に3個のSLICEが含まれる。}
+    \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.95\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/07-filter-input.pdf}}}
+    \caption{High Level Filterへの入力。言い換えると選別前のデータ構造。この例では1つ目のTF METAに3個のSLICEが付属する。}
     \label{fig:format-svg-07-filter-input}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.49\linewidth}
     \centering
     \vspace{0pt}
-    \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.85\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/07-filter-output.pdf}}}
-    \caption{選別後。SLICE \#1を除去する。半透明・破線は除去された要素の位置を示す。}
+    \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.95\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/07-filter-output.pdf}}}
+    \caption{選別後のデータ構造。言い換えるとHigh Level Filterの出力。SLICE \#1を除去する。半透明・破線は除去された要素の位置を示す。}
     \label{fig:format-svg-07-filter-output}
   \end{subfigure}
   \caption{High Level FilterによるSLICE選別の前後でのデータ構造。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}
@@ -132,12 +132,14 @@ HeaderとTrailerのフィールド配置は共通で、\texttt{time\_t}が8 byte
 図は圧縮およびファイル分割を行わない場合の構成を示す。
 
 \begin{figure}[htbp]\centering
-\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/08-filesink.pdf}}}
+\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.95\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/08-filesink.pdf}}}
 \caption{FileSinkの出力。元のTFに含まれるハートビート区間ごとに一つのMETAが保存される。太字は前段から追加・変更された要素を示す。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}\label{fig:format-svg-08-filesink}\end{figure}
 
 \FloatBarrier
 \subsection{DAQ wordとHeartbeat Delimiter}
 \label{sec:format-html-words}
+
+
 TDC64H\_V3とTDC64L\_V3では、ヒット1件を64 bit（8 byte）のDAQ wordで表す。ヒットを識別する\texttt{type}は上位6 bit（[63:58]）にあり、値は\texttt{0x0b}である。ハートビート区間の末尾にあるHBDは2ワードで構成される。図の上段にビット番号を左から63、62、…、0の順に並べ、下段に各フィールドが占める範囲を示す。
 
 % The four word diagrams share the same 64 bit columns.
