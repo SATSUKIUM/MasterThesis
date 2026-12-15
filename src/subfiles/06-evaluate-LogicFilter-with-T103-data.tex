@@ -428,6 +428,15 @@ Scan TimeRegionでは、TimeRegionの1つの時間ビンに1スレッドを割�
 \end{equation*}
 であるときに、担当ビンの立ち上がりフラグを1にする。区間の先頭ビンでは直前の区間との比較を行わず、フラグを0とする。
 
+図\ref{fig:logicfilter-gpu-scan-bits}に、検出器$A$, $B$を一つのANDサブグループにまとめた例を示す。LUTはこのAND条件が成立したビンでhighを返す。ビン2と6に立ち上がりフラグが立つ。区間の先頭であるビン0では、LUTの出力がhighでもフラグは0となる。
+
+\begin{figure}[htbp]
+  \centering
+  \input{\subfix{../../figure/06-logicfilter/gpu-scan-bits/diagram.tex}}
+  \caption{並列Scanにおけるビット列の例。各列は同一ハートビート区間内の時間ビンを示す。SubTimeRegionで$A$, $B$のビットがともに0のとき、TimeRegionの対応ビットが1になる。最下段はScan TimeRegionで検出した立ち上がりフラグを示す。}
+  \label{fig:logicfilter-gpu-scan-bits}
+\end{figure}
+
 % \begin{figure}[htbp]
 %   \centering
 %   \makebox[\linewidth][c]{\input{\subfix{../../figure/06-logicfilter/gpu-scan-flowchart/diagram.tex}}}
