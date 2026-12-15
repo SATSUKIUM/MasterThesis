@@ -126,17 +126,13 @@ HeaderとTrailerのフィールド配置は共通で、\texttt{time\_t}が8 byte
 \FloatBarrier
 \subsection{DAQ wordとHeartbeat Delimiter}
 \label{sec:format-html-words}
-TDC64H\_V3とTDC64L\_V3では、ヒット1件を64 bit（8 byte）のDAQ wordで表す。ヒットを識別する\texttt{type}は上位6 bit（[63:58]）にあり、値は\texttt{0x0b}である。ハートビート区間の末尾にあるHBDは2ワードで構成される。ビット配置の図は上位ビットから下位ビットの順に示す。
+TDC64H\_V3とTDC64L\_V3では、ヒット1件を64 bit（8 byte）のDAQ wordで表す。ヒットを識別する\texttt{type}は上位6 bit（[63:58]）にあり、値は\texttt{0x0b}である。ハートビート区間の末尾にあるHBDは2ワードで構成される。図の上段にビット番号を左から63、62、…、0の順に並べ、下段に各フィールドが占める範囲を示す。
 
-\subsubsection{TDC64H\_V3 / hit}
-UnpackTdc.h: tdc4n = TDC >> 12。femType=5。
-
-図\ref{fig:format-svg-hr-v3-bits}に示す。
-\begin{figure}[htbp]
-  \centering
+% The four word diagrams share the same 64 bit columns.
+\newcommand{\daqwordbitlayout}[1]{%
   \begingroup
   \setlength{\tabcolsep}{0pt}
-  \newcommand{\bitnumber}[1]{\makebox[\dimexpr(\linewidth-65\arrayrulewidth)/64\relax]{\tiny #1}}
+  \newcommand{\bitnumber}[1]{\makebox[\dimexpr(\linewidth-65\arrayrulewidth)/64\relax]{\tiny ##1}}%
   \begin{tabular}{|*{64}{c|}}
     \hline
     \bitnumber{63} & \bitnumber{62} & \bitnumber{61} & \bitnumber{60} & \bitnumber{59} & \bitnumber{58} & \bitnumber{57} & \bitnumber{56} &
@@ -148,91 +144,81 @@ UnpackTdc.h: tdc4n = TDC >> 12。femType=5。
     \bitnumber{15} & \bitnumber{14} & \bitnumber{13} & \bitnumber{12} & \bitnumber{11} & \bitnumber{10} & \bitnumber{9} & \bitnumber{8} &
     \bitnumber{7} & \bitnumber{6} & \bitnumber{5} & \bitnumber{4} & \bitnumber{3} & \bitnumber{2} & \bitnumber{1} & \bitnumber{0} \\
     \hline
+    #1 \\
+    \hline
+  \end{tabular}%
+  \endgroup
+}
+
+\subsubsection{TDC64H\_V3 / hit}
+UnpackTdc.h: tdc4n = TDC >> 12。femType=5。
+
+図\ref{fig:format-svg-hr-v3-bits}に示す。
+\begin{figure}[htbp]
+  \centering
+  \daqwordbitlayout{
     \multicolumn{6}{|c|}{\texttt{type}} &
     \multicolumn{7}{c|}{\texttt{ch}} &
     \multicolumn{22}{c|}{\texttt{TOT}} &
-    \multicolumn{29}{c|}{\texttt{TDC}} \\
-    \hline
-  \end{tabular}
-  \endgroup
-  \caption{TDC64H\_V3のヒットワードのビット配置。上段にビット番号、下段に各フィールドを示す。}
+    \multicolumn{29}{c|}{\texttt{TDC}}
+  }
+  \caption{TDC64H\_V3のヒットワードのビット配置。}
   \label{fig:format-svg-hr-v3-bits}
 \end{figure}
-
 \FloatBarrier
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.3\linewidth}p{0.12\linewidth}p{0.48\linewidth}}
-\caption{TDC64H\_V3 / hit。}\label{tab:format-html-11}\\
-\hline
-bit範囲 & 幅 & field \\ \hline\endfirsthead
-\hline bit範囲 & 幅 & field \\ \hline\endhead
-{[63:58]} & {6} & {type} \\
-{[57:51]} & {7} & {ch} \\
-{[50:29]} & {22} & {TOT} \\
-{[28:0]} & {29} & {TDC} \\
-\hline\end{longtable}}
 
 \subsubsection{TDC64L\_V3 / hit}
 UnpackTdc.h: tdc4n = TDC >> 2。femType=6。
 
 図\ref{fig:format-svg-lr-v3-bits}に示す。
-\begin{figure}[htbp]\centering
-\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/lr-v3-bits.pdf}}}
-\caption{TDC64L\_V3 / hitのビット配置。1ワードは64 bit（8 byte）。左端が最上位ビット（63）、右端が最下位ビット（0）である。}\label{fig:format-svg-lr-v3-bits}\end{figure}
-
+\begin{figure}[htbp]
+  \centering
+  \daqwordbitlayout{
+    \multicolumn{6}{|c|}{\texttt{type}} &
+    \multicolumn{8}{c|}{\texttt{ch}} &
+    \multicolumn{16}{c|}{\texttt{TOT}} &
+    \multicolumn{19}{c|}{\texttt{TDC}} &
+    \multicolumn{15}{c|}{zero / reserved}
+  }
+  \caption{TDC64L\_V3のヒットワードのビット配置。}
+  \label{fig:format-svg-lr-v3-bits}
+\end{figure}
 \FloatBarrier
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.3\linewidth}p{0.12\linewidth}p{0.48\linewidth}}
-\caption{TDC64L\_V3 / hit。}\label{tab:format-html-12}\\
-\hline
-bit範囲 & 幅 & field \\ \hline\endfirsthead
-\hline bit範囲 & 幅 & field \\ \hline\endhead
-{[63:58]} & {6} & {type} \\
-{[57:50]} & {8} & {ch} \\
-{[49:34]} & {16} & {TOT} \\
-{[33:15]} & {19} & {TDC} \\
-{[14:0]} & {15} & {zero / reserved} \\
-\hline\end{longtable}}
 
 \subsubsection{Heartbeat Delimiter / 1st word}
 AmQStrTdcData.h v1。UnpackTdc.h V3はflag、toffset、hartbeatを抽出する。
 
 図\ref{fig:format-svg-hbd1-bits}に示す。
-\begin{figure}[htbp]\centering
-\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/hbd1-bits.pdf}}}
-\caption{Heartbeat Delimiter / 1st wordのビット配置。1ワードは64 bit（8 byte）。左端が最上位ビット（63）、右端が最下位ビット（0）である。}\label{fig:format-svg-hbd1-bits}\end{figure}
-
+\begin{figure}[htbp]
+  \centering
+  \daqwordbitlayout{
+    \multicolumn{6}{|c|}{\texttt{type}} &
+    \multicolumn{2}{c|}{\texttt{R}} &
+    \multicolumn{16}{c|}{\texttt{flag}} &
+    \multicolumn{16}{c|}{time offset} &
+    \multicolumn{24}{c|}{HB frame ID}
+  }
+  \caption{Heartbeat Delimiterの第1ワード。上位6ビットの\texttt{type}は\texttt{0x1c}であり、\texttt{R}は予約領域を示す。}
+  \label{fig:format-svg-hbd1-bits}
+\end{figure}
 \FloatBarrier
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.3\linewidth}p{0.12\linewidth}p{0.48\linewidth}}
-\caption{Heartbeat Delimiter / 1st word。}\label{tab:format-html-13}\\
-\hline
-bit範囲 & 幅 & field \\ \hline\endfirsthead
-\hline bit範囲 & 幅 & field \\ \hline\endhead
-{[63:58]} & {6} & {type=0x1c} \\
-{[57:56]} & {2} & {reserved} \\
-{[55:40]} & {16} & {flag} \\
-{[39:24]} & {16} & {time offset} \\
-{[23:0]} & {24} & {HB frame ID} \\
-\hline\end{longtable}}
 
 \subsubsection{Heartbeat Delimiter / 2nd word}
 AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして読み出す。
 
 図\ref{fig:format-svg-hbd2-bits}に示す。
-\begin{figure}[htbp]\centering
-\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/hbd2-bits.pdf}}}
-\caption{Heartbeat Delimiter / 2nd wordのビット配置。1ワードは64 bit（8 byte）。左端が最上位ビット（63）、右端が最下位ビット（0）である。}\label{fig:format-svg-hbd2-bits}\end{figure}
-
-\FloatBarrier
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.3\linewidth}p{0.12\linewidth}p{0.48\linewidth}}
-\caption{Heartbeat Delimiter / 2nd word。}\label{tab:format-html-14}\\
-\hline
-bit範囲 & 幅 & field \\ \hline\endfirsthead
-\hline bit範囲 & 幅 & field \\ \hline\endhead
-{[63:58]} & {6} & {type=0x1e} \\
-{[57:56]} & {2} & {reserved} \\
-{[55:40]} & {16} & {userReg} \\
-{[39:20]} & {20} & {generated size} \\
-{[19:0]} & {20} & {transferred size} \\
-\hline\end{longtable}}
+\begin{figure}[htbp]
+  \centering
+  \daqwordbitlayout{
+    \multicolumn{6}{|c|}{\texttt{type}} &
+    \multicolumn{2}{c|}{\texttt{R}} &
+    \multicolumn{16}{c|}{\texttt{userReg}} &
+    \multicolumn{20}{c|}{generated size} &
+    \multicolumn{20}{c|}{transferred size}
+  }
+  \caption{Heartbeat Delimiterの第2ワード。上位6ビットの\texttt{type}は\texttt{0x1e}であり、\texttt{R}は予約領域を示す。}
+  \label{fig:format-svg-hbd2-bits}
+\end{figure}
 
 \FloatBarrier
 \subsection{ヘッダ・レコード定義とmagic}
