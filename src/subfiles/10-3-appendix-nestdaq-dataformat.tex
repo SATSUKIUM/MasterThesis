@@ -605,22 +605,29 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 \end{figure}
 
 \FloatBarrier
+\Needspace{12\baselineskip}
 \subsection{サイズと個数の関係}
 \label{sec:format-html-sizes}
 
 各読み出し元のSTFに$H$個のHBFが揃う場合のレコード数を表\ref{tab:format-html-1}に示す。
 ここで$H$はSTFBuilderの\texttt{max-hbf}に等しい。$n_j$は区間$j$のトリガー数、$k_j$はHigh Level Filterで採用された同区間のSLICE数である。
 
-{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{p{0.24\linewidth}p{0.66\linewidth}}
-\caption{元のTF一つに対応する各段階のレコード構成}\label{tab:format-html-1}\\
-\hline
-段階 & 1つの元TF区間に対応する構造 \\ \hline\endfirsthead
-\hline 段階 & 1つの元TF区間に対応する構造 \\ \hline\endhead
-{STFBuilder} & {読み出し元ごとにSTF Header + HBF $\times H$} \\
-{TimeFrameBuilder} & {TF Headerに続いて、読み出し元ごとにSTFが一つ。各STFは同じ$H$区間に対応する} \\
-{Slicer} & {$H$区間それぞれについて、META一つと$n_j$個のSLICE} \\
-{High Level Filter} & {$H$区間それぞれについて、META一つと採用された$k_j$個のSLICE（$0 \leq k_j \leq n_j$）} \\
-\hline\end{longtable}}
+\begin{table}[H]
+  \centering
+  \caption{元のTF一つに対応する各段階のレコード構成}
+  \label{tab:format-html-1}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{p{0.24\linewidth}p{0.66\linewidth}}
+    \hline
+    段階 & 1つの元TF区間に対応する構造 \\ \hline
+    STFBuilder & 読み出し元ごとにSTF Header + HBF $\times H$ \\
+    TimeFrameBuilder & TF Headerに続いて、読み出し元ごとにSTFが一つ。各STFは同じ$H$区間に対応する \\
+    Slicer & $H$区間それぞれについて、META一つと$n_j$個のSLICE \\
+    High Level Filter & $H$区間それぞれについて、META一つと採用された$k_j$個のSLICE（$0 \leq k_j \leq n_j$） \\
+    \hline
+  \end{tabular}
+\end{table}
 
 例えば$H=3$で、各区間のトリガー数が順に2、0、1の場合、Slicerは区間ごとにMETAを一つずつ出力し、その直後にSLICEをそれぞれ2個、0個、1個並べる。トリガーがない区間にもMETAが残る。
 
