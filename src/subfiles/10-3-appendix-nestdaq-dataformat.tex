@@ -180,7 +180,7 @@ TDC64H\_V3とTDC64L\_V3では、ヒット1件を64 bit（8 byte）のDAQ wordで
     \multicolumn{8}{c|}{ch} &
     \multicolumn{16}{c|}{TOT} &
     \multicolumn{19}{c|}{TDC} &
-    \multicolumn{15}{c|}{zero / reserved}
+    \multicolumn{15}{c|}{Zero padding}
   }
   \caption{TDC64L\_V3のヒットワードのビット配置。}
   \label{fig:format-svg-lr-v3-bits}
@@ -563,48 +563,48 @@ Slicerは不要な時間領域を除く一方、TF/STF/HBFのHeaderを複製し�
 {FileSink Header/Trailer} & {time\_tを含む。HeaderとTrailerは同じフィールド構成だが値は異なる。} & {示した304 byteの配置は、\texttt{time\_t}のサイズとフィールドのアラインメントに依存する。} \\
 \hline\end{longtable}}
 
-\FloatBarrier
-\subsection{参照箇所}
-本付録の説明と定義の参照箇所を表\ref{tab:format-source-lines}に示す。行番号は本付録の冒頭で示したコミットに対応する。
-{\footnotesize\begin{longtable}{p{0.70\linewidth}r}\caption{データ構造と処理の参照箇所}\label{tab:format-source-lines}\\\hline ソース & 行 \\ \hline\endfirsthead\hline ソース & 行 \\ \hline\endhead
-\texttt{AmQStrTdcData.h} & 111 \\
-\texttt{AmQStrTdcSampler.cxx} & 122 \\
-\texttt{AmQStrTdcSampler.cxx} & 155 \\
-\texttt{FileSink.cxx} & 370 \\
-\texttt{FileSink.cxx} & 519 \\
-\texttt{FileSink.cxx} & 561 \\
-\texttt{FileSinkHeader.h} & 24 \\
-\texttt{FileSinkTrailer.h} & 23 \\
-\texttt{FilterHeader.h} & 24 \\
-\texttt{FilterHeader.h} & 48 \\
-\texttt{FilterHeader.h} & 62 \\
-\texttt{FilterTimeFrameSliceABC.icxx} & 148 \\
-\texttt{FilterTimeFrameSliceABC.icxx} & 155 \\
-\texttt{FilterTimeFrameSliceABC.icxx} & 209 \\
-\texttt{FilterTimeFrameSliceBySomething.cxx} & 50 \\
-\texttt{FrameContainer.h} & 90 \\
-\texttt{HeartbeatFrameHeader.h} & 9 \\
-\texttt{LogicFilter/LogicFilter.cxx} & 875 \\
-\texttt{LogicFilter/LogicFilter.cxx} & 880 \\
-\texttt{LogicFilter/LogicFilter.cxx} & 909 \\
-\texttt{LogicFilter/LogicFilter.cxx} & 1209 \\
-\texttt{LogicFilter/LogicFilter.cxx} & 1237 \\
-\texttt{STFBuilder.cxx} & 188 \\
-\texttt{STFBuilder.cxx} & 246 \\
-\texttt{STFBuilder.cxx} & 264 \\
-\texttt{STFBuilder.cxx} & 269 \\
-\texttt{STFBuilder.cxx} & 492 \\
-\texttt{STFBuilder.cxx} & 599 \\
-\texttt{SubTimeFrameHeader.h} & 40 \\
-\texttt{TimeFrameBuilder.cxx} & 229 \\
-\texttt{TimeFrameHeader.h} & 22 \\
-\texttt{TimeFrameSlicerByLogicTiming.cxx} & 92 \\
-\texttt{TimeFrameSlicerByLogicTiming.cxx} & 117 \\
-\texttt{TimeFrameSlicerByLogicTiming.cxx} & 225 \\
-\texttt{TimeFrameSlicerByLogicTiming.cxx} & 312 \\
-\texttt{TimeFrameSlicerByLogicTiming.cxx} & 317 \\
-\texttt{TimeFrameSlicerByLogicTiming.cxx} & 556 \\
-\texttt{UnpackTdc.h} & 296 \\
-\texttt{UnpackTdc.h} & 383 \\
-\hline\end{longtable}}
+% \FloatBarrier
+% \subsection{参照箇所}
+% 本付録の説明と定義の参照箇所を表\ref{tab:format-source-lines}に示す。行番号は本付録の冒頭で示したコミットに対応する。
+% {\footnotesize\begin{longtable}{p{0.70\linewidth}r}\caption{データ構造と処理の参照箇所}\label{tab:format-source-lines}\\\hline ソース & 行 \\ \hline\endfirsthead\hline ソース & 行 \\ \hline\endhead
+% \texttt{AmQStrTdcData.h} & 111 \\
+% \texttt{AmQStrTdcSampler.cxx} & 122 \\
+% \texttt{AmQStrTdcSampler.cxx} & 155 \\
+% \texttt{FileSink.cxx} & 370 \\
+% \texttt{FileSink.cxx} & 519 \\
+% \texttt{FileSink.cxx} & 561 \\
+% \texttt{FileSinkHeader.h} & 24 \\
+% \texttt{FileSinkTrailer.h} & 23 \\
+% \texttt{FilterHeader.h} & 24 \\
+% \texttt{FilterHeader.h} & 48 \\
+% \texttt{FilterHeader.h} & 62 \\
+% \texttt{FilterTimeFrameSliceABC.icxx} & 148 \\
+% \texttt{FilterTimeFrameSliceABC.icxx} & 155 \\
+% \texttt{FilterTimeFrameSliceABC.icxx} & 209 \\
+% \texttt{FilterTimeFrameSliceBySomething.cxx} & 50 \\
+% \texttt{FrameContainer.h} & 90 \\
+% \texttt{HeartbeatFrameHeader.h} & 9 \\
+% \texttt{LogicFilter/LogicFilter.cxx} & 875 \\
+% \texttt{LogicFilter/LogicFilter.cxx} & 880 \\
+% \texttt{LogicFilter/LogicFilter.cxx} & 909 \\
+% \texttt{LogicFilter/LogicFilter.cxx} & 1209 \\
+% \texttt{LogicFilter/LogicFilter.cxx} & 1237 \\
+% \texttt{STFBuilder.cxx} & 188 \\
+% \texttt{STFBuilder.cxx} & 246 \\
+% \texttt{STFBuilder.cxx} & 264 \\
+% \texttt{STFBuilder.cxx} & 269 \\
+% \texttt{STFBuilder.cxx} & 492 \\
+% \texttt{STFBuilder.cxx} & 599 \\
+% \texttt{SubTimeFrameHeader.h} & 40 \\
+% \texttt{TimeFrameBuilder.cxx} & 229 \\
+% \texttt{TimeFrameHeader.h} & 22 \\
+% \texttt{TimeFrameSlicerByLogicTiming.cxx} & 92 \\
+% \texttt{TimeFrameSlicerByLogicTiming.cxx} & 117 \\
+% \texttt{TimeFrameSlicerByLogicTiming.cxx} & 225 \\
+% \texttt{TimeFrameSlicerByLogicTiming.cxx} & 312 \\
+% \texttt{TimeFrameSlicerByLogicTiming.cxx} & 317 \\
+% \texttt{TimeFrameSlicerByLogicTiming.cxx} & 556 \\
+% \texttt{UnpackTdc.h} & 296 \\
+% \texttt{UnpackTdc.h} & 383 \\
+% \hline\end{longtable}}
 \end{document}
