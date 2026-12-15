@@ -9,11 +9,13 @@
   connector/.style={draw=black!85, line width=0.9pt},
   mapping/.style={connector, -{Latex[length=2.3mm,width=1.6mm]}}
 ]
+  \colorlet{edgeDetectionColor}{orange!62!black}
+  \colorlet{exclusiveSumColor}{teal!76!black}
   \node[row label] at (-0.34,0) {TimeRegionビン番号};
   \node[row label] at (-0.34,-0.60) {LUT評価値};
-  \node[operation] at (-0.34,-1.25) {rising edge検出};
+  \node[operation,text=edgeDetectionColor] at (-0.34,-1.25) {rising edge検出};
   \node[row label] at (-0.34,-1.85) {立ち上がりフラグ};
-  \node[operation] at (-0.34,-2.40) {exclusive sum（全ビン）};
+  \node[operation,text=exclusiveSumColor] at (-0.34,-2.40) {exclusive sum（全ビン）};
   \node[row label] at (-0.34,-2.95) {排他的累積和};
 
   \foreach \lutValue/\flagValue/\prefixCount [count=\bin from 0] in {
@@ -40,9 +42,9 @@
     \coordinate (edge-\sourceBin) at ({0.38*\sourceBin},-1.13);
     \node[output cell,selected] (out-\destination) at ({3.50+0.78*\destination},-5.60) {\destination};
     \node[output cell] at ({3.50+0.78*\destination},-6.20) {\sourceBin};
-    \draw[connector] (lut-\previousBin.south) |- (edge-\sourceBin);
-    \draw[mapping] (lut-\sourceBin.south) -- (flag-\sourceBin.north);
-    \draw[mapping] (flag-\sourceBin.south) -- (prefix-\sourceBin.north);
+    \draw[connector,draw=edgeDetectionColor] (lut-\previousBin.south) |- (edge-\sourceBin);
+    \draw[mapping,draw=edgeDetectionColor] (lut-\sourceBin.south) -- (flag-\sourceBin.north);
+    \draw[mapping,draw=exclusiveSumColor] (flag-\sourceBin.south) -- (prefix-\sourceBin.north);
     \draw[mapping] (prefix-\sourceBin.south) -- (out-\destination.north);
   }
 \end{tikzpicture}%
