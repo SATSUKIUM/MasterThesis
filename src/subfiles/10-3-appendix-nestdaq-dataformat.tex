@@ -270,6 +270,21 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
 {Filter::v1::TrgTime} & {8} & {なし} & {なし} & {—} \\
 \hline\end{longtable}}
 
+ヘッダ構造図のPositionは行の先頭のバイトオフセットである。同じ行のByte~0からByte~7は、その位置から数えた8バイトを左から順に示す。
+
+\newcommand{\headerbytelayout}[1]{%
+  \begingroup
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{|r@{\hspace{\tabcolsep}\vrule width 1pt\relax\hspace{\tabcolsep}}*{8}{c|}}
+    \hline
+    Position & Byte~0 & Byte~1 & Byte~2 & Byte~3 & Byte~4 & Byte~5 & Byte~6 & Byte~7 \\
+    \hline
+    #1
+  \end{tabular}%
+  \endgroup
+}
+
 \clearpage
 \subsubsection{TimeFrame::v1::Header / 24 byte}
 定義は\texttt{TimeFrameHeader.h}の該当する構造体を参照する。
@@ -294,9 +309,16 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 \hline\end{longtable}}
 
 図\ref{fig:format-svg-tf-bytes}に示す。
-\begin{figure}[htbp]\centering
-\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/tf-bytes.pdf}}}
-\caption{TimeFrame::v1::Headerのバイト配置。全長は24 byte。アドレスは各行の左から右へ増加し、行は上から下へ並ぶ。}\label{fig:format-svg-tf-bytes}\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \headerbytelayout{
+    +0 & \multicolumn{8}{c|}{magic} \\ \hline
+    +8 & \multicolumn{4}{c|}{length} & \multicolumn{2}{c|}{hLength} & \multicolumn{2}{c|}{type} \\ \hline
+    +16 & \multicolumn{4}{c|}{timeFrameId} & \multicolumn{4}{c|}{numSource} \\ \hline
+  }
+  \caption{TimeFrame::v1::Headerのバイト配置。全長は24~byte。}
+  \label{fig:format-svg-tf-bytes}
+\end{figure}
 
 \clearpage
 \subsubsection{SubTimeFrame::v1::Header / 48 byte}
@@ -327,9 +349,19 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 \hline\end{longtable}}
 
 図\ref{fig:format-svg-stf-bytes}に示す。
-\begin{figure}[htbp]\centering
-\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/stf-bytes.pdf}}}
-\caption{SubTimeFrame::v1::Headerのバイト配置。全長は48 byte。アドレスは各行の左から右へ増加し、行は上から下へ並ぶ。}\label{fig:format-svg-stf-bytes}\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \headerbytelayout{
+    +0 & \multicolumn{8}{c|}{magic} \\ \hline
+    +8 & \multicolumn{4}{c|}{length} & \multicolumn{2}{c|}{hLength} & \multicolumn{2}{c|}{type} \\ \hline
+    +16 & \multicolumn{4}{c|}{timeFrameId} & \multicolumn{4}{c|}{femType} \\ \hline
+    +24 & \multicolumn{4}{c|}{femId} & \multicolumn{4}{c|}{numMessages} \\ \hline
+    +32 & \multicolumn{8}{c|}{timeSec} \\ \hline
+    +40 & \multicolumn{8}{c|}{timeUSec} \\ \hline
+  }
+  \caption{SubTimeFrame::v1::Headerのバイト配置。全長は48~byte。}
+  \label{fig:format-svg-stf-bytes}
+\end{figure}
 
 \clearpage
 \subsubsection{HeartbeatFrame::Header / 16 byte}
@@ -353,9 +385,15 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 \hline\end{longtable}}
 
 図\ref{fig:format-svg-hbf-bytes}に示す。
-\begin{figure}[htbp]\centering
-\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/hbf-bytes.pdf}}}
-\caption{HeartbeatFrame::Headerのバイト配置。全長は16 byte。アドレスは各行の左から右へ増加し、行は上から下へ並ぶ。}\label{fig:format-svg-hbf-bytes}\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \headerbytelayout{
+    +0 & \multicolumn{8}{c|}{magic} \\ \hline
+    +8 & \multicolumn{4}{c|}{length} & \multicolumn{2}{c|}{hLength} & \multicolumn{2}{c|}{type} \\ \hline
+  }
+  \caption{HeartbeatFrame::Headerのバイト配置。全長は16~byte。}
+  \label{fig:format-svg-hbf-bytes}
+\end{figure}
 
 \clearpage
 \subsubsection{Filter::v1::Header / 56 byte}
@@ -387,9 +425,20 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 \hline\end{longtable}}
 
 図\ref{fig:format-svg-filter-bytes}に示す。
-\begin{figure}[htbp]\centering
-\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/filter-bytes.pdf}}}
-\caption{Filter::v1::Headerのバイト配置。全長は56 byte。アドレスは各行の左から右へ増加し、行は上から下へ並ぶ。}\label{fig:format-svg-filter-bytes}\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \headerbytelayout{
+    +0 & \multicolumn{8}{c|}{magic} \\ \hline
+    +8 & \multicolumn{4}{c|}{length} & \multicolumn{2}{c|}{hLength} & \multicolumn{2}{c|}{type} \\ \hline
+    +16 & \multicolumn{4}{c|}{timeFrameId} & \multicolumn{4}{c|}{numTrigs} \\ \hline
+    +24 & \multicolumn{4}{c|}{workerId} & \multicolumn{4}{c|}{numMessages} \\ \hline
+    +32 & \multicolumn{4}{c|}{elapseTime} & \multicolumn{4}{c|}{reserve} \\ \hline
+    +40 & \multicolumn{8}{c|}{timeSec} \\ \hline
+    +48 & \multicolumn{8}{c|}{timeUSec} \\ \hline
+  }
+  \caption{Filter::v1::Headerのバイト配置。全長は56~byte。}
+  \label{fig:format-svg-filter-bytes}
+\end{figure}
 
 \clearpage
 \subsubsection{Filter::v1::TrgTimeHeader / 16 byte}
@@ -412,9 +461,15 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 \hline\end{longtable}}
 
 図\ref{fig:format-svg-trigger-bytes}に示す。
-\begin{figure}[htbp]\centering
-\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/trigger-bytes.pdf}}}
-\caption{Filter::v1::TrgTimeHeaderのバイト配置。全長は16 byte。アドレスは各行の左から右へ増加し、行は上から下へ並ぶ。}\label{fig:format-svg-trigger-bytes}\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \headerbytelayout{
+    +0 & \multicolumn{8}{c|}{magic} \\ \hline
+    +8 & \multicolumn{4}{c|}{length} & \multicolumn{2}{c|}{hLength} & \multicolumn{2}{c|}{type} \\ \hline
+  }
+  \caption{Filter::v1::TrgTimeHeaderのバイト配置。全長は16~byte。}
+  \label{fig:format-svg-trigger-bytes}
+\end{figure}
 
 \clearpage
 \subsubsection{Filter::v1::TrgTime / 8 byte}
@@ -435,9 +490,14 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 \hline\end{longtable}}
 
 図\ref{fig:format-svg-trgtime-bytes}に示す。
-\begin{figure}[htbp]\centering
-\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/trgtime-bytes.pdf}}}
-\caption{Filter::v1::TrgTimeのバイト配置。全長は8 byte。アドレスは各行の左から右へ増加し、行は上から下へ並ぶ。}\label{fig:format-svg-trgtime-bytes}\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \headerbytelayout{
+    +0 & \multicolumn{4}{c|}{time} & \multicolumn{4}{c|}{type} \\ \hline
+  }
+  \caption{Filter::v1::TrgTimeのバイト配置。全長は8~byte。}
+  \label{fig:format-svg-trgtime-bytes}
+\end{figure}
 
 \clearpage
 \subsubsection{FileSinkHeader::v1::Header / 304 byte}
@@ -466,9 +526,20 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 \hline\end{longtable}}
 
 図\ref{fig:format-svg-file-header-bytes}に示す。
-\begin{figure}[htbp]\centering
-\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/file-header-bytes.pdf}}}
-\caption{FileSinkHeader::v1::Headerのバイト配置。全長は304 byte。アドレスは各行の左から右へ増加し、行は上から下へ並ぶ。}\label{fig:format-svg-file-header-bytes}\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \headerbytelayout{
+    +0 & \multicolumn{8}{c|}{magic} \\ \hline
+    +8 & \multicolumn{4}{c|}{length} & \multicolumn{2}{c|}{hLength} & \multicolumn{2}{c|}{type} \\ \hline
+    +16 & \multicolumn{8}{c|}{fairMQDeviceType} \\ \hline
+    +24 & \multicolumn{8}{c|}{runNumber} \\ \hline
+    +32 & \multicolumn{8}{c|}{startUnixtime} \\ \hline
+    +40 & \multicolumn{8}{c|}{stopUnixtime} \\ \hline
+    +48〜+303 & \multicolumn{8}{c|}{comments[256]} \\ \hline
+  }
+  \caption{FileSinkHeader::v1::Headerのバイト配置。全長は304~byte。commentsの256~byteを最終行にまとめて示す。}
+  \label{fig:format-svg-file-header-bytes}
+\end{figure}
 
 \clearpage
 \subsubsection{FileSinkTrailer::v1::Trailer / 304 byte}
@@ -497,9 +568,20 @@ offset [B] & size [B] & field / type & 内容 \\ \hline\endfirsthead
 \hline\end{longtable}}
 
 図\ref{fig:format-svg-file-trailer-bytes}に示す。
-\begin{figure}[htbp]\centering
-\makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/file-trailer-bytes.pdf}}}
-\caption{FileSinkTrailer::v1::Trailerのバイト配置。全長は304 byte。アドレスは各行の左から右へ増加し、行は上から下へ並ぶ。}\label{fig:format-svg-file-trailer-bytes}\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \headerbytelayout{
+    +0 & \multicolumn{8}{c|}{magic} \\ \hline
+    +8 & \multicolumn{4}{c|}{length} & \multicolumn{2}{c|}{hLength} & \multicolumn{2}{c|}{type} \\ \hline
+    +16 & \multicolumn{8}{c|}{fairMQDeviceType} \\ \hline
+    +24 & \multicolumn{8}{c|}{runNumber} \\ \hline
+    +32 & \multicolumn{8}{c|}{startUnixtime} \\ \hline
+    +40 & \multicolumn{8}{c|}{stopUnixtime} \\ \hline
+    +48〜+303 & \multicolumn{8}{c|}{comments[256]} \\ \hline
+  }
+  \caption{FileSinkTrailer::v1::Trailerのバイト配置。全長は304~byte。commentsの256~byteを最終行にまとめて示す。}
+  \label{fig:format-svg-file-trailer-bytes}
+\end{figure}
 
 \FloatBarrier
 \subsection{サイズと個数の関係}
