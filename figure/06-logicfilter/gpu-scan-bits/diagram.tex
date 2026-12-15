@@ -2,14 +2,14 @@
 \begingroup
 \small
 \renewcommand{\arraystretch}{1.25}
-\begin{tabular}{l|*{9}{c}}
-  時間ビン & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
+\begin{tabular}{l|*{10}{c}}
+  時間ビン & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & \ldots \\
   \hline
-  SubTimeRegion（$A$のビット） & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 1 \\
-  SubTimeRegion（$B$のビット） & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 0 & 1 \\
+  SubTimeRegion（$A$のビット） & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 1 & \ldots \\
+  SubTimeRegion（$B$のビット） & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 0 & 1 & \ldots \\
   \hline
-  TimeRegion（AND条件のビット） & 1 & 0 & 1 & 1 & 0 & 0 & 1 & 1 & 0 \\
-  立ち上がりフラグ & 0 & 0 & \textbf{1} & 0 & 0 & 0 & \textbf{1} & 0 & 0 \\
+  TimeRegion（AND条件のビット） & 1 & 0 & 1 & 1 & 0 & 0 & 1 & 1 & 0 & \ldots \\
+  立ち上がりフラグ & 0 & 0 & \textbf{1} & 0 & 0 & 0 & \textbf{1} & 0 & 0 & \ldots \\
   \hline
 \end{tabular}%
 \endgroup
