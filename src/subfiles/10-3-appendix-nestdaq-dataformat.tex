@@ -151,7 +151,8 @@ TDC64H\_V3とTDC64L\_V3では、ヒット1件を64 bit（8 byte）のDAQ wordで
 }
 
 \subsubsection{TDC64H\_V3 / hit}
-UnpackTdc.h: tdc4n = TDC >> 12。femType=5。
+高分解能型のTDC64H\_V3（\texttt{femType}=5）では、TOT（Time over Threshold、信号がしきい値を超えている時間）とTDC値（ハートビート区間内のヒット時刻）は、ともに1カウントが$1/1024$~ns（約$0.98$~ps）に相当する\cite{spadi:amaneq-strhrtdc}。
+\texttt{UnpackTdc.h}では、TDC値を12ビット右シフトして、4~ns刻みの時刻値\texttt{tdc4n}を得る。
 
 図\ref{fig:format-svg-hr-v3-bits}に示す。
 \begin{figure}[htbp]
@@ -168,7 +169,8 @@ UnpackTdc.h: tdc4n = TDC >> 12。femType=5。
 \FloatBarrier
 
 \subsubsection{TDC64L\_V3 / hit}
-UnpackTdc.h: tdc4n = TDC >> 2。femType=6。
+低分解能型のTDC64L\_V3（\texttt{femType}=6）では、TOTとTDC値はともに1カウントが1~nsに相当する\cite{spadi:amaneq-strlrtdc}。
+\texttt{UnpackTdc.h}では、TDC値を2ビット右シフトして、4~ns刻みの時刻値\texttt{tdc4n}を得る。
 
 図\ref{fig:format-svg-lr-v3-bits}に示す。
 \begin{figure}[htbp]
