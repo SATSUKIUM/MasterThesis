@@ -459,15 +459,15 @@ PCIe 3.0の16レーン構成を比較の基準にすると、片方向の理論�
 
 \begin{table}[H]
   \centering
-  \caption{30ビンに対するStream Compactionの例。LUT評価値のHはhigh、Lはlowを示す。}
+  \caption{30ビンに対するStream Compactionの例。LUT評価値の1はhigh、0はlowを示す。}
   \label{tab:logicfilter-gpu-stream-compaction}
   \small
-  \setlength{\tabcolsep}{2.2pt}
+  \setlength{\tabcolsep}{1.6pt}
   \renewcommand{\arraystretch}{1.35}
   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l|*{30}{c}@{}}
-    時間ビン & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 & 15 & 16 & 17 & 18 & 19 & 20 & 21 & 22 & 23 & 24 & 25 & 26 & 27 & 28 & 29 \\
+    時間ビン & \makebox[1em]{0} & \makebox[1em]{1} & \makebox[1em]{2} & \makebox[1em]{3} & \makebox[1em]{4} & \makebox[1em]{5} & \makebox[1em]{6} & \makebox[1em]{7} & \makebox[1em]{8} & \makebox[1em]{9} & \makebox[1em]{10} & \makebox[1em]{11} & \makebox[1em]{12} & \makebox[1em]{13} & \makebox[1em]{14} & \makebox[1em]{15} & \makebox[1em]{16} & \makebox[1em]{17} & \makebox[1em]{18} & \makebox[1em]{19} & \makebox[1em]{20} & \makebox[1em]{21} & \makebox[1em]{22} & \makebox[1em]{23} & \makebox[1em]{24} & \makebox[1em]{25} & \makebox[1em]{26} & \makebox[1em]{27} & \makebox[1em]{28} & \makebox[1em]{29} \\
     \hline
-    LUT評価値 & H & L & H & H & L & L & H & H & L & L & H & H & H & L & L & L & H & H & L & L & L & L & L & H & H & H & L & H & H & L \\
+    LUT評価値 & 1 & 0 & 1 & 1 & 0 & 0 & 1 & 1 & 0 & 0 & 1 & 1 & 1 & 0 & 0 & 0 & 1 & 1 & 0 & 0 & 0 & 0 & 0 & 1 & 1 & 1 & 0 & 1 & 1 & 0 \\
     立ち上がりフラグ & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 0 \\
     排他的累積和 & 0 & 0 & 0 & 1 & 1 & 1 & 1 & 2 & 2 & 2 & 2 & 3 & 3 & 3 & 3 & 3 & 3 & 4 & 4 & 4 & 4 & 4 & 4 & 4 & 5 & 5 & 5 & 5 & 6 & 6 \\
     出力配列の添字 & -- & -- & \textbf{0} & -- & -- & -- & \textbf{1} & -- & -- & -- & \textbf{2} & -- & -- & -- & -- & -- & \textbf{3} & -- & -- & -- & -- & -- & -- & \textbf{4} & -- & -- & -- & \textbf{5} & -- & -- \\
