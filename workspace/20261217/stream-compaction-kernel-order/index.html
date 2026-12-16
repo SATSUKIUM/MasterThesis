@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>Stream Compactionのカーネル起動順序</title>
+<h1>Stream Compactionのカーネル起動順序</h1>
+<p>2026年12月17日</p>
+<p>第6章にTimeRegionのスキャン、Exclusive Sum、出力バッファの生成の3段階を追記した。Exclusive Sumはビンiの手前までのフラグを数え、出力バッファではその和を添字に使って元のビン番号iを書き込む。図のキャプションもこの対応に合わせた。</p>
+<p>20261128-packed-h2d-refreshのsmall-async計測時ソースの <code>Trigger.cxx</code> の <code>devFindRisingEdges</code>, <code>DeviceScan::ExclusiveSum</code>, <code>devCompactRisingEdges</code> と照合した。論文PDFは生成していない。</p>
+</html>

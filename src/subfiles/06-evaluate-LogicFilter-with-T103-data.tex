@@ -457,6 +457,16 @@ PCIe 3.0の16レーン構成を比較の基準にすると、片方向の理論�
 
 表\ref{tab:logicfilter-gpu-stream-compaction}では、図\ref{fig:logicfilter-gpu-scan-bits}の例を30ビンに広げた。例えば、ビン16より前にフラグが1のビンが3つあるため、ビン16の排他的累積和は3であり、出力配列の添字3にビン番号16を書き込む。
 
+以上の処理は次のようなカーネル起動順序で実現される。
+\begin{enumerate}
+  \item \textbf{TimeRegionのスキャン}。
+    各スレッドがTimeRegionの1つのビンを担当し、そのインデックスを$i$とする。同じハートビート区間内のビン$i-1$と$i$をLUTで評価し、コインシデンスの立ち上がりを検出した場合は、立ち上がりフラグ配列の第$i$要素を1にする。ハートビート区間の先頭ビンのフラグは0とする。
+  \item \textbf{Exclusive Sum}。
+    立ち上がりフラグ配列の第0要素から第$i-1$要素までに含まれる1の個数$N_i$を、Exclusive Sum配列の第$i$要素に書き込む。$N_0=0$とする。
+  \item \textbf{出力バッファの生成}。
+    各スレッドが1つの時間ビン$i$を担当する。立ち上がりフラグ配列の第$i$要素が1なら、Exclusive Sum配列の第$i$要素の値$N_i$を出力先のインデックスとして、出力バッファの第$N_i$要素に元のビン番号$i$を書き込む。
+\end{enumerate}
+
 \begin{table}[H]
   \centering
   \caption{30ビンに対するStream Compactionの例。LUT評価値の1はhigh、0はlowを示す。}
