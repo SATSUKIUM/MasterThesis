@@ -459,19 +459,20 @@ PCIe 3.0の16レーン構成を比較の基準にすると、片方向の理論�
 
 \begin{table}[H]
   \centering
-  \caption{30ビンに対するStream Compactionの例。}
+  \caption{30ビンに対するStream Compactionの例。LUT評価値のHはhigh、Lはlowを示す。}
   \label{tab:logicfilter-gpu-stream-compaction}
   \scriptsize
   \setlength{\tabcolsep}{2.2pt}
   \renewcommand{\arraystretch}{1.35}
-  \begin{tabular}{l|*{30}{c}}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l|*{30}{c}@{}}
     時間ビン & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 & 15 & 16 & 17 & 18 & 19 & 20 & 21 & 22 & 23 & 24 & 25 & 26 & 27 & 28 & 29 \\
     \hline
+    LUT評価値 & H & L & H & H & L & L & H & H & L & L & H & H & H & L & L & L & H & H & L & L & L & L & L & H & H & H & L & H & H & L \\
     立ち上がりフラグ & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 0 \\
     排他的累積和 & 0 & 0 & 0 & 1 & 1 & 1 & 1 & 2 & 2 & 2 & 2 & 3 & 3 & 3 & 3 & 3 & 3 & 4 & 4 & 4 & 4 & 4 & 4 & 4 & 5 & 5 & 5 & 5 & 6 & 6 \\
     出力配列の添字 & -- & -- & \textbf{0} & -- & -- & -- & \textbf{1} & -- & -- & -- & \textbf{2} & -- & -- & -- & -- & -- & \textbf{3} & -- & -- & -- & -- & -- & -- & \textbf{4} & -- & -- & -- & \textbf{5} & -- & -- \\
     \hline
-  \end{tabular}\par\smallskip
+  \end{tabular*}\par\smallskip
   出力配列 $[2, 6, 10, 16, 23, 27]$\qquad 成立件数 6
 \end{table}
 
