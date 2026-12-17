@@ -15,8 +15,8 @@
   \node[row label] at (-0.34,-0.60) {LUT評価値};
   \node[operation,text=edgeDetectionColor] at (-0.34,-1.25) {rising edge検出};
   \node[row label] at (-0.34,-1.85) {立ち上がりフラグ};
-  \node[operation,text=exclusiveSumColor] at (-0.34,-2.63) {exclusive sum（全ビン）};
-  \node[row label] at (-0.34,-3.40) {排他的累積和};
+  \node[operation,text=exclusiveSumColor] at (-0.34,-2.63) {Exclusive Sum};
+  \node[row label] at (-0.34,-3.40) {Exclusive Sum};
 
   \foreach \lutValue/\flagValue/\prefixCount [count=\bin from 0] in {
     1/0/0,0/0/0,1/1/0,1/0/1,0/0/1,0/0/1,1/1/1,1/0/2,0/0/2,0/0/2,
@@ -38,9 +38,9 @@
   \draw[connector,draw=exclusiveSumColor] (-0.19,-3.05) -- (-0.19,-2.90) -- (11.21,-2.90) -- (11.21,-3.05);
   \draw[mapping,draw=exclusiveSumColor] (5.51,-2.35) -- (5.51,-2.90);
 
-  \node[operation] at (1.40,-4.55) {立ち上がりフラグが1なら、排他的累積和\\の値をインデックスとして、元のビン番号を\\出力配列に書き込む};
-  \node[row label] at (2.95,-5.60) {出力配列の添字};
-  \node[row label] at (2.95,-6.20) {出力配列の値（ビン番号）};
+  \node[operation] at (1.40,-4.55) {立ち上がりフラグが1なら、\\Exclusive Sumの値を\\インデックスとして、元の\\ビン番号を出力配列に書き込む};
+  \node[row label] at (2.95,-5.60) {出力バッファ配列の添字};
+  \node[row label] at (2.95,-6.20) {出力バッファ配列の値};
   \foreach \sourceBin [count=\destination from 0] in {2,6,10,16,23,27} {
     \pgfmathtruncatemacro{\previousBin}{\sourceBin-1}
     \coordinate (edge-\sourceBin) at ({0.38*\sourceBin},-1.13);
