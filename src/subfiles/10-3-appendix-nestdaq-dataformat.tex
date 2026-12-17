@@ -313,8 +313,8 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
 }
 
 
-\subsubsection{TimeFrame::v1::Header / 24 byte}
-定義は\texttt{TimeFrameHeader.h}の該当する構造体を参照する。
+\subsubsection{TimeFrame::v1::Header}
+全長は24~byteである。定義は\texttt{TimeFrameHeader.h}の該当する構造体を参照する。
 
 \begin{itemize}
 \item META=0x0001、SLICE=0x0002。typeの上位8 bitはframework用、下位8 bitは実験用。
@@ -353,8 +353,8 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
   \label{fig:format-svg-tf-bytes}
 \end{figure}
 
-\subsubsection{SubTimeFrame::v1::Header / 48 byte}
-定義は\texttt{SubTimeFrameHeader.h}の該当する構造体を参照する。
+\subsubsection{SubTimeFrame::v1::Header}
+全長は48~byteである。定義は\texttt{SubTimeFrameHeader.h}の該当する構造体を参照する。
 
 \begin{itemize}
 \item META=1。STFBuilderはtypeにthrottling状態を設定する。
@@ -401,8 +401,8 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
   \label{fig:format-svg-stf-bytes}
 \end{figure}
 
-\subsubsection{HeartbeatFrame::Header / 16 byte}
-定義は\texttt{HeartbeatFrameHeader.h}の該当する構造体を参照する。
+\subsubsection{HeartbeatFrame::Header}
+全長は16~byteである。定義は\texttt{HeartbeatFrameHeader.h}の該当する構造体を参照する。
 
 \begin{itemize}
 \item STFBuilder内の別定義HBFHeaderも同じ先頭16 byte配置。offset 14はreserveという名前で0に初期化される。
@@ -438,8 +438,8 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
   \label{fig:format-svg-hbf-bytes}
 \end{figure}
 
-\subsubsection{Filter::v1::Header / 56 byte}
-定義は\texttt{FilterHeader.h}の該当する構造体を参照する。
+\subsubsection{Filter::v1::Header}
+全長は56~byteである。定義は\texttt{FilterHeader.h}の該当する構造体を参照する。
 
 \begin{itemize}
 \item LogicFilter出力では単一のFilter HeaderとHBF別Trigger Timeブロックが続く。
@@ -488,8 +488,8 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
   \label{fig:format-svg-filter-bytes}
 \end{figure}
 
-\subsubsection{Filter::v1::TrgTimeHeader / 16 byte}
-定義は\texttt{FilterHeader.h}の該当する構造体を参照する。
+\subsubsection{Filter::v1::TrgTimeHeader}
+全長は16~byteである。定義は\texttt{FilterHeader.h}の該当する構造体を参照する。
 
 \begin{itemize}
 \item 直後にTrgTimeがN個続く。length=16+8N。Trigger数が0でも16 byteのHeaderはあり得る。
@@ -524,8 +524,8 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
   \label{fig:format-svg-trigger-bytes}
 \end{figure}
 
-\subsubsection{Filter::v1::TrgTime / 8 byte}
-定義は\texttt{FilterHeader.h}の該当する構造体を参照する。
+\subsubsection{Filter::v1::TrgTime}
+全長は8~byteである。定義は\texttt{FilterHeader.h}の該当する構造体を参照する。
 
 \begin{itemize}
 \item magicは持たない。各レコードは8 byte。timeの比較単位は4 ns系（tdc4n）。
@@ -557,8 +557,8 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
   \label{fig:format-svg-trgtime-bytes}
 \end{figure}
 
-\subsubsection{FileSinkHeader::v1::Header / 304 byte}
-定義は\texttt{FileSinkHeader.h}の該当する構造体を参照する。
+\subsubsection{FileSinkHeader::v1::Header}
+全長は304~byteである。定義は\texttt{FileSinkHeader.h}の該当する構造体を参照する。
 
 \begin{itemize}
 \item offset 8〜15はuint64\_t sizeとのunion。length / hLength / typeとしても参照する。
@@ -604,8 +604,8 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
   \label{fig:format-svg-file-header-bytes}
 \end{figure}
 
-\subsubsection{FileSinkTrailer::v1::Trailer / 304 byte}
-定義は\texttt{FileSinkTrailer.h}の該当する構造体を参照する。
+\subsubsection{FileSinkTrailer::v1::Trailer}
+全長は304~byteである。定義は\texttt{FileSinkTrailer.h}の該当する構造体を参照する。
 
 \begin{itemize}
 \item offset 8〜15はuint64\_t sizeとのunion。length / hLength / typeとしても参照する。
