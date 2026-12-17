@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>処理時間計測に用いるクロックの執筆メモ</title>
+<h1>処理時間計測に用いるクロックの執筆メモ</h1>
+<p>2026年12月17日</p>
+<p>第6章の時刻取得の説明直後に、std::chronoのクロックが扱う時刻と時間間隔、3種の時計の用途と保証、steady_clockを用いる理由を執筆メモとして追加した。</p>
+<p>実装は、LogicFilter-GPU-SPADI-A-WG4の <code>measurements/20261128-packed-h2d-refresh/builds/packed-async/source/LogicFilter/GPU/LogicFilter.cu</code> で確認した。ElapsedClockはsteady_clockの別名であり、呼び出し直後と記録処理の前で時刻を取得している。</p>
+<p>C++作業草案の参照箇所は、<a href="https://eel.is/c++draft/time.clock.req">クロックの要件</a>、<a href="https://eel.is/c++draft/time.clock.system">system_clock</a>、<a href="https://eel.is/c++draft/time.clock.steady">steady_clock</a>、<a href="https://eel.is/c++draft/time.clock.hires">high_resolution_clock</a>。論文PDFは再生成していない。</p>
+</html>

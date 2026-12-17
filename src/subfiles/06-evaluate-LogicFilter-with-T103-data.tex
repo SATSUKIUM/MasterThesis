@@ -534,6 +534,16 @@ LogicFilter1プロセスのスループットを知ることが出来れば、�
 
 NestDAQデバイスはデータ取得中はRUNNINGという状態にあり、ConditionalRun()という関数がポーリングされる。LogicFilterはConditonalRun()内で1つのTimeFrameを受け取り、コインシデンス判定をした後にコインシデンス成立時刻を付与した上で後段プロセスへとメッセージキューを送信する。ConditionalRun()は1~TimeFrameを単位とした処理ループであると言える。関数ConditionalRun()の内部にシステムクロックから時刻を取得する処理を追加した。経過時間の計測には単調クロックである\texttt{std::chrono::steady\_clock}を用い、関数の呼び出し直後、受信と送信処理それぞれの開始時と終了時、メッセージ解放後に時刻を取得した。図\ref{fig:logicfilter-conditional-run-timing}にこれらの計測位置を示す。
 
+\begin{writingmemo}[\texttt{std::chrono}のクロックと経過時間の計測]
+  \texttt{std::chrono}のクロックは、基準時点（epoch）に対する時刻を表す\texttt{time\_point}と、時間間隔を表す\texttt{duration}を持つ。\texttt{now()}で取得した同じクロックの二つの時刻を引くと、経過時間が\texttt{duration}で得られる。
+  \begin{itemize}
+    \item \texttt{system\_clock}はOSの実時刻を表し、ログに日時を付ける用途に使える。時刻合わせなどで実時刻が補正されると、二つの時刻の差にも補正が入ることがある。
+    \item \texttt{steady\_clock}は、物理時間が進んでも読み値が後戻りせず、一定の速さで進むことが規格で保証される。\texttt{ConditionalRun()}の測定に必要なのは各区間の経過時間なので、この保証のあるクロックを使う。
+    \item \texttt{high\_resolution\_clock}は、その実装で刻み周期が最も短いクロックである。\texttt{steady\_clock}と同じ型になる実装も、\texttt{system\_clock}と同じ型になる実装もあり、単調性は実装の\texttt{is\_steady}で確認できる。\texttt{steady\_clock}の別名であれば、どちらを指定しても同じクロックになる。刻み周期やナノ秒での出力は、実際に識別できる時間差や測定精度とは区別する。
+  \end{itemize}
+  実装では\texttt{ElapsedClock}を\texttt{std::chrono::steady\_clock}の別名として定義している。規格の参照箇所は作業ログに記録した。
+\end{writingmemo}
+
 \begin{figure}[htbp]
   \centering
   \makebox[\linewidth][c]{\resizebox{0.95\linewidth}{!}{\input{\subfix{../../figure/06-logicfilter/conditional-run-timing/diagram.tex}}}}
