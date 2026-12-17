@@ -413,7 +413,7 @@ DAQワード単位で並列でMark処理を行うアルゴリズムをCUDAで実
 \begin{figure}[htbp]
   \centering
   \makebox[\linewidth][c]{\input{\subfix{../../figure/06-logicfilter/gpu-mark-flowchart/diagram.tex}}}
-  \caption{GPUでの並列Mark処理。各スレッドが担当するDAQワードについて、該当する時間ビンを更新する。}
+  \caption[GPUでの並列Mark処理]{GPUでの並列Mark処理。各スレッドが担当するDAQワードについて、該当する時間ビンを更新する。}
   \label{fig:logicfilter-gpu-mark-flowchart}
 \end{figure}
 
@@ -436,7 +436,7 @@ Scan TimeRegionでは、TimeRegionの1つの時間ビンに1スレッドを割�
 \begin{figure}[htbp]
   \centering
   \input{\subfix{../../figure/06-logicfilter/gpu-scan-bits/diagram.tex}}
-  \caption{並列Scanにおけるビット列の例。各列は同一ハートビート区間内の時間ビンを示す。SubTimeRegionで$A$, $B$のビットがともに0のとき、TimeRegionの対応ビットが1になる。最下段はScan TimeRegionで検出した立ち上がりフラグを示す。}
+  \caption[GPUでの並列Scanのビット列]{並列Scanにおけるビット列の例。各列は同一ハートビート区間内の時間ビンを示す。SubTimeRegionで$A$, $B$のビットがともに0のとき、TimeRegionの対応ビットが1になる。最下段はScan TimeRegionで検出した立ち上がりフラグを示す。}
   \label{fig:logicfilter-gpu-scan-bits}
 \end{figure}
 
@@ -505,14 +505,14 @@ LogicFilterにおけるコインシデンス時刻の集約に採用したStream
   \end{tabular*}
   % \par\smallskip
   % 出力配列 $[2, 6, 10, 16, 23, 27]$\qquad 成立件数 6
-  \caption{立ち上がりフラグのExclusive Sumの例。}
+  \caption[立ち上がりフラグのExclusive Sum]{立ち上がりフラグのExclusive Sumの例。}
   \label{fig:logicfilter-gpu-exclusive-sum}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \input{\subfix{../../figure/06-logicfilter/gpu-stream-compaction/diagram.tex}}
-  \caption{Stream CompactionにおけるTimeRegionのビンから出力要素への対応。LUT出力が直前のビンの0から1に変わると、立ち上がりフラグが1になる。フラグが1の6ビンについて、排他的累積和を出力先の添字として用い、元のビン番号を時刻順に格納する。}
+  \caption[Stream Compactionの出力先の決定]{Stream CompactionにおけるTimeRegionのビンから出力要素への対応。LUT出力が直前のビンの0から1に変わると、立ち上がりフラグが1になる。フラグが1の6ビンについて、排他的累積和を出力先の添字として用い、元のビン番号を時刻順に格納する。}
   \label{fig:logicfilter-gpu-stream-compaction}
 \end{figure}
 

@@ -36,7 +36,7 @@ NestDAQはFEE(Front-End Electronics)の出力するデータを受け取り、�
 
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/01-fee.pdf}}}
-\caption{FEEの出力。中央に表示したラベルは格納されるワードを示す。}\label{fig:format-svg-01-fee}\end{figure}
+\caption[FEEの出力]{FEEの出力。中央に表示したラベルは格納されるワードを示す。}\label{fig:format-svg-01-fee}\end{figure}
 
 \subsubsection{Sampler}
 \ref{sec:fee-data-stream}で述べたFEEのデータストリームは次のデバイスによってハートビート区間へと区切られる。\texttt{AmQStrTdcSampler}は、FEEから受信したワード列をFairMQのメッセージに格納して送信する（図\ref{fig:format-svg-02-sampler}）。メッセージの境界は受信バッファに従うため、HBDの位置と一致するとは限らない。
@@ -45,7 +45,7 @@ NestDAQはFEE(Front-End Electronics)の出力するデータを受け取り、�
 
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/02-sampler.pdf}}}
-\caption{Samplerの出力。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}\label{fig:format-svg-02-sampler}\end{figure}
+\caption[Samplerの出力]{Samplerの出力。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}\label{fig:format-svg-02-sampler}\end{figure}
 
 \subsubsection{STFBuilder}
 STFBuilderはHBDを目印に一つのハートビート区間のデータを取り出す。区間が受信メッセージをまたぐ場合はワード列をつなぎ合わせる。ハートビート区間の先頭に16~byteのHeartBeatFrame(HBF) Headerを付け、末尾のHBDを含むHeartbeat Frame（HBF）として格納する。HBF Headerの\texttt{length}はヘッダとペイロードを含む全長である。
@@ -56,14 +56,14 @@ STF Headerと各HBFはそれぞれFairMQ multipartの一つのpartに格納さ�
 
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/03-stfbuilder.pdf}}}
-\caption{STFBuilderの出力。\texttt{max-hbf}で指定した個数のHBFを一つのSTFにまとめる。太字は前段から追加・変更された要素を示す。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}\label{fig:format-svg-03-stfbuilder}\end{figure}
+\caption[STFBuilderの出力]{STFBuilderの出力。\texttt{max-hbf}で指定した個数のHBFを一つのSTFにまとめる。太字は前段から追加・変更された要素を示す。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}\label{fig:format-svg-03-stfbuilder}\end{figure}
 
 \subsubsection{TimeFrameBuilder}
 TimeFrameBuilderは、同じ\texttt{timeFrameId}を持つSTFを読み出し元ごとに集め、必要な読み出し元が揃った時点でTimeFrame（TF）を構成する。その出力では24 byteのTF Headerの後に、各読み出し元のSTFが順に並ぶ（図\ref{fig:format-svg-04-timeframebuilder}）。TF Headerには\texttt{numSource}、\texttt{timeFrameId}および全長を格納する。この段階では受け取ったSTFの内容を保ったまま出力のmultipartに移す。
 
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/04-timeframebuilder.pdf}}}
-\caption{TimeFrameBuilderの出力。各読み出し元のSTFには\texttt{max-hbf}で指定した個数のHBFが入る。太字は前段から追加・変更された要素を示す。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}\label{fig:format-svg-04-timeframebuilder}\end{figure}
+\caption[TimeFrameBuilderの出力]{TimeFrameBuilderの出力。各読み出し元のSTFには\texttt{max-hbf}で指定した個数のHBFが入る。太字は前段から追加・変更された要素を示す。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}\label{fig:format-svg-04-timeframebuilder}\end{figure}
 
 \subsubsection{LogicFilter}
 LogicFilterは、同じハートビート区間に属するヒットを照合し、設定した論理条件でコインシデンスが成立した時刻を求める。出力のTF HeaderとSTF列の間に、TF全体で一つのFilter Headerと、ハートビート区間ごとのTrigger Timeブロックを挿入する（図\ref{fig:format-svg-05-logicfilter}）。各ブロックは16~byteのTrigger Time Headerと、1件8~byteの\texttt{TrgTime}列で構成される。
@@ -74,7 +74,7 @@ TF内のハートビート区間数を$H$、区間$j$のトリガー数を$n_j$�
 
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/05-logicfilter.pdf}}}
-\caption{LogicFilterの出力。ハートビート区間ごとに一つのTrigger Timeブロックが入る。太字は前段から追加・変更された要素を示す。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}\label{fig:format-svg-05-logicfilter}\end{figure}
+\caption[LogicFilterの出力]{LogicFilterの出力。ハートビート区間ごとに一つのTrigger Timeブロックが入る。太字は前段から追加・変更された要素を示す。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}\label{fig:format-svg-05-logicfilter}\end{figure}
 
 \subsubsection{TimeFrameSlicerByLogicTiming}
 TimeFrameSlicerByLogicTiming（以下、Slicer）は、LogicFilterの出力するTFをハートビート区間ごとに処理する。各区間では、まずトリガー時刻の一覧などを収めたMETAレコードを一つ作り、その後にトリガーごとのイベントパケットをSLICEレコードとして並べる（図\ref{fig:format-svg-06-slicer}）。トリガーのない区間でもMETAは出力される。
@@ -93,7 +93,7 @@ Slicerは一つの区間のMETAとSLICEを順に一つのバッファに格納�
 
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.80\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/06-slicer.pdf}}}
-\caption{TimeFrameSlicerByLogicTimingの出力。ハートビート区間ごとに一つのMETAと、トリガーごとに一つのSLICEを出力する。太字は前段から追加・変更された要素を示す。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}\label{fig:format-svg-06-slicer}\end{figure}
+\caption[TimeFrameSlicerByLogicTimingの出力]{TimeFrameSlicerByLogicTimingの出力。ハートビート区間ごとに一つのMETAと、トリガーごとに一つのSLICEを出力する。太字は前段から追加・変更された要素を示す。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}\label{fig:format-svg-06-slicer}\end{figure}
 
 \subsubsection{High Level Filter}
 High Level Filterの共通処理\texttt{FilterTimeFrameSliceABC}は、Slicerの出力をTF、STF、HBFの階層に分けて読み込む。
@@ -119,7 +119,7 @@ METAは常に保持し、SLICEは\texttt{ProcessSlice}の判定に従って保�
     \caption{選別後のデータ構造。言い換えるとHigh Level Filterの出力。SLICE \#1を除去する。半透明・破線は除去された要素の位置を示す。}
     \label{fig:format-svg-07-filter-output}
   \end{subfigure}
-  \caption{High Level FilterによるSLICE選別の前後でのデータ構造。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}
+  \caption[High Level FilterのSLICE選別前後のデータ構造]{High Level FilterによるSLICE選別の前後でのデータ構造。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}
   \label{fig:format-svg-07-filter}
 \end{figure}
 
@@ -133,7 +133,7 @@ HeaderとTrailerのフィールド配置は共通で、\texttt{time\_t}が8 byte
 
 \begin{figure}[htbp]\centering
 \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.95\textheight,keepaspectratio]{\subfix{../../figure/10-3-nestdaq-dataformat/pdf/08-filesink.pdf}}}
-\caption{FileSinkの出力。元のTFに含まれるハートビート区間ごとに一つのMETAが保存される。太字は前段から追加・変更された要素を示す。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}\label{fig:format-svg-08-filesink}\end{figure}
+\caption[FileSinkの出力]{FileSinkの出力。元のTFに含まれるハートビート区間ごとに一つのMETAが保存される。太字は前段から追加・変更された要素を示す。左揃えの見出しはデータのまとまりを、中央揃えのラベルは格納されるレコードを示す。}\label{fig:format-svg-08-filesink}\end{figure}
 
 
 \FloatBarrier
@@ -185,7 +185,7 @@ HeaderとTrailerのフィールド配置は共通で、\texttt{time\_t}が8 byte
     \multicolumn{22}{c|}{TOT} &
     \multicolumn{29}{c|}{TDC}
   }
-  \caption{HR-TDCのDAQワードのビット配置。}
+  \caption[HR-TDCのDAQワードのビット配置]{HR-TDCのDAQワードのビット配置。}
   \label{fig:format-svg-hr-v3-bits}
 \end{figure}
 \FloatBarrier
@@ -203,7 +203,7 @@ HeaderとTrailerのフィールド配置は共通で、\texttt{time\_t}が8 byte
     \multicolumn{19}{c|}{TDC} &
     \multicolumn{15}{c|}{Zero padding}
   }
-  \caption{LR-TDCのDAQワードのビット配置。}
+  \caption[LR-TDCのDAQワードのビット配置]{LR-TDCのDAQワードのビット配置。}
   \label{fig:format-svg-lr-v3-bits}
 \end{figure}
 \FloatBarrier
@@ -221,7 +221,7 @@ AmQStrTdcData.h v1。UnpackTdc.h V3はflag、toffset、hartbeatを抽出する�
     \multicolumn{16}{c|}{time offset} &
     \multicolumn{24}{c|}{HB frame ID}
   }
-  \caption{Heartbeat Delimiterの第1ワード。上位6ビットのtypeは\texttt{0x1c}であり、Rは予約領域を示す。}
+  \caption[Heartbeat Delimiterの第1ワード]{Heartbeat Delimiterの第1ワード。上位6ビットのtypeは\texttt{0x1c}であり、Rは予約領域を示す。}
   \label{fig:format-svg-hbd1-bits}
 \end{figure}
 \FloatBarrier
@@ -239,7 +239,7 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
     \multicolumn{20}{c|}{generated size} &
     \multicolumn{20}{c|}{transferred size}
   }
-  \caption{Heartbeat Delimiterの第2ワード。上位6ビットのtypeは\texttt{0x1e}であり、Rは予約領域を示す。}
+  \caption[Heartbeat Delimiterの第2ワード]{Heartbeat Delimiterの第2ワード。上位6ビットのtypeは\texttt{0x1e}であり、Rは予約領域を示す。}
   \label{fig:format-svg-hbd2-bits}
 \end{figure}
 
@@ -271,7 +271,7 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
   \end{tabular}%
   }
   \endgroup
-  \caption{ヘッダのmagicのバイト配置。左からByte~7、…、Byte~0の順に示す。}
+  \caption[ヘッダのmagicのバイト配置]{ヘッダのmagicのバイト配置。左からByte~7、…、Byte~0の順に示す。}
   \label{fig:format-magic-bytes}
 \end{figure}
 
@@ -349,7 +349,7 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
     +8 & \multicolumn{4}{c|}{length} & \multicolumn{2}{c|}{hLength} & \multicolumn{2}{c|}{type} \\ \hline
     +16 & \multicolumn{4}{c|}{timeFrameId} & \multicolumn{4}{c|}{numSource} \\ \hline
   }
-  \caption{TimeFrame::v1::Headerのバイト配置。全長は24~byte。}
+  \caption[TimeFrame::v1::Headerのバイト配置]{TimeFrame::v1::Headerのバイト配置。全長は24~byte。}
   \label{fig:format-svg-tf-bytes}
 \end{figure}
 
@@ -397,7 +397,7 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
     +32 & \multicolumn{8}{c|}{timeSec} \\ \hline
     +40 & \multicolumn{8}{c|}{timeUSec} \\ \hline
   }
-  \caption{SubTimeFrame::v1::Headerのバイト配置。全長は48~byte。}
+  \caption[SubTimeFrame::v1::Headerのバイト配置]{SubTimeFrame::v1::Headerのバイト配置。全長は48~byte。}
   \label{fig:format-svg-stf-bytes}
 \end{figure}
 
@@ -434,7 +434,7 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
     +0 & \multicolumn{8}{c|}{magic} \\ \hline
     +8 & \multicolumn{4}{c|}{length} & \multicolumn{2}{c|}{hLength} & \multicolumn{2}{c|}{type} \\ \hline
   }
-  \caption{HeartbeatFrame::Headerのバイト配置。全長は16~byte。}
+  \caption[HeartbeatFrame::Headerのバイト配置]{HeartbeatFrame::Headerのバイト配置。全長は16~byte。}
   \label{fig:format-svg-hbf-bytes}
 \end{figure}
 
@@ -484,7 +484,7 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
     +40 & \multicolumn{8}{c|}{timeSec} \\ \hline
     +48 & \multicolumn{8}{c|}{timeUSec} \\ \hline
   }
-  \caption{Filter::v1::Headerのバイト配置。全長は56~byte。}
+  \caption[Filter::v1::Headerのバイト配置]{Filter::v1::Headerのバイト配置。全長は56~byte。}
   \label{fig:format-svg-filter-bytes}
 \end{figure}
 
@@ -520,7 +520,7 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
     +0 & \multicolumn{8}{c|}{magic} \\ \hline
     +8 & \multicolumn{4}{c|}{length} & \multicolumn{2}{c|}{hLength} & \multicolumn{2}{c|}{type} \\ \hline
   }
-  \caption{Filter::v1::TrgTimeHeaderのバイト配置。全長は16~byte。}
+  \caption[Filter::v1::TrgTimeHeaderのバイト配置]{Filter::v1::TrgTimeHeaderのバイト配置。全長は16~byte。}
   \label{fig:format-svg-trigger-bytes}
 \end{figure}
 
@@ -553,7 +553,7 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
   \headerbytelayout{
     +0 & \multicolumn{4}{c|}{time} & \multicolumn{4}{c|}{type} \\ \hline
   }
-  \caption{Filter::v1::TrgTimeのバイト配置。全長は8~byte。}
+  \caption[Filter::v1::TrgTimeのバイト配置]{Filter::v1::TrgTimeのバイト配置。全長は8~byte。}
   \label{fig:format-svg-trgtime-bytes}
 \end{figure}
 
@@ -600,7 +600,7 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
     +40 & \multicolumn{8}{c|}{stopUnixtime} \\ \hline
     +48〜+303 & \multicolumn{8}{c|}{comments[256]} \\ \hline
   }
-  \caption{FileSinkHeader::v1::Headerのバイト配置。全長は304~byte。commentsの256~byteを最終行にまとめて示す。}
+  \caption[FileSinkHeader::v1::Headerのバイト配置]{FileSinkHeader::v1::Headerのバイト配置。全長は304~byte。commentsの256~byteを最終行にまとめて示す。}
   \label{fig:format-svg-file-header-bytes}
 \end{figure}
 
@@ -647,7 +647,7 @@ AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして
     +40 & \multicolumn{8}{c|}{stopUnixtime} \\ \hline
     +48〜+303 & \multicolumn{8}{c|}{comments[256]} \\ \hline
   }
-  \caption{FileSinkTrailer::v1::Trailerのバイト配置。全長は304~byte。commentsの256~byteを最終行にまとめて示す。}
+  \caption[FileSinkTrailer::v1::Trailerのバイト配置]{FileSinkTrailer::v1::Trailerのバイト配置。全長は304~byte。commentsの256~byteを最終行にまとめて示す。}
   \label{fig:format-svg-file-trailer-bytes}
 \end{figure}
 
