@@ -525,7 +525,7 @@ LogicFilterにおけるコインシデンス時刻の集約に採用したStream
 
 % 実装Dでは、実装Cで個別に転送していた全STFのワード列を、ホスト上のページ固定メモリに詰め直し、バッチあたり1回の\texttt{cudaMemcpyAsync}でGPUへ転送する。descriptorの配列は別に転送する。実装Eではさらに、トリガー判定に用いるチャンネルを含むFEEをホスト側で選び、それらのSTFに属するワード列だけを詰め直して転送する。各実装の処理性能は表\ref{tab:logicfilter-single-tproc}に示す。
 
-\subsection{処理性能の評価方法}
+\subsection{処理性能の評価方法}\label{sec:logicfilter-evaluation-method}
 前節で述べたLogicFilterについて性能評価を行った。この節では処理性能の評価方法と測定対象について述べる。
 
 \subsubsection{スループットの定義}
@@ -616,6 +616,8 @@ Mark処理の幅には30を設定した。時刻補正の設定値はUTOFの両�
 \begin{writingmemo}[単一プロセスの測定条件]
   CPU/GPUの実装比較、TFごとの入力サイズ依存、処理内訳を測る詳細計測について、それぞれの測定系列と条件を示す。
 \end{writingmemo}
+CPU版LogicFilterとGPU版LogicFilterの単一プロセスの処理性能の評価は\ref{sec:logicfilter-evaluation-method}で述べた条件に加えて次の詳細な条件を用いた。
+
 入力サイズ依存性の評価では、再生前にTFの位置を索引化するリプレイヤーを1プロセス、LogicFilterを1プロセス、出力をファイルに書き込む\texttt{FileSink}を4プロセス用い、結合入力の100,000 TFを各条件で1回処理した。CPU版はSubTimeRegionの走査と初期化を分けた実装と融合した実装を比較し、GPU版は走査と初期化を融合した実装を用いた。
 
 GPUへの入力転送方式を比較する測定では、索引方式リプレイヤー8プロセスから同じ入力を各1回再生し、GPU 1台を使用するLogicFilter 1プロセスで計800,000 TFを処理した。出力側には、受信データをファイルに書き込まない\texttt{FileNotSink}を8プロセス用いた。キュー上限は64、NUMAノードへの固定は行わなかった。分割転送、全STF一括転送、対象STF一括転送の各条件で1 RUNずつ測定した。詰め直し・転送・Markの内訳には、出力受信プロセスを12個とした別の詳細計測を用いた。
