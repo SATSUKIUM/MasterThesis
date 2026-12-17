@@ -14,6 +14,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("svg", type=Path)
     parser.add_argument("-o", "--output", type=Path)
+    parser.add_argument("--pdf-format", choices=("pdf", "pdf1.5"), default="pdf",
+                        help="use pdf1.5 for figures included in a PDF 1.5 document")
     parser.add_argument("--japanese-font-dir", type=Path,
                         help="directory containing the Regular and Bold Noto Serif CJK JP OTFs")
     args = parser.parse_args()
@@ -51,7 +53,7 @@ def main():
 """, encoding="utf-8")
         generated = stage / "figure.pdf"
         env = dict(os.environ, FONTCONFIG_FILE=str(config), PANGOCAIRO_BACKEND="fc")
-        subprocess.run(["rsvg-convert", "--format=pdf", "--output", str(generated), str(args.svg)],
+        subprocess.run(["rsvg-convert", f"--format={args.pdf_format}", "--output", str(generated), str(args.svg)],
                        env=env, check=True)
         pdf = generated.read_bytes()
         names = {name.split(b"+")[-1] for name in re.findall(rb"/BaseFont\s*/([^\s/<>]+)", pdf)}
