@@ -6,8 +6,8 @@
 - 原本SVGのSHA-256 `48cb586de4807717188fc03070affdd4cc41f11c334c59bd502d9a71160fdeff`
 - 枠・矢印の座標と制御点は原本と同じ作業フォルダの `data/curved-layout.json` に由来する。
 
-このフォルダで原本SVGから図PDFを再生成できる。
+このフォルダで原本SVGから図PDFを再生成できる。変換スクリプトは論文リポジトリの Noto Serif Regular/Bold を指定し、PDFへの埋め込みを検証する。
 
 ```sh
-rsvg-convert --format=pdf --output=gpu-coincidence-overview.pdf gpu-coincidence-overview.svg
+python3 ../render-svg-pdf.py gpu-coincidence-overview.svg
 ```

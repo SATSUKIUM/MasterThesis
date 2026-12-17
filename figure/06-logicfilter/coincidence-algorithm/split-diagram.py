@@ -3,6 +3,7 @@ from pathlib import Path
 import copy
 import xml.etree.ElementTree as ET
 import subprocess
+import sys
 root = Path(__file__).resolve().parent
 ET.register_namespace('', 'http://www.w3.org/2000/svg')
 source = ET.parse(root / 'two-detector-time-region.svg').getroot()
@@ -27,4 +28,5 @@ for name, box, indices in [
         svg.append(el)
     path = root / (name + '.svg')
     ET.ElementTree(svg).write(path, encoding='utf-8', xml_declaration=True)
-    subprocess.run(['rsvg-convert','--format=pdf','--output='+str(root/(name+'.pdf')),str(path)],check=True)
+    subprocess.run([sys.executable, str(root.parent / 'render-svg-pdf.py'), str(path)],
+                   check=True)

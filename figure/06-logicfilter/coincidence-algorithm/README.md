@@ -8,7 +8,7 @@ revision-20261128.htmlのP5の主図を無変更でコピー。SVGはフォン�
 
 図PDFの再生成：
 ```sh
-rsvg-convert --format=pdf --output=figure/06-logicfilter/coincidence-algorithm/two-detector-time-region.pdf figure/06-logicfilter/coincidence-algorithm/two-detector-time-region.svg
+python3 figure/06-logicfilter/render-svg-pdf.py figure/06-logicfilter/coincidence-algorithm/two-detector-time-region.svg
 ```
 論文PDFのビルドとは独立。
 
