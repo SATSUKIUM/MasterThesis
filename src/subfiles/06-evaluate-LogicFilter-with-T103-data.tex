@@ -526,13 +526,29 @@ LogicFilterにおけるコインシデンス時刻の集約に採用したStream
 % 実装Dでは、実装Cで個別に転送していた全STFのワード列を、ホスト上のページ固定メモリに詰め直し、バッチあたり1回の\texttt{cudaMemcpyAsync}でGPUへ転送する。descriptorの配列は別に転送する。実装Eではさらに、トリガー判定に用いるチャンネルを含むFEEをホスト側で選び、それらのSTFに属するワード列だけを詰め直して転送する。各実装の処理性能は表\ref{tab:logicfilter-single-tproc}に示す。
 
 \subsection{処理性能の評価方法}
-前節で述べたLogicFilterについて性能評価を行った。この節では処理性能の評価方法と測定対象について述べる。
+実験本番で必要な計算資源を見積もるため、LogicFilter 1プロセスあたりのスループットを測定した。
 
-LogicFilter1プロセスのスループットを知ることが出来れば、実験本番でどれくらいの計算資源を用意すればよいか見積もることができる。スループットの測定方法について説明する。
+データ取得中、NestDAQデバイスは\texttt{RUNNING}状態にあり、関数\texttt{ConditionalRun()}が繰り返し呼び出される。LogicFilterは1回の呼び出しで1つのTFの受信を試みる。受信できた場合は、コインシデンス判定を行い、成立時刻の情報をTFに付与して後段のプロセスへ送信する。
 
-端的に言うと、LogicFilterのデータ処理ループ1回にかかる時間と処理したデータサイズを記録し、それぞれの総和の割り算でスループットを計算する。続けて詳細を述べる。
+関数\texttt{ConditionalRun()}の内部にシステムクロックから時刻を取得する処理を追加した。経過時間の計測には単調クロックである\texttt{std::chrono::steady\_clock}を用い、関数の呼び出し直後、受信と送信処理それぞれの開始時と終了時、メッセージ解放後に時刻を取得した。図\ref{fig:logicfilter-conditional-run-timing}にこれらの計測位置を示す。
 
-NestDAQデバイスはデータ取得中はRUNNINGという状態にあり、ConditionalRun()という関数がポーリングされる。LogicFilterはConditonalRun()内で1つのTimeFrameを受け取り、コインシデンス判定をした後にコインシデンス成立時刻を付与した上で後段プロセスへとメッセージキューを送信する。ConditionalRun()は1~TimeFrameを単位とした処理ループであると言える。関数ConditionalRun()の内部にシステムクロック
+\begin{figure}[htbp]
+  \centering
+  \makebox[\linewidth][c]{\resizebox{0.95\linewidth}{!}{\input{\subfix{../../figure/06-logicfilter/conditional-run-timing/diagram.tex}}}}
+  \caption[LogicFilterの処理時間の計測区間]{LogicFilterの\texttt{ConditionalRun()}における処理時間の計測区間。呼び出し直後の$t_0$を起点とし、区間の境界を\texttt{std::chrono::steady\_clock}で記録する。計測区間$t_0$から$t_1$の経過時間から、淡赤色で示した受信時間$r_1-r_0$と送信処理時間$b_1-b_0$を差し引いて$T_{\mathrm{proc}}$を求める。送信処理には送信先の選択と再試行を含む。メッセージ解放は$T_{\mathrm{proc}}$に含める。$t_1$の後に計測結果を集計・記録してからリターンする。図中の区間幅は実時間に比例しない。}
+  \label{fig:logicfilter-conditional-run-timing}
+\end{figure}
+
+各呼び出しの処理時間$T_{\mathrm{proc}}$は、$t_0$から$t_1$までの経過時間から、受信時間と送信処理全体の時間を差し引いて求めた。送信処理には、送信先の選択, Poll/routing, 全送信試行を含む。GPU版の$T_{\mathrm{proc}}$には、ホストでの詰め直し、GPUとのデータ転送、GPU処理の完了待ちが含まれる。
+
+この測定でのスループットを処理率$R_{\mathrm{proc}}$と呼ぶ。受信したTFの入力バイト数の総和を、各呼び出しで求めた処理時間$T_{\mathrm{proc}}$の総和で割って算出した。
+\begin{equation}
+  R_{\mathrm{proc}}
+    = \frac{\sum_i B_i}{\sum_j T_{\mathrm{proc},j}}
+  \label{eq:logicfilter-processing-rate}
+\end{equation}
+ここで$B_i$は第$i$ TFの入力バイト数、$T_{\mathrm{proc},j}$は第$j$処理ループの処理時間である。複数のLogicFilterを用いた場合は、式\eqref{eq:logicfilter-processing-rate}をプロセスごとに適用し、その値を合計した。
+
 \begin{writingmemo}[評価方法に配置する共通条件]
   \begin{itemize}
     \item 入力データとトリガー条件
@@ -551,23 +567,6 @@ NestDAQデバイスはデータ取得中はRUNNINGという状態にあり、Con
 評価には、テスト実験T103で取得したrun000668の二つの出力ファイルから、それぞれ50,000 TFを取り出して結合した100,000 TFを用いた。入力は約35.62 GBであり、各TFは39台のフロントエンドのデータを含む。1ハートビートの周期は$2^{19}$ ns、1 TFに含まれるハートビート数は4であるため、TFの長さは2.097152 msである。計算機には表\ref{tab:environment-marq04}のmarq04を用いた。本節でのMBは$10^6$ byteとする。
 
 トリガー条件は、UTOFの両端の信号が一致し、かつLTOFの6セグメントのうち少なくとも一つで同一セグメントの両端の信号が一致することである。Mark時の幅の設定値は30、LTOFの時刻補正の設定値は$-12$とした。設定値の単位は4 nsである。トリガー時刻を記録した検証用の測定では、CPUとGPUの単体実装について同じ100,000 TFに対する時刻列の一致を確認した。
-
-LogicFilterの処理時間を$T_{\mathrm{proc}}$とする。これは1回の処理ループの経過時間から、入力受信と、送信先の選択, Poll/routing, 全送信試行を含む送信処理全体を除いた時間である。GPU版ではホストでの詰め直し、GPUとの転送、GPU処理の完了待ちを含む。処理ループ内の計測区間を図\ref{fig:logicfilter-conditional-run-timing}に示す。
-
-\begin{figure}[htbp]
-  \centering
-  \makebox[\linewidth][c]{\resizebox{0.95\linewidth}{!}{\input{\subfix{../../figure/06-logicfilter/conditional-run-timing/diagram.tex}}}}
-  \caption[LogicFilterの処理時間の計測区間]{LogicFilterの\texttt{ConditionalRun()}における処理時間の計測区間。呼び出し直後の$t_0$を起点とし、区間の境界を\texttt{std::chrono::steady\_clock}で記録する。計測区間$t_0$から$t_1$の経過時間から、淡赤色で示した受信時間$r_1-r_0$と送信処理時間$b_1-b_0$を差し引いて$T_{\mathrm{proc}}$を求める。送信処理には送信先の選択と再試行を含む。メッセージ解放は$T_{\mathrm{proc}}$に含める。$t_1$の後に計測結果を集計・記録してからリターンする。図中の区間幅は実時間に比例しない。}
-  \label{fig:logicfilter-conditional-run-timing}
-\end{figure}
-
-測定系列の処理率$R_{\mathrm{proc}}$は、処理したTFの入力バイト数の総和を処理時間の総和で割って求めた。
-\begin{equation}
-  R_{\mathrm{proc}}
-    = \frac{\sum_i B_i}{\sum_j T_{\mathrm{proc},j}}
-  \label{eq:logicfilter-processing-rate}
-\end{equation}
-ここで$B_i$は第$i$ TFの入力バイト数、$T_{\mathrm{proc},j}$は第$j$処理ループの処理時間である。複数のLogicFilterを用いた場合は、式\eqref{eq:logicfilter-processing-rate}をプロセスごとに適用し、その値を合計した。
 
 \FloatBarrier
 \subsubsection{単一プロセスの処理性能}
