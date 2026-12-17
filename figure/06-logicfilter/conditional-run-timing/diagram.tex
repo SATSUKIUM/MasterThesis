@@ -1,0 +1,30 @@
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  font=\small,
+  boundary/.style={draw=black!75, line width=.6pt},
+  excluded/.style={fill=red!12},
+  timestamp/.style={font=\normalsize, inner sep=1pt}
+]
+  \fill[blue!7] (0,0) rectangle (11.1,-.76);
+  \fill[excluded] (.7,0) rectangle (2.75,-.76);
+  \fill[excluded] (5.85,0) rectangle (8.55,-.76);
+  \fill[black!5] (11.1,0) rectangle (13.75,-.76);
+  \draw[boundary] (0,0) rectangle (13.75,-.76);
+
+  \foreach \position/\stamp in {0/t_0,.7/r_0,2.75/r_1,5.85/b_0,8.55/b_1,11.1/t_1} {
+    \draw[boundary] (\position,.14) -- (\position,-.90);
+    \node[timestamp] at (\position,.37) {$\stamp$};
+  }
+  \draw[boundary] (13.75,.14) -- (13.75,-.90);
+  \node at (0,.80) {コール};
+  \node at (13.75,.80) {リターン};
+
+  \node at (1.725,-.38) {受信};
+  \node at (4.3,-.38) {データ処理};
+  \node at (7.2,-.38) {送信処理};
+  \node at (9.825,-.38) {メッセージ解放};
+  \node at (12.425,-.38) {集計・記録};
+
+  \draw[boundary,-{Latex[length=2.3mm]}] (0,-1.22) -- (14.15,-1.22)
+    node[pos=.96,above] {時間};
+\end{tikzpicture}%
