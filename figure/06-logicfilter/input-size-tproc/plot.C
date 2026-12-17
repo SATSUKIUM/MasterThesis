@@ -44,7 +44,7 @@ void plot() {
   legend.SetBorderSize(0);
   legend.SetTextSize(.034);
   TGraph* series[]{&cpu, &cpu_fused, &gpu};
-  const char* names[]{"CPU baseline", "CPU Scan/Clear fused", "GPU fused"};
+  const char* names[]{"Implementation A", "Implementation B", "Implementation D"};
   const Color_t colors[]{kBlue+2, kGreen+3, kRed+1};
   TF1 cpu_fit("cpu_fit", "pol1", 0, 1.3);
   TF1 cpu_fused_fit("cpu_fused_fit", "pol1", 0, 1.3);

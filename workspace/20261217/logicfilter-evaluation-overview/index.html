@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>LogicFilterの評価項目と実装名の統一</title>
+<h1>LogicFilterの評価項目と実装名の統一</h1>
+<p>2026年12月17日</p>
+<p>第6章の評価方法の冒頭に、単一プロセス、高負荷、複数プロセスの評価項目を測定結果と同じ順で追加した。結果本文、表、図の凡例を実装比較表の名称に揃えた。</p>
+<p>単一プロセスの100,000 TFでは、CPUの分離・融合が実装A・B、GPUの全STF一括転送が走査・初期化の分離と融合を比較した実装Dに対応する。800,000 TFの転送方式比較は実装C・D・E。ANDサブグループ数の試験では実装Aと、descriptorをページ固定メモリに直接構築する融合版の実装Dを使用した。ヒットの複製試験は分離版の実装D、並列測定は融合版の実装Dを使用した。</p>
+<p>出典はLogicFilter-GPU-SPADI-A-WG4の <code>measurements/20261120-correct-ltof-merged100k/config/binaries.json</code>、<code>20261125-single-gpu-fused/index.html</code>、<code>20261125-subgroups120/build.json</code>、<code>20261126-exclude-poll/data/catalog.json</code>、<code>20261126-exclude-poll/subgroups/subgroups-summary.json</code>、<code>20261126-fused-file-not-sink8/index.html</code>、<code>20261128-packed-h2d-refresh/data/comparison.json</code>。</p>
+<p>測定値と散布図の入力CSVは保持した。散布図の凡例を更新し、ROOTで図PDFだけを再生成した。出力した凡例の表示を確認した。論文PDFは再生成していない。</p>
+</html>

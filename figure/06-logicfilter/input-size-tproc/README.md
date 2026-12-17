@@ -1,6 +1,6 @@
 # T103のTFサイズとLogicFilter処理時間
 
-結合run000668の100,000 TFについて、CPU分離版, CPU融合版, GPU融合版を各1 RUN測定。索引方式リプレイヤー1個, LogicFilter 1個, Sink 4個。受信とPoll/routingを含む送信処理全体を除いた処理時間を用いる。
+結合run000668の100,000 TFについて、実装A, 実装B, 走査と初期化を融合した実装Dを各1 RUN測定。索引方式リプレイヤー1個, LogicFilter 1個, Sink 4個。受信とPoll/routingを含む送信処理全体を除いた処理時間を用いる。元CSVの系列名は、それぞれ `cpu-baseline`, `cpu-fused`, `gpu-fused`。
 
 data/plot-points.csv は LogicFilter-GPU-SPADI-A-WG4/measurements/20261126-fused-file-not-sink8/scatter/data/misc/plot-points.csv の固定コピー。SHA-256 は 4a470865cd7874fb6a99b5d42f8922dd73b07bde97df6a2aab89dbdc98fa1d54。入力サイズは10進MB、処理時間はms。
 
