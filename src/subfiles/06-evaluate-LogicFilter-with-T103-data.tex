@@ -520,7 +520,7 @@ LogicFilterにおけるコインシデンス時刻の集約に採用したStream
 % 受け取ったビン番号を1ハートビート区間あたりのビン数で割り、商からバッチ内の区間番号を、余りから区間内の時刻を求める。この時刻を後段でイベントパケットを切り出す基準として出力する。
 
 \subsection{実装の最適化}
-前節までに複数の実装を述べた。表\ref{tab:logicfilter-implementations}に、それぞれの名称と特徴をまとめる。
+前節までに複数の実装を述べた。表\ref{tab:logicfilter-implementations}に、それぞれの名称と特徴をまとめる。実装B, 実装D, 実装Eの詳細は付録\ref{}で述べる。
 
 \begin{table}[H]
   \centering
@@ -531,12 +531,12 @@ LogicFilterにおけるコインシデンス時刻の集約に採用したStream
     \hline
     実装 & 実行先 & 主な特徴 \\
     \hline
-    従来版 & CPU & 時間ビンに記録した各チャンネルのヒットの有無を使ってLUTを参照し、コインシデンスを判定 \\
-    拡張版（実装A） & CPU & ORグループとANDサブグループを導入し、LUTの要素数を抑えながら複数のチャンネルを扱う。SubTimeRegionの走査と初期化は別々に行う \\
-    実装B & CPU & 実装Aを基に、SubTimeRegionの走査と初期化を融合し、判定に使ったビンをその場で初期化 \\
-    実装C & GPU & 拡張版の判定処理をCUDAで並列化し、各HBFのワード列を個別に転送 \\
-    実装D & GPU & 全STFのワード列を一括転送（付録\ref{sec:logicfilter-implementation-d}） \\
-    実装E & GPU & トリガー判定に必要なSTFのワード列を一括転送（付録\ref{sec:logicfilter-implementation-e}） \\
+    従来版 & CPU & 現在\footnote{2026.12.17, 最後の機能改善はコミットハッシュfc24bf4624a875047c513cb3419300d268878cbe}spadi-alliance/nestdaq-user-implにて公開されている \\
+    拡張版（実装A） & CPU & ORグループとANDサブグループを導入し、LUTの要素数を抑えながら多数のチャンネルを扱う。 \\
+    実装B & CPU & 実装Aをもとに最適化。SubTimeRegionの走査と初期化を融合し、判定に使ったビンをその場で初期化 \\
+    実装C & CPU(w/GPU) & 拡張版の判定処理をCUDAで並列化した。4ハートビート区間をバッチ処理している。前節の内容の素直な実装。 \\
+    実装D & CPU(w/GPU) & 実装Cをもとに最適化。全STFのワード列を一括転送（付録\ref{sec:logicfilter-implementation-d}） \\
+    実装E & CPU(w/GPU) & 実装Dをもとに最適化。トリガー判定に必要なSTFのワード列を一括転送（付録\ref{sec:logicfilter-implementation-e}） \\
     \hline
   \end{tabular}
 \end{table}
@@ -560,7 +560,7 @@ NestDAQデバイスはデータ取得中はRUNNINGという状態にあり、Con
 \begin{figure}[htbp]
   \centering
   \makebox[\linewidth][c]{\resizebox{0.95\linewidth}{!}{\input{\subfix{../../figure/06-logicfilter/conditional-run-timing/diagram.tex}}}}
-  \caption[LogicFilterの処理時間の計測区間]{LogicFilterの\texttt{ConditionalRun()}における処理時間の計測区間。呼び出し直後の$t_0$を起点とし、区間の境界を\texttt{std::chrono::steady\_clock}で記録する。計測区間$t_0$から$t_1$の経過時間から、淡赤色で示した受信時間$r_1-r_0$と送信処理時間$b_1-b_0$を差し引いて$T_{\mathrm{proc}}$を求める。送信処理には送信先の選択と再試行を含む。メッセージ解放は$T_{\mathrm{proc}}$に含める。$t_1$の後に計測結果を集計・記録してからリターンする。図中の区間幅は実時間に比例しない。}
+  \caption[LogicFilterの処理時間の計測区間]{LogicFilterの\texttt{ConditionalRun()}における処理時間の計測区間。$t0$, $r_0$, $r_1$, $b_0$, $b_1$, $t_1$はそれぞれ\texttt{std::chrono::steady\_clock::}}
   \label{fig:logicfilter-conditional-run-timing}
 \end{figure}
 
@@ -591,7 +591,12 @@ ConditionalRun()の処理時間$T_{\mathrm{proc}}$を式\eqref{eq:logicfilter-pr
 \end{equation}
 ここで$B_i$は第$i$~TFの入力バイト数、$T_{\mathrm{proc},j}$は第$j$処理ループの処理時間である。後述の複数のLogicFilterを用いた場合は、式\eqref{eq:logicfilter-processing-rate}をプロセスごとに適用し、その値を合計した。
 
-用いたトポロジーは図\ref{fig:logicfilter-measurement-topology}に示すように、データリプレイヤー $\rightarrow$ LogicFilter $\rightarrow$ Sinkという構成である。ただし、データリプレイヤーとSinkにはそれぞれ複数の実装があり、測定条件に応じて使い分けた。
+
+\subsubsection{計測環境}
+NestDAQデバイスの接続構成と、計測に用いた実験データ、LogicFilterのトリガー条件、計測を行った計算機といった計測環境についてまとめる。
+
+\subsubsubsection{トポロジー}
+スループットの計測にはnestdaq-user-implの持つデータリプレイヤーというデバイスを用いた。\footnote{詳細は付録で}用いたトポロジーは図\ref{fig:logicfilter-measurement-topology}に示すように、データリプレイヤー $\rightarrow$ LogicFilter $\rightarrow$ Sinkという構成である。ただし、データリプレイヤーとSinkにはそれぞれ複数の実装があり、測定条件に応じて使い分けた。
 
 \begin{figure}[htbp]
   \centering
@@ -608,14 +613,16 @@ ConditionalRun()の処理時間$T_{\mathrm{proc}}$を式\eqref{eq:logicfilter-pr
 1~TFは周期$2^{19}$~nsのハートビート区間を4つ含むため、時間幅は2.097152~msである。この時間幅を100,000~TF分足すと約209.7~sとなる。入力のデータサイズ約35.62~GBをこの時間で割ると、TFの時間幅を基準とする平均入力データレートは約170~MB/sである。本節でのMBは$10^6$~byteとする。
 
 \subsubsubsection{トリガー条件}
-第\ref{sec:hlf-evaluation}章で説明したテスト実験~T103の検出器群のうち、UTOFとLTOFの信号を用いた。UTOFの両端でコインシデンスが成立し、かつLTOFの6セグメントのうち少なくとも1つで同じセグメントの両端のコインシデンスが成立することを要求した。UTOFの左端と右端の信号を$U_{\mathrm{L}}$, $U_{\mathrm{R}}$、LTOFの第$j$セグメントの左端と右端の信号を$L_{j\mathrm{L}}$, $L_{j\mathrm{R}}$とすると、トリガー条件は式\eqref{eq:logicfilter-t103-trigger}で表される。
+第\ref{sec:hlf-evaluation}章で説明したテスト実験~T103の検出器群のうち、UTOFとLTOFの信号を用いた。UTOFの両端でコインシデンスが成立し、かつLTOFの6セグメントのうち少なくとも1つで同じセグメントの両端のコインシデンスが成立することを要求した。ビームが反応を起こすことなくUTOFをスルーしてLTOFに信号を残す事象だけでなく、UTOFで反応をした粒子が散乱されてLTOFのビームが直接当たらないセグメントにヒットするイベントをトリガーできる条件である。UTOFの左端と右端の信号を$U_{\mathrm{L}}$, $U_{\mathrm{R}}$、LTOFの第$j$セグメントの左端と右端の信号を$L_{j\mathrm{L}}$, $L_{j\mathrm{R}}$とすると、トリガー条件は式\eqref{eq:logicfilter-t103-trigger}で表される。
 \begin{equation}
   (U_{\mathrm{L}} \land U_{\mathrm{R}})
   \land \bigvee_{j=1}^{6} (L_{j\mathrm{L}} \land L_{j\mathrm{R}})
   \label{eq:logicfilter-t103-trigger}
 \end{equation}
-Mark処理の幅には30を設定した。時刻補正の設定値はUTOFの両端で0、LTOFの全読み出しで$-12$とした。設定値の単位は1ビンあたり4~nsである。トリガー時刻を記録した検証用の測定では、CPU版とGPU版の単体実装で、同じ100,000~TFに対するトリガー時刻列が一致することを確認した。
+コインシデンスウィンドウは120~nsに設定し、時刻補正の設定値はUTOFの両端で0、LTOFの全読み出しで$-48$~nsとした。
+% トリガー時刻を記録した検証用の測定では、CPU版とGPU版の単体実装で、同じ100,000~TFに対するトリガー時刻列が一致することを確認した。
 
+\skipnextmemo
 \begin{writingmemo}[評価方法に配置する共通条件]
   \begin{itemize}
     \item 入力データとトリガー条件
@@ -631,10 +638,12 @@ Mark処理の幅には30を設定した。時刻補正の設定値はUTOFの両�
       \end{itemize}
   \end{itemize}
 \end{writingmemo}
-計算機には表\ref{tab:environment-marq04}のmarq04を用いた。
+
+\subsubsubsection{使用した計算機}
+表\ref{tab:environment-marq04}にあるようにmarq04という名前を付けた計算機を用いた。
 
 \FloatBarrier
-\subsubsection{単一プロセスの処理性能}
+\subsection{単一プロセスの処理性能の評価の方法}
 \begin{writingmemo}[単一プロセスの測定条件]
   CPU/GPUの実装比較、TFごとの入力サイズ依存、処理内訳を測る詳細計測について、それぞれの測定系列と条件を示す。
 \end{writingmemo}
@@ -653,6 +662,16 @@ GPUへの入力転送方式を比較する測定では、索引方式リプレ�
   \label{fig:logicfilter-measurement-process-counts}
 \end{figure}
 
+
+\subsubsection{システム全体の合計スループットの測定}
+\begin{writingmemo}[並列測定の条件]
+  1 GPUを複数LogicFilterで共有する系列と2 GPUに配分する系列を示す。十分な入力を供給するための索引方式リプレイヤーと、出力側の負荷を抑えるためのFileNotSinkを採用した理由を説明する。
+\end{writingmemo}
+複数のLogicFilterがGPUを共有するときの処理性能を測定するには、同時に動作する各プロセスへ十分な頻度でTFを供給する必要がある。ファイルの読み出しや、データを1ワードずつ走査してメッセージ境界を求める処理が再生中に入ると、入力側が測定の律速になり得る。そこで、入力側に8個の索引方式リプレイヤーを置き、各リプレイヤーから100,000 TFずつ再生した。リプレイヤーはRUN前の初期化時に入力ファイルをメモリマップし、全ワードを走査して各TFとそのメッセージパートの位置と長さを索引に記録する。この事前走査でOSのページキャッシュに読み込まれたデータを、RUN中は索引に沿ってメッセージから参照する。出力側には8個のFileNotSinkを置き、メッセージの受信後に全パートを連結してディスクに書き込む処理を省いた。
+
+LogicFilterには走査と初期化を融合した全STF一括転送版を用いた。GPU 1台ではLogicFilterを1から5プロセス、GPU 2台では2, 4, 6, 8, 10プロセスとし、2台のGPUに同数のプロセスを割り当てた。キュー上限は64とし、各条件を1 RUNずつ測定した。GPU使用率は1秒間隔で記録し、RUN開始指示から最後のLogicFilterの送信完了までの区間についてGPUごとに平均した。
+
+
 \FloatBarrier
 \subsubsection{高負荷時のボトルネック}
 \begin{writingmemo}[T103を基にした負荷試験の条件]
@@ -661,14 +680,6 @@ GPUへの入力転送方式を比較する測定では、索引方式リプレ�
 結合入力の全域から等間隔で抽出した同じ1,024 TFを基に、ANDサブグループ数とヒット量を変えた負荷試験を行った。ANDサブグループ数の試験では、LTOFのセグメントを仮想チャンネルに複製して入力も増やす系列と、最大構成の入力を共通にし、出力を保ったまま判定に用いるサブグループ数を変える系列を設けた。後者では、入力バイト数や出力されるトリガー数の増加を伴わずにサブグループ追加の影響を評価できる。CPU版と走査・初期化を融合したGPU版について、単一のLogicFilterで各条件を1回ずつ測定した。
 
 ヒット量の試験では、全検出器のヒットを複製する系列と、UTOFとLTOFのヒットだけを複製する系列を設け、元のヒットを含めた公称倍率を1, 2, 4, 8とした。複製したヒットには一組につき共通の時刻シフトを与え、元のHBFの範囲を超える追加ヒットは除外した。これにより、元のヒット間の時刻関係を保ったまま、処理対象のデータ量を増やした。この試験のGPU版は走査と初期化を分けた実装である。
-
-\subsubsection{複数GPUを使用する条件下での測定}
-\begin{writingmemo}[並列測定の条件]
-  1 GPUを複数LogicFilterで共有する系列と2 GPUに配分する系列を示す。十分な入力を供給するための索引方式リプレイヤーと、出力側の負荷を抑えるためのFileNotSinkを採用した理由を説明する。
-\end{writingmemo}
-複数のLogicFilterがGPUを共有するときの処理性能を測定するには、同時に動作する各プロセスへ十分な頻度でTFを供給する必要がある。ファイルの読み出しや、データを1ワードずつ走査してメッセージ境界を求める処理が再生中に入ると、入力側が測定の律速になり得る。そこで、入力側に8個の索引方式リプレイヤーを置き、各リプレイヤーから100,000 TFずつ再生した。リプレイヤーはRUN前の初期化時に入力ファイルをメモリマップし、全ワードを走査して各TFとそのメッセージパートの位置と長さを索引に記録する。この事前走査でOSのページキャッシュに読み込まれたデータを、RUN中は索引に沿ってメッセージから参照する。出力側には8個のFileNotSinkを置き、メッセージの受信後に全パートを連結してディスクに書き込む処理を省いた。
-
-LogicFilterには走査と初期化を融合した全STF一括転送版を用いた。GPU 1台ではLogicFilterを1から5プロセス、GPU 2台では2, 4, 6, 8, 10プロセスとし、2台のGPUに同数のプロセスを割り当てた。キュー上限は64とし、各条件を1 RUNずつ測定した。GPU使用率は1秒間隔で記録し、RUN開始指示から最後のLogicFilterの送信完了までの区間についてGPUごとに平均した。
 
 \subsection{測定結果}
 \subsubsection{単一プロセスの処理性能}
