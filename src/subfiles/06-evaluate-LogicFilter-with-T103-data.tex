@@ -526,11 +526,13 @@ LogicFilterにおけるコインシデンス時刻の集約に採用したStream
 % 実装Dでは、実装Cで個別に転送していた全STFのワード列を、ホスト上のページ固定メモリに詰め直し、バッチあたり1回の\texttt{cudaMemcpyAsync}でGPUへ転送する。descriptorの配列は別に転送する。実装Eではさらに、トリガー判定に用いるチャンネルを含むFEEをホスト側で選び、それらのSTFに属するワード列だけを詰め直して転送する。各実装の処理性能は表\ref{tab:logicfilter-single-tproc}に示す。
 
 \subsection{処理性能の評価方法}
-実験本番で必要な計算資源を見積もるため、LogicFilter 1プロセスあたりのスループットを測定した。
+前節で述べたLogicFilterについて性能評価を行った。この節では処理性能の評価方法と測定対象について述べる。
 
-データ取得中、NestDAQデバイスは\texttt{RUNNING}状態にあり、関数\texttt{ConditionalRun()}が繰り返し呼び出される。LogicFilterは1回の呼び出しで1つのTFの受信を試みる。受信できた場合は、コインシデンス判定を行い、成立時刻の情報をTFに付与して後段のプロセスへ送信する。
+LogicFilter1プロセスのスループットを知ることが出来れば、実験本番でどれくらいの計算資源を用意すればよいか見積もることができる。スループットの測定方法について説明する。
 
-関数\texttt{ConditionalRun()}の内部にシステムクロックから時刻を取得する処理を追加した。経過時間の計測には単調クロックである\texttt{std::chrono::steady\_clock}を用い、関数の呼び出し直後、受信と送信処理それぞれの開始時と終了時、メッセージ解放後に時刻を取得した。図\ref{fig:logicfilter-conditional-run-timing}にこれらの計測位置を示す。
+端的に言うと、LogicFilterのデータ処理ループ1回にかかる時間と処理したデータサイズを記録し、それぞれの総和の割り算でスループットを計算する。続けて詳細を述べる。
+
+NestDAQデバイスはデータ取得中はRUNNINGという状態にあり、ConditionalRun()という関数がポーリングされる。LogicFilterはConditonalRun()内で1つのTimeFrameを受け取り、コインシデンス判定をした後にコインシデンス成立時刻を付与した上で後段プロセスへとメッセージキューを送信する。ConditionalRun()は1~TimeFrameを単位とした処理ループであると言える。関数ConditionalRun()の内部にシステムクロックから時刻を取得する処理を追加した。経過時間の計測には単調クロックである\texttt{std::chrono::steady\_clock}を用い、関数の呼び出し直後、受信と送信処理それぞれの開始時と終了時、メッセージ解放後に時刻を取得した。図\ref{fig:logicfilter-conditional-run-timing}にこれらの計測位置を示す。
 
 \begin{figure}[htbp]
   \centering
