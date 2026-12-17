@@ -2,9 +2,9 @@
 % Initialize / Runは処理段階を示す模式的な状態名。
 \begin{tikzpicture}[x=1cm,y=1cm,font=\small]
   \node[draw,rounded corners,minimum width=2.4cm,minimum height=0.9cm]
-    (initialize) at (0,0) {Initialize};
+    (initialize) at (0,0) {IntializingTask};
   \node[draw,rounded corners,minimum width=2.4cm,minimum height=0.9cm]
-    (run) at (6,0) {Run};
+    (run) at (6,0) {Running};
   \draw[->,thick] (initialize.east) -- (run.west);
 
   % 事前準備の説明はInitialize直下に配置する。
