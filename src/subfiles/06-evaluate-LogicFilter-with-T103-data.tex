@@ -580,7 +580,19 @@ ConditionalRun()の処理時間$T_{\mathrm{proc}}$を式\eqref{eq:logicfilter-pr
 \end{figure}
 
 \FloatBarrier
-\subsubsection{計測に用いたデータ}
+\subsubsubsection{計測に用いたデータ}
+第\ref{sec:hlf-evaluation}章で説明したテスト実験~T103のデータをデータリプレイヤーから出力させた。ラン番号は668で、これは検出器のオペレーションやビーム調整が安定した後の区間のデータの一部である。計測時間を短縮するため、ラン668の二つの出力ファイルからそれぞれ先頭50,000~TFを取り出し、合計100,000~TFを用いた。各TFには39台のフロントエンドのデータが含まれる。
+
+1~TFは周期$2^{19}$~nsのハートビート区間を4つ含むため、時間幅は2.097152~msである。この時間幅を100,000~TF分足すと約209.7~sとなる。入力のデータサイズ約35.62~GBをこの時間で割ると、TFの時間幅を基準とする平均入力データレートは約170~MB/sである。本節でのMBは$10^6$~byteとする。
+
+\subsubsubsection{トリガー条件}
+第\ref{sec:hlf-evaluation}章で説明したテスト実験~T103の検出器群のうち、UTOFとLTOFの信号を用いた。UTOFの両端でコインシデンスが成立し、かつLTOFの6セグメントのうち少なくとも1つで同じセグメントの両端のコインシデンスが成立することを要求した。UTOFの左端と右端の信号を$U_{\mathrm{L}}$, $U_{\mathrm{R}}$、LTOFの第$j$セグメントの左端と右端の信号を$L_{j\mathrm{L}}$, $L_{j\mathrm{R}}$とすると、トリガー条件は式\eqref{eq:logicfilter-t103-trigger}で表される。
+\begin{equation}
+  (U_{\mathrm{L}} \land U_{\mathrm{R}})
+  \land \bigvee_{j=1}^{6} (L_{j\mathrm{L}} \land L_{j\mathrm{R}})
+  \label{eq:logicfilter-t103-trigger}
+\end{equation}
+Mark処理の幅には30を設定した。時刻補正の設定値はUTOFの両端で0、LTOFの全読み出しで$-12$とした。設定値の単位は1ビンあたり4~nsである。トリガー時刻を記録した検証用の測定では、CPU版とGPU版の単体実装で、同じ100,000~TFに対するトリガー時刻列が一致することを確認した。
 
 \begin{writingmemo}[評価方法に配置する共通条件]
   \begin{itemize}
@@ -597,9 +609,7 @@ ConditionalRun()の処理時間$T_{\mathrm{proc}}$を式\eqref{eq:logicfilter-pr
       \end{itemize}
   \end{itemize}
 \end{writingmemo}
-評価には、テスト実験T103で取得したrun000668の二つの出力ファイルから、それぞれ50,000 TFを取り出して結合した100,000 TFを用いた。入力は約35.62 GBであり、各TFは39台のフロントエンドのデータを含む。1ハートビートの周期は$2^{19}$ ns、1 TFに含まれるハートビート数は4であるため、TFの長さは2.097152 msである。計算機には表\ref{tab:environment-marq04}のmarq04を用いた。本節でのMBは$10^6$ byteとする。
-
-トリガー条件は、UTOFの両端の信号が一致し、かつLTOFの6セグメントのうち少なくとも一つで同一セグメントの両端の信号が一致することである。Mark時の幅の設定値は30、LTOFの時刻補正の設定値は$-12$とした。設定値の単位は4 nsである。トリガー時刻を記録した検証用の測定では、CPUとGPUの単体実装について同じ100,000 TFに対する時刻列の一致を確認した。
+計算機には表\ref{tab:environment-marq04}のmarq04を用いた。
 
 \FloatBarrier
 \subsubsection{単一プロセスの処理性能}

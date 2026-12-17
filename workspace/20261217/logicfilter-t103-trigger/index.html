@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>LogicFilter評価の入力データとトリガー条件</title>
+<h1>LogicFilter評価の入力データとトリガー条件</h1>
+<p>2026年12月17日</p>
+<p>第6章の「計測に用いたデータ」と「トリガー条件」から、現在の主原稿が読み込む第5章のラベルを参照した。第5章のT103の説明は執筆中である。</p>
+<p>LogicFilter-GPU-SPADI-A-WG4の <code>measurements/20261120-correct-ltof-merged100k/config/input.json</code> と <code>config/trigger.json</code> を照合した。ラン668の二つの入力から50,000 TFずつ取り出した。100,000 TFの時間幅の総和は209.7152 sであり、35,616,304,904 byteをこの時間で割ると169.83 MB/sとなる。</p>
+<p>トリガー式はUTOFの左右の一致と、LTOFのセグメント別の左右の一致をORでまとめた結果のANDとした。設定ファイルに基づきMark幅30、UTOFの時刻補正0、LTOFの時刻補正−12を示した。論文PDFは再生成していない。</p>
+</html>
