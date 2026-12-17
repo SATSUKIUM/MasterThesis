@@ -1,0 +1,21 @@
+\newcommand{\LogicFilterMeasurementTopology}[4]{%
+  \begin{DAQTopology}
+    \DAQDevice[#1]{replayer}{0}{0}{データリプレイヤー}
+    \DAQDevice[#2]{filter}{1}{0}{LogicFilter}
+    \DAQDevice[#3]{sink}{2}{0}{#4}
+
+    \DAQLink{replayer}{filter}
+    \DAQLink{filter}{sink}
+  \end{DAQTopology}%
+}
+
+\begin{subfigure}{\linewidth}
+  \centering
+  \LogicFilterMeasurementTopology{1}{1}{4}{FileSink}
+  \caption{入力サイズ依存性の評価}
+\end{subfigure}\par\medskip
+\begin{subfigure}{\linewidth}
+  \centering
+  \LogicFilterMeasurementTopology{8}{1}{8}{FileNotSink}
+  \caption{GPUへの入力転送方式の比較}
+\end{subfigure}%

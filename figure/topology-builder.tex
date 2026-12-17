@@ -11,8 +11,8 @@
   ]%
 }{\end{tikzpicture}}
 
-\newcommand{\DAQDevice}[4]{%
-  \node[daq device] (#1) at (#2,#3) {#4};%
+\NewDocumentCommand{\DAQDevice}{o m m m m}{%
+  \node[daq device] (#2) at (#3,#4) {#5\IfValueT{#1}{\\{\footnotesize #1プロセス}}};%
 }
 
 \newcommand{\DAQLink}[2]{%

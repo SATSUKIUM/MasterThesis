@@ -610,6 +610,16 @@ ConditionalRun()の処理時間$T_{\mathrm{proc}}$を式\eqref{eq:logicfilter-pr
 
 GPUへの入力転送方式を比較する測定では、リプレイヤー8プロセスから同じ入力を各1回再生し、GPU 1台を使用するLogicFilter 1プロセスで計800,000 TFを処理した。出力側は8個のFileNotSinkで受けた。キュー上限は64、NUMAノードへの固定は行わなかった。分割転送、全STF一括転送、対象STF一括転送の各条件で1 RUNずつ測定した。詰め直し・転送・Markの内訳には、出力受信プロセスを12個とした別の詳細計測を用いた。
 
+入力サイズ依存性の評価とGPUへの入力転送方式の比較で用いたプロセス構成を図\ref{fig:logicfilter-measurement-process-counts}に示す。
+\begin{figure}[htbp]
+  \centering
+  \input{\subfix{../../figure/topology-builder.tex}}
+  \input{\subfix{../../figure/06-logicfilter/measurement-topology/process-counts.tex}}
+  \caption[単一LogicFilterの性能測定におけるプロセス構成]{単一LogicFilterの性能測定におけるプロセス構成。各箱は同じ役割のプロセスをまとめたもので、箱内の個数は同時に動作させたプロセス数を示す。矢印はTFの転送方向を示す。}
+  \label{fig:logicfilter-measurement-process-counts}
+\end{figure}
+
+\FloatBarrier
 \subsubsection{高負荷時のボトルネック}
 \begin{writingmemo}[T103を基にした負荷試験の条件]
   ANDサブグループ数を変える方法と、ヒットを複製して入力データ量を増やす方法を示す。増量する検出器の範囲と、各系列で固定した入力や出力の条件を記載する。
