@@ -132,7 +132,7 @@ TimeRegionに丸め込まれたヒット情報を用いてコインシデンス�
 \begin{figure}[H]
   \centering
   \makebox[\linewidth][c]{\resizebox{0.95\linewidth}{!}{\input{\subfix{../../figure/06-logicfilter/lut-lookup/diagram.tex}}}}
-  \caption[LUTを用いたコインシデンス判定の原理]{LUTを用いたコインシデンス判定の原理。LogicFilterの状態遷移機械のうち、InitializeとRunの状態のみ抜粋して図上部に示している。2信号の全ビットパターンについて論理式の評価結果を事前(Initializeの状態)にLUTに保存し、Run時にはTimeRegionの整数値をインデックスとしてLUTを参照する。}
+  \caption[LUTを用いたコインシデンス判定の原理]{LUTを用いたコインシデンス判定の原理。LogicFilterの状態遷移機械のうち、InitializingTaskとRunningの状態のみ抜粋して図上部に示している。2信号の全ビットパターンについて論理式の評価結果を事前(InitializingTaskの状態)にLUTに保存し、Run時にはTimeRegionの整数値をインデックスとしてLUTを参照する。}
   \label{fig:logicfilter-lut-lookup}
 \end{figure}
 
