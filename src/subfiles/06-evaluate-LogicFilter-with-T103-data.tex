@@ -541,7 +541,9 @@ NestDAQデバイスはデータ取得中はRUNNINGという状態にあり、Con
     \item \texttt{steady\_clock}は、物理時間が進んでも読み値が後戻りせず、一定の速さで進むことが規格で保証される。\texttt{ConditionalRun()}の測定に必要なのは各区間の経過時間なので、この保証のあるクロックを使う。
     \item \texttt{high\_resolution\_clock}は、その実装で刻み周期が最も短いクロックである。\texttt{steady\_clock}と同じ型になる実装も、\texttt{system\_clock}と同じ型になる実装もあり、単調性は実装の\texttt{is\_steady}で確認できる。\texttt{steady\_clock}の別名であれば、どちらを指定しても同じクロックになる。刻み周期やナノ秒での出力は、実際に識別できる時間差や測定精度とは区別する。
   \end{itemize}
-  実装では\texttt{ElapsedClock}を\texttt{std::chrono::steady\_clock}の別名として定義している。規格の参照箇所は作業ログに記録した。
+  計測環境の標準ライブラリを実機で確認した。marq04, marq06, marq07のGCC 11.5.0と、e50server03のベンチマーク用GCC 11.5.0, devtoolsetのGCC 8.3.1, OS標準のGCC 4.8.5では、いずれも\texttt{high\_resolution\_clock}は\texttt{system\_clock}の別名で、\texttt{is\_steady}は\texttt{false}だった。これらの環境では\texttt{steady\_clock}も\texttt{high\_resolution\_clock}も型が定める刻み周期\texttt{period}は1~nsである。marq05の標準ライブラリは未確認である。
+
+  LogicFilterは実装で\texttt{ElapsedClock}を\texttt{std::chrono::steady\_clock}の別名として定義している。第6章の測定に用いたmarq04では、こうすることで1~nsの表現単位を保ちつつ、実時刻の補正による読み値の飛びを避けられる。規格の参照箇所と実機での確認手順は作業ログに記録した。
 \end{writingmemo}
 
 \begin{figure}[htbp]
