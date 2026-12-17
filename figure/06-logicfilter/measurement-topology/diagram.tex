@@ -1,0 +1,8 @@
+\begin{DAQTopology}
+  \DAQDevice{replayer}{0}{0}{データリプレイヤー}
+  \DAQDevice{filter}{1}{0}{LogicFilter}
+  \DAQDevice{sink}{2}{0}{Sink}
+
+  \DAQLink{replayer}{filter}
+  \DAQLink{filter}{sink}
+\end{DAQTopology}%

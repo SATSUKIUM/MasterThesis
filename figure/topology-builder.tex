@@ -1,0 +1,20 @@
+% ノードの列と行を指定し、IDを使って有向辺を結ぶ。
+\newenvironment{DAQTopology}{%
+  \begin{tikzpicture}[
+    x=42mm, y=14mm,
+    daq device/.style={
+      draw=black!65, fill=blue!5, rounded corners=2pt,
+      minimum width=30mm, minimum height=9mm,
+      inner xsep=4pt, align=center, font=\small
+    },
+    daq link/.style={draw=black!75, line width=.8pt, -{Latex[length=2.6mm]}}
+  ]%
+}{\end{tikzpicture}}
+
+\newcommand{\DAQDevice}[4]{%
+  \node[daq device] (#1) at (#2,#3) {#4};%
+}
+
+\newcommand{\DAQLink}[2]{%
+  \draw[daq link] (#1) -- (#2);%
+}

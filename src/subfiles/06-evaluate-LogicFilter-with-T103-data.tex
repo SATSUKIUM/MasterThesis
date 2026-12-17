@@ -569,6 +569,17 @@ ConditionalRun()の処理時間$T_{\mathrm{proc}}$を式\eqref{eq:logicfilter-pr
 \end{equation}
 ここで$B_i$は第$i$~TFの入力バイト数、$T_{\mathrm{proc},j}$は第$j$処理ループの処理時間である。後述の複数のLogicFilterを用いた場合は、式\eqref{eq:logicfilter-processing-rate}をプロセスごとに適用し、その値を合計した。
 
+用いたトポロジーは図\ref{fig:logicfilter-measurement-topology}に示すように、データリプレイヤー $\rightarrow$ LogicFilter $\rightarrow$ Sinkという構成である。
+
+\begin{figure}[htbp]
+  \centering
+  \input{\subfix{../../figure/topology-builder.tex}}
+  \makebox[\linewidth][c]{\input{\subfix{../../figure/06-logicfilter/measurement-topology/diagram.tex}}}
+  \caption[LogicFilterのスループット計測のトポロジー]{LogicFilterのスループット計測に用いたトポロジー。矢印はデータの転送方向を示す。}
+  \label{fig:logicfilter-measurement-topology}
+\end{figure}
+
+\FloatBarrier
 \subsubsection{計測に用いたデータ}
 
 \begin{writingmemo}[評価方法に配置する共通条件]
