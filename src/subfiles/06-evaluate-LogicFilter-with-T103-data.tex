@@ -557,7 +557,7 @@ LogicFilterの処理時間を$T_{\mathrm{proc}}$とする。これは1回の処�
 \begin{figure}[htbp]
   \centering
   \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/06-logicfilter/conditional-run-timing/clock-method.pdf}}}
-  \caption[LogicFilterの処理時間の計測区間]{LogicFilterの\texttt{ConditionalRun()}における処理時間の計測区間。処理ループの経過時間から、受信区間と、送信先の選択や再試行を含む送信処理全体の時間を差し引く。}
+  \caption[LogicFilterの処理時間の計測区間]{LogicFilterの\texttt{ConditionalRun()}における処理時間の計測区間。区間の境界を\texttt{std::chrono::steady\_clock}で記録する。計測区間$t_0$から$t_1$の経過時間から、淡赤色で示した受信時間$r_1-r_0$と送信処理時間$b_1-b_0$を差し引いて$T_{\mathrm{proc}}$を求める。送信処理には送信先の選択と再試行を含む。メッセージ解放は$T_{\mathrm{proc}}$に含め、計測結果の集計や記録は$t_1$の後に行う。図中の区間幅は実時間に比例しない。}
   \label{fig:logicfilter-conditional-run-timing}
 \end{figure}
 

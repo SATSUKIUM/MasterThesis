@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="192" viewBox="0 0 1040 192" role="img" aria-labelledby="title">
+  <title id="title">LogicFilterの処理時間の計測区間</title>
+  <rect width="1040" height="192" fill="white"/>
+  <g stroke="#283852" stroke-width="2">
+    <rect x="32" y="63" width="946" height="66" fill="#e8edf8"/>
+    <rect x="92" y="63" width="173" height="66" fill="#f6e3de"/>
+    <rect x="530" y="63" width="234" height="66" fill="#f6e3de"/>
+    <path d="M32 52v89 M92 52v89 M265 52v89 M530 52v89 M764 52v89 M978 52v89" fill="none"/>
+    <path d="M32 165h968m-12-7 12 7-12 7" fill="none"/>
+  </g>
+  <g fill="#1f2e45" font-family="Hiragino Sans, Noto Sans CJK JP, sans-serif" text-anchor="middle">
+    <g font-size="26">
+      <text x="32" y="42">t₀</text>
+      <text x="92" y="42">r₀</text>
+      <text x="265" y="42">r₁</text>
+      <text x="530" y="42">b₀</text>
+      <text x="764" y="42">b₁</text>
+      <text x="978" y="42">t₁</text>
+    </g>
+    <g font-size="26">
+      <text x="178.5" y="106">受信</text>
+      <text x="397.5" y="106">データ処理</text>
+      <text x="647" y="106">送信処理</text>
+      <text x="871" y="106">メッセージ解放</text>
+    </g>
+    <text x="963" y="154" font-size="22">時間</text>
+  </g>
+</svg>
