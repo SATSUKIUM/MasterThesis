@@ -532,7 +532,11 @@ LogicFilter1プロセスのスループットを知ることが出来れば、�
 
 端的に言うと、LogicFilterのデータ処理ループ1回にかかる時間と処理したデータサイズを記録し、それぞれの総和の割り算でスループットを計算する。続けて詳細を述べる。
 
-NestDAQデバイスはデータ取得中はRUNNINGという状態にあり、ConditionalRun()という関数がポーリングされる。LogicFilterはConditonalRun()内で1つのTimeFrameを受け取り、コインシデンス判定をした後にコインシデンス成立時刻を付与した上で後段プロセスへとメッセージキューを送信する。ConditionalRun()は1~TimeFrameを単位とした処理ループであると言える。関数ConditionalRun()の内部にシステムクロックから時刻を取得する処理を追加した。経過時間の計測には単調クロックである\texttt{std::chrono::steady\_clock}を用い、関数の呼び出し直後、受信と送信処理それぞれの開始時と終了時、メッセージ解放後に時刻を取得した。図\ref{fig:logicfilter-conditional-run-timing}にこれらの計測位置を示す。
+NestDAQデバイスはデータ取得中はRUNNINGという状態にあり、ConditionalRun()という関数がポーリングされる。LogicFilterはConditonalRun()内で1つのTimeFrameを受け取り、コインシデンス判定をした後にコインシデンス成立時刻を付与した上で後段プロセスへとメッセージキューを送信する。ConditionalRun()は1~TimeFrameを単位とした処理ループであると言える。関数ConditionalRun()の内部にシステムクロックから時刻を取得する処理を追加した。経過時間の計測には単調クロックである\texttt{std::chrono::steady\_clock}を用い、関数の呼び出し直後、受信と送信処理それぞれの開始時と終了時、メッセージ解放後に時刻を取得した。図\ref{fig:logicfilter-conditional-run-timing}にこれらの計測位置を示す。ConditionalRun()の処理時間$T_{\mathrm{proc}}$を式\eqref{eq:logicfilter-processing-time}で定義する。
+\begin{equation}
+  T_{\mathrm{proc}} = (t_1-t_0) - (r_1-r_0) - (b_1-b_0)
+  \label{eq:logicfilter-processing-time}
+\end{equation}
 
 \begin{writingmemo}[\texttt{std::chrono}のクロックと経過時間の計測]
   \texttt{std::chrono}のクロックは、基準時点（epoch）に対する時刻を表す\texttt{time\_point}と、時間間隔を表す\texttt{duration}を持つ。\texttt{now()}で取得した同じクロックの二つの時刻を引くと、経過時間が\texttt{duration}で得られる。
