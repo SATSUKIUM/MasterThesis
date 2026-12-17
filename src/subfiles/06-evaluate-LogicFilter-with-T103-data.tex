@@ -532,9 +532,8 @@ LogicFilterにおけるコインシデンス時刻の集約に採用したStream
     実装 & 実行先 & 主な特徴 \\
     \hline
     従来版 & CPU & 時間ビンに記録した各チャンネルのヒットの有無を使ってLUTを参照し、コインシデンスを判定 \\
-    拡張版 & CPU & ORグループとANDサブグループを導入し、LUTの要素数を抑えながら複数のチャンネルを扱う \\
-    実装A & CPU & 拡張版を基に、SubTimeRegionの走査と初期化を別々に行う \\
-    実装B & CPU & 拡張版を基に、SubTimeRegionの走査と初期化を融合し、判定に使ったビンをその場で初期化 \\
+    拡張版（実装A） & CPU & ORグループとANDサブグループを導入し、LUTの要素数を抑えながら複数のチャンネルを扱う。SubTimeRegionの走査と初期化は別々に行う \\
+    実装B & CPU & 実装Aを基に、SubTimeRegionの走査と初期化を融合し、判定に使ったビンをその場で初期化 \\
     実装C & GPU & 拡張版の判定処理をCUDAで並列化し、各HBFのワード列を個別に転送 \\
     実装D & GPU & 全STFのワード列を一括転送（付録\ref{sec:logicfilter-implementation-d}） \\
     実装E & GPU & トリガー判定に必要なSTFのワード列を一括転送（付録\ref{sec:logicfilter-implementation-e}） \\
