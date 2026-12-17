@@ -1,5 +1,5 @@
 % ノードの列と行を指定し、IDを使って有向辺を結ぶ。
-\newenvironment{DAQTopology}{%
+\newenvironment{DAQTopology}[1][]{%
   \begin{tikzpicture}[
     x=42mm, y=14mm,
     daq device/.style={
@@ -7,7 +7,8 @@
       minimum width=30mm, minimum height=9mm,
       inner xsep=4pt, align=center, font=\small
     },
-    daq link/.style={draw=black!75, line width=.8pt, -{Latex[length=2.6mm]}}
+    daq link/.style={draw=black!75, line width=.8pt, -{Latex[length=2.6mm]}},
+    #1
   ]%
 }{\end{tikzpicture}}
 
@@ -17,4 +18,31 @@
 
 \newcommand{\DAQLink}[2]{%
   \draw[daq link] (#1) -- (#2);%
+}
+
+% スタック内のIDは接頭辞-番号とし、上から順に番号を付ける。
+\newcommand{\DAQDeviceStack}[5]{%
+  \foreach \deviceIndex in {1,...,#4} {%
+    \pgfmathsetmacro{\deviceRow}{#3+(#4+1)/2-\deviceIndex}%
+    \DAQDevice{#1-\deviceIndex}{#2}{\deviceRow}{#5\ifnum#4>1\relax~\deviceIndex\fi}%
+  }%
+}
+
+% 相手側の箱の同じ辺に接続点を等間隔で配置する。
+\newcommand{\DAQFanIn}[3]{%
+  \foreach \deviceIndex in {1,...,#2} {%
+    \pgfmathsetmacro{\portPosition}{(\deviceIndex-.5)/#2}%
+    \path (#3.north west) -- (#3.south west)
+      coordinate[pos=\portPosition] (daq-input-port);
+    \draw[daq link] (#1-\deviceIndex.east) -- (daq-input-port);
+  }%
+}
+
+\newcommand{\DAQFanOut}[3]{%
+  \foreach \deviceIndex in {1,...,#3} {%
+    \pgfmathsetmacro{\portPosition}{(\deviceIndex-.5)/#3}%
+    \path (#1.north east) -- (#1.south east)
+      coordinate[pos=\portPosition] (daq-output-port);
+    \draw[daq link] (daq-output-port) -- (#2-\deviceIndex.west);
+  }%
 }

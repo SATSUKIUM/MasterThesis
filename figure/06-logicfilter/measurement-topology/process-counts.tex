@@ -1,21 +1,29 @@
-\newcommand{\LogicFilterMeasurementTopology}[4]{%
-  \begin{DAQTopology}
-    \DAQDevice[#1]{replayer}{0}{0}{データリプレイヤー}
-    \DAQDevice[#2]{filter}{1}{0}{LogicFilter}
-    \DAQDevice[#3]{sink}{2}{0}{#4}
+\tikzset{
+  logicfilter process layout/.style={
+    x=51mm, y=7.8mm,
+    daq device/.append style={minimum height=6mm, inner ysep=1pt, font=\footnotesize},
+    daq link/.append style={line width=.45pt, arrows={-{Latex[length=1.8mm,width=1.2mm]}}}
+  }
+}
 
-    \DAQLink{replayer}{filter}
-    \DAQLink{filter}{sink}
+\newcommand{\LogicFilterMeasurementTopology}[3]{%
+  \begin{DAQTopology}[logicfilter process layout]
+    \DAQDeviceStack{replayer}{0}{0}{#1}{データリプレイヤー}
+    \node[daq device,minimum height=12mm] (filter) at (1,0) {LogicFilter};
+    \DAQDeviceStack{sink}{2}{0}{#2}{#3}
+
+    \DAQFanIn{replayer}{#1}{filter}
+    \DAQFanOut{filter}{sink}{#2}
   \end{DAQTopology}%
 }
 
 \begin{subfigure}{\linewidth}
   \centering
-  \LogicFilterMeasurementTopology{1}{1}{4}{FileSink}
+  \LogicFilterMeasurementTopology{1}{4}{FileSink}
   \caption{入力サイズ依存性の評価}
 \end{subfigure}\par\medskip
 \begin{subfigure}{\linewidth}
   \centering
-  \LogicFilterMeasurementTopology{8}{1}{8}{FileNotSink}
+  \LogicFilterMeasurementTopology{8}{8}{FileNotSink}
   \caption{GPUへの入力転送方式の比較}
 \end{subfigure}%
