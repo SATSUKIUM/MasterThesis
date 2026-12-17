@@ -569,7 +569,7 @@ ConditionalRun()の処理時間$T_{\mathrm{proc}}$を式\eqref{eq:logicfilter-pr
 \end{equation}
 ここで$B_i$は第$i$~TFの入力バイト数、$T_{\mathrm{proc},j}$は第$j$処理ループの処理時間である。後述の複数のLogicFilterを用いた場合は、式\eqref{eq:logicfilter-processing-rate}をプロセスごとに適用し、その値を合計した。
 
-用いたトポロジーは図\ref{fig:logicfilter-measurement-topology}に示すように、データリプレイヤー $\rightarrow$ LogicFilter $\rightarrow$ Sinkという構成である。
+用いたトポロジーは図\ref{fig:logicfilter-measurement-topology}に示すように、データリプレイヤー $\rightarrow$ LogicFilter $\rightarrow$ Sinkという構成である。ただし、データリプレイヤーとSinkにはそれぞれ複数の実装があり、測定条件に応じて使い分けた。
 
 \begin{figure}[htbp]
   \centering
@@ -606,9 +606,9 @@ ConditionalRun()の処理時間$T_{\mathrm{proc}}$を式\eqref{eq:logicfilter-pr
 \begin{writingmemo}[単一プロセスの測定条件]
   CPU/GPUの実装比較、TFごとの入力サイズ依存、処理内訳を測る詳細計測について、それぞれの測定系列と条件を示す。
 \end{writingmemo}
-入力サイズ依存性の評価では、索引方式リプレイヤー1プロセス、LogicFilter 1プロセス、出力受信プロセス4個を用い、結合入力の100,000 TFを各条件で1回処理した。CPU版はSubTimeRegionの走査と初期化を分けた実装と融合した実装を比較し、GPU版は走査と初期化を融合した実装を用いた。
+入力サイズ依存性の評価では、再生前にTFの位置を索引化するリプレイヤーを1プロセス、LogicFilterを1プロセス、出力をファイルに書き込む\texttt{FileSink}を4プロセス用い、結合入力の100,000 TFを各条件で1回処理した。CPU版はSubTimeRegionの走査と初期化を分けた実装と融合した実装を比較し、GPU版は走査と初期化を融合した実装を用いた。
 
-GPUへの入力転送方式を比較する測定では、リプレイヤー8プロセスから同じ入力を各1回再生し、GPU 1台を使用するLogicFilter 1プロセスで計800,000 TFを処理した。出力側は8個のFileNotSinkで受けた。キュー上限は64、NUMAノードへの固定は行わなかった。分割転送、全STF一括転送、対象STF一括転送の各条件で1 RUNずつ測定した。詰め直し・転送・Markの内訳には、出力受信プロセスを12個とした別の詳細計測を用いた。
+GPUへの入力転送方式を比較する測定では、索引方式リプレイヤー8プロセスから同じ入力を各1回再生し、GPU 1台を使用するLogicFilter 1プロセスで計800,000 TFを処理した。出力側には、受信データをファイルに書き込まない\texttt{FileNotSink}を8プロセス用いた。キュー上限は64、NUMAノードへの固定は行わなかった。分割転送、全STF一括転送、対象STF一括転送の各条件で1 RUNずつ測定した。詰め直し・転送・Markの内訳には、出力受信プロセスを12個とした別の詳細計測を用いた。
 
 入力サイズ依存性の評価とGPUへの入力転送方式の比較で用いたプロセス構成を図\ref{fig:logicfilter-measurement-process-counts}に示す。
 \begin{figure}[htbp]

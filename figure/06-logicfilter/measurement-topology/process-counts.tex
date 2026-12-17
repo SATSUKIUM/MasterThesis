@@ -6,11 +6,11 @@
   }
 }
 
-\newcommand{\LogicFilterMeasurementTopology}[3]{%
+\newcommand{\LogicFilterMeasurementTopology}[2]{%
   \begin{DAQTopology}[logicfilter process layout]
     \DAQDeviceStack{replayer}{0}{0}{#1}{データリプレイヤー}
-    \node[daq device,minimum height=12mm] (filter) at (1,0) {LogicFilter};
-    \DAQDeviceStack{sink}{2}{0}{#2}{#3}
+    \node[daq device,minimum height=12mm] (filter) at (1,0) {LogicFilter~0};
+    \DAQDeviceStack{sink}{2}{0}{#2}{Sink}
 
     \DAQFanIn{replayer}{#1}{filter}
     \DAQFanOut{filter}{sink}{#2}
@@ -19,11 +19,11 @@
 
 \begin{subfigure}{\linewidth}
   \centering
-  \LogicFilterMeasurementTopology{1}{4}{FileSink}
+  \LogicFilterMeasurementTopology{1}{4}
   \caption{入力サイズ依存性の評価}
 \end{subfigure}\par\medskip
 \begin{subfigure}{\linewidth}
   \centering
-  \LogicFilterMeasurementTopology{8}{8}{FileNotSink}
+  \LogicFilterMeasurementTopology{8}{8}
   \caption{GPUへの入力転送方式の比較}
 \end{subfigure}%
