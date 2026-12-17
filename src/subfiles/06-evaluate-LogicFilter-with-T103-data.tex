@@ -528,16 +528,27 @@ LogicFilterにおけるコインシデンス時刻の集約に採用したStream
 \subsection{処理性能の評価方法}
 前節で述べたLogicFilterについて性能評価を行った。この節では処理性能の評価方法と測定対象について述べる。
 
+\subsubsection{スループットの定義}
 LogicFilter1プロセスのスループットを知ることが出来れば、実験本番でどれくらいの計算資源を用意すればよいか見積もることができる。スループットの測定方法について説明する。
 
 端的に言うと、LogicFilterのデータ処理ループ1回にかかる時間と処理したデータサイズを記録し、それぞれの総和の割り算でスループットを計算する。続けて詳細を述べる。
 
-NestDAQデバイスはデータ取得中はRUNNINGという状態にあり、ConditionalRun()という関数がポーリングされる。LogicFilterはConditonalRun()内で1つのTimeFrameを受け取り、コインシデンス判定をした後にコインシデンス成立時刻を付与した上で後段プロセスへとメッセージキューを送信する。ConditionalRun()は1~TimeFrameを単位とした処理ループであると言える。関数ConditionalRun()の内部にシステムクロックから時刻を取得する処理を追加した。経過時間の計測には単調クロックである\texttt{std::chrono::steady\_clock}を用い、関数の呼び出し直後、受信と送信処理それぞれの開始時と終了時、メッセージ解放後に時刻を取得した。図\ref{fig:logicfilter-conditional-run-timing}にこれらの計測位置を示す。ConditionalRun()の処理時間$T_{\mathrm{proc}}$を式\eqref{eq:logicfilter-processing-time}で定義する。
+NestDAQデバイスはデータ取得中はRUNNINGという状態にあり、ConditionalRun()という関数がポーリングされる。LogicFilterはConditonalRun()内で1つのTimeFrameを受け取り、コインシデンス判定をした後にコインシデンス成立時刻を付与した上で後段プロセスへとメッセージキューを送信する。ConditionalRun()は1~TimeFrameを単位とした処理ループであると言える。関数ConditionalRun()の内部にシステムクロックから時刻を取得する処理を追加した。経過時間の計測には単調クロックである\texttt{std::chrono::steady\_clock}を用い、図\ref{fig:logicfilter-conditional-run-timing}に示すように関数の呼び出し直後、メッセージ受信と送信処理それぞれの開始直前と終了直後、メッセージ解放後に時刻を取得した。なるべく実際のデータ収集に近い条件で測定を行うためにRUNNINGの状態が終わった後に測定結果をファイルへと出力するようにした。
+
+\begin{figure}[htbp]
+  \centering
+  \makebox[\linewidth][c]{\resizebox{0.95\linewidth}{!}{\input{\subfix{../../figure/06-logicfilter/conditional-run-timing/diagram.tex}}}}
+  \caption[LogicFilterの処理時間の計測区間]{LogicFilterの\texttt{ConditionalRun()}における処理時間の計測区間。呼び出し直後の$t_0$を起点とし、区間の境界を\texttt{std::chrono::steady\_clock}で記録する。計測区間$t_0$から$t_1$の経過時間から、淡赤色で示した受信時間$r_1-r_0$と送信処理時間$b_1-b_0$を差し引いて$T_{\mathrm{proc}}$を求める。送信処理には送信先の選択と再試行を含む。メッセージ解放は$T_{\mathrm{proc}}$に含める。$t_1$の後に計測結果を集計・記録してからリターンする。図中の区間幅は実時間に比例しない。}
+  \label{fig:logicfilter-conditional-run-timing}
+\end{figure}
+
+ConditionalRun()の処理時間$T_{\mathrm{proc}}$を式\eqref{eq:logicfilter-processing-time}で定義する。メッセージの受信や送信処理といったLogicFilterの外部要素による影響を排除するためにこのような定義にした。
 \begin{equation}
   T_{\mathrm{proc}} = (t_1-t_0) - (r_1-r_0) - (b_1-b_0)
   \label{eq:logicfilter-processing-time}
 \end{equation}
 
+\skipnextmemo
 \begin{writingmemo}[\texttt{std::chrono}のクロックと経過時間の計測]
   \texttt{std::chrono}のクロックは、基準時点（epoch）に対する時刻を表す\texttt{time\_point}と、時間間隔を表す\texttt{duration}を持つ。\texttt{now()}で取得した同じクロックの二つの時刻を引くと、経過時間が\texttt{duration}で得られる。
   \begin{itemize}
@@ -550,22 +561,15 @@ NestDAQデバイスはデータ取得中はRUNNINGという状態にあり、Con
   LogicFilterは実装で\texttt{ElapsedClock}を\texttt{std::chrono::steady\_clock}の別名として定義している。第6章の測定に用いたmarq04では、こうすることで1~nsの表現単位を保ちつつ、実時刻の補正による読み値の飛びを避けられる。規格の参照箇所と実機での確認手順は作業ログに記録した。
 \end{writingmemo}
 
-\begin{figure}[htbp]
-  \centering
-  \makebox[\linewidth][c]{\resizebox{0.95\linewidth}{!}{\input{\subfix{../../figure/06-logicfilter/conditional-run-timing/diagram.tex}}}}
-  \caption[LogicFilterの処理時間の計測区間]{LogicFilterの\texttt{ConditionalRun()}における処理時間の計測区間。呼び出し直後の$t_0$を起点とし、区間の境界を\texttt{std::chrono::steady\_clock}で記録する。計測区間$t_0$から$t_1$の経過時間から、淡赤色で示した受信時間$r_1-r_0$と送信処理時間$b_1-b_0$を差し引いて$T_{\mathrm{proc}}$を求める。送信処理には送信先の選択と再試行を含む。メッセージ解放は$T_{\mathrm{proc}}$に含める。$t_1$の後に計測結果を集計・記録してからリターンする。図中の区間幅は実時間に比例しない。}
-  \label{fig:logicfilter-conditional-run-timing}
-\end{figure}
-
-各呼び出しの処理時間$T_{\mathrm{proc}}$は、$t_0$から$t_1$までの経過時間から、受信時間と送信処理全体の時間を差し引いて求めた。送信処理には、送信先の選択, Poll/routing, 全送信試行を含む。GPU版の$T_{\mathrm{proc}}$には、ホストでの詰め直し、GPUとのデータ転送、GPU処理の完了待ちが含まれる。
-
-この測定でのスループットを処理率$R_{\mathrm{proc}}$と呼ぶ。受信したTFの入力バイト数の総和を、各呼び出しで求めた処理時間$T_{\mathrm{proc}}$の総和で割って算出した。
+スループット$R_{\mathrm{proc}}$を受信したTFのサイズの総和を、処理時間$T_{\mathrm{proc}}$の総和で割ったものと定義する。
 \begin{equation}
   R_{\mathrm{proc}}
     = \frac{\sum_i B_i}{\sum_j T_{\mathrm{proc},j}}
   \label{eq:logicfilter-processing-rate}
 \end{equation}
-ここで$B_i$は第$i$ TFの入力バイト数、$T_{\mathrm{proc},j}$は第$j$処理ループの処理時間である。複数のLogicFilterを用いた場合は、式\eqref{eq:logicfilter-processing-rate}をプロセスごとに適用し、その値を合計した。
+ここで$B_i$は第$i$~TFの入力バイト数、$T_{\mathrm{proc},j}$は第$j$処理ループの処理時間である。後述の複数のLogicFilterを用いた場合は、式\eqref{eq:logicfilter-processing-rate}をプロセスごとに適用し、その値を合計した。
+
+\subsubsection{計測に用いたデータ}
 
 \begin{writingmemo}[評価方法に配置する共通条件]
   \begin{itemize}
