@@ -8,11 +8,25 @@
 \subsection{実装D}
 \label{sec:logicfilter-implementation-d}
 
-1バッチで処理する全STFのHBFのワード列を、ホスト上のページ固定メモリに連続して詰め直す。バッチのワード列全体を1回の\texttt{cudaMemcpyAsync}でGPUへ転送する。ワード列の位置やフロントエンドの識別情報を格納したdescriptorの配列は別に転送する。これにより、ワード列をコピーする要求の回数をバッチあたり1回に減らす。
+1バッチで処理する全STFのHBFのワード列を、ホスト上のページ固定メモリに連続して詰め直す。バッチのワード列全体を1回の\texttt{cudaMemcpyAsync}でGPUへ転送する。ワード列の位置やフロントエンドの識別情報を格納したdescriptorの配列は別に転送する。これにより、ワード列をコピーする要求の回数をバッチあたり1回に減らす。図\ref{fig:logicfilter-implementation-d-transfer}に、実装Cと実装Dの転送方法を示す。
+
+\begin{figure}[H]
+  \centering
+  \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-4-logicfilter-implementations/all-stf-transfer/all-stf-transfer.pdf}}}
+  \caption[実装Cと実装DのGPU入力転送]{実装Cと実装DのGPU入力転送。左の実装Cでは、HBFのワード列を個別にGPUへ転送する。右の実装Dでは、T103の入力に含まれる39台のFEEのワード列をホスト上のページ固定メモリに詰め直し、一括転送する。}
+  \label{fig:logicfilter-implementation-d-transfer}
+\end{figure}
 
 \subsection{実装E}
 \label{sec:logicfilter-implementation-e}
 
-トリガー条件に設定されたチャンネルの読み出し元となるフロントエンドを、ホスト側で選ぶ。そのフロントエンドのSTFに含まれるHBFのワード列を実装Dと同様に詰め直し、GPUへ一括転送する。選別はフロントエンド単位で行うため、選んだHBFの中ではワード列をそのまま転送する。この選別により、ホスト側で詰め直すデータ量とGPUへ転送するデータ量を抑える。
+トリガー条件に設定されたチャンネルの読み出し元となるフロントエンドを、ホスト側で選ぶ。そのフロントエンドのSTFに含まれるHBFのワード列を実装Dと同様に詰め直し、GPUへ一括転送する。選別はフロントエンド単位で行うため、選んだHBFの中ではワード列をそのまま転送する。この選別により、ホスト側で詰め直すデータ量とGPUへ転送するデータ量を抑える。図\ref{fig:logicfilter-implementation-e-transfer}に、T103のデータを用いる場合の実装Dと実装Eの転送対象を示す。
+
+\begin{figure}[H]
+  \centering
+  \makebox[\linewidth][c]{\includegraphics[pagebox=cropbox,width=0.95\linewidth,height=0.70\textheight,keepaspectratio]{\subfix{../../figure/10-4-logicfilter-implementations/selected-stf-transfer/selected-stf-transfer.pdf}}}
+  \caption[実装Dと実装EのGPU転送対象]{T103のデータに対する実装Dと実装EのGPU転送対象。左の実装Dでは全39台のFEEのワード列を転送する。右の実装Eではトリガー条件に使うUTOFとLTOFの2台のFEEのワード列を転送する。}
+  \label{fig:logicfilter-implementation-e-transfer}
+\end{figure}
 
 \end{document}
