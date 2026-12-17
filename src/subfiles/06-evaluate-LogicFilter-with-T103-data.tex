@@ -519,11 +519,26 @@ LogicFilterにおけるコインシデンス時刻の集約に採用したStream
 以上の出力バッファの生成までが完了した後にホストは同期コピー（\texttt{cudaMemcpy}）でまず件数を受け取り、1件以上の場合に限りその件数分の出力バッファ配列を同じ方法で受け取る。
 % 受け取ったビン番号を1ハートビート区間あたりのビン数で割り、商からバッチ内の区間番号を、余りから区間内の時刻を求める。この時刻を後段でイベントパケットを切り出す基準として出力する。
 
-\subsubsection{配列の初期化と入力転送の最適化}
-\footnote{この節の内容はここじゃなく別の場所に置きたいな...}
-% SubTimeRegionの走査と初期化を融合すると、AND条件の判定に使ったビンをその場で初期値に戻せる。これにより、初期化のために配列全体を再度走査する処理を省く。CPU版では、走査直後に同じ要素を書き戻すことでキャッシュ上のデータの再利用も図った。入力転送方式を比較する実装C, D, Eはいずれもこの融合を用いた。
+\subsection{実装の最適化}
+前節までに複数の実装を述べた。表\ref{tab:logicfilter-implementations}に、それぞれの名称と特徴をまとめる。
 
-% 実装Dでは、実装Cで個別に転送していた全STFのワード列を、ホスト上のページ固定メモリに詰め直し、バッチあたり1回の\texttt{cudaMemcpyAsync}でGPUへ転送する。descriptorの配列は別に転送する。実装Eではさらに、トリガー判定に用いるチャンネルを含むFEEをホスト側で選び、それらのSTFに属するワード列だけを詰め直して転送する。各実装の処理性能は表\ref{tab:logicfilter-single-tproc}に示す。
+\begin{table}[H]
+  \centering
+  \caption{LogicFilterの実装と主な特徴}
+  \label{tab:logicfilter-implementations}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{p{0.15\linewidth}p{0.13\linewidth}p{0.64\linewidth}}
+    \hline
+    実装 & 実行先 & 主な特徴 \\
+    \hline
+    従来版 & CPU & 時間ビンに記録した各チャンネルのヒットの有無を使ってLUTを参照し、コインシデンスを判定 \\
+    拡張版 & CPU & ORグループとANDサブグループを導入し、LUTの要素数を抑えながら複数のチャンネルを扱う \\
+    実装C & GPU & 拡張版の判定処理をCUDAで並列化し、各HBFのワード列を個別に転送 \\
+    実装D & GPU & 全STFのワード列を一括転送（付録\ref{sec:logicfilter-implementation-d}） \\
+    実装E & GPU & トリガー判定に必要なSTFのワード列を一括転送（付録\ref{sec:logicfilter-implementation-e}） \\
+    \hline
+  \end{tabular}
+\end{table}
 
 \subsection{処理性能の評価方法}\label{sec:logicfilter-evaluation-method}
 前節で述べたLogicFilterについて性能評価を行った。この節では処理性能の評価方法と測定対象について述べる。

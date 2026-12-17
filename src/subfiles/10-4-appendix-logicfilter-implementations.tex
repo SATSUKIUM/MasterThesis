@@ -1,0 +1,18 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
+\section{LogicFilterのGPU入力転送の最適化}
+\label{sec:logicfilter-gpu-input-appendix}
+
+表\ref{tab:logicfilter-implementations}の実装Cでは、各HBFのワード列をGPUへ個別に転送する。実装Dと実装Eでは、転送するワード列をホスト側で連続した領域に詰め直し、一括でGPUへ転送する。入力転送方式の比較では、実装C, D, EはいずれもSubTimeRegionの走査と初期化を融合した。
+
+\subsection{実装D}
+\label{sec:logicfilter-implementation-d}
+
+1バッチで処理する全STFのHBFのワード列を、ホスト上のページ固定メモリに連続して詰め直す。バッチのワード列全体を1回の\texttt{cudaMemcpyAsync}でGPUへ転送する。ワード列の位置やフロントエンドの識別情報を格納したdescriptorの配列は別に転送する。これにより、ワード列をコピーする要求の回数をバッチあたり1回に減らす。
+
+\subsection{実装E}
+\label{sec:logicfilter-implementation-e}
+
+トリガー条件に設定されたチャンネルの読み出し元となるフロントエンドを、ホスト側で選ぶ。そのフロントエンドのSTFに含まれるHBFのワード列を実装Dと同様に詰め直し、GPUへ一括転送する。選別はフロントエンド単位で行うため、選んだHBFの中ではワード列をそのまま転送する。この選別により、ホスト側で詰め直すデータ量とGPUへ転送するデータ量を抑える。
+
+\end{document}
