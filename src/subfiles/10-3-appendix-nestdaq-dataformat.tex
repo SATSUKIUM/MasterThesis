@@ -144,7 +144,7 @@ HeaderとTrailerのフィールド配置は共通で、\texttt{time\_t}が8 byte
 
 現行の連続読み出し式TDCモジュール2種類のデータ構造を次に示す。高分解能TDCであるStr-HRTDCと低分解能TDCであるStr-LRTDCのデータ構造について述べる。
 
-ヒット1件は64 bit（8 byte）のDAQ wordで表される。これらの解釈は名前空間\texttt{TDC64H\_V3}と\texttt{TDC64L\_V3}に定義されている。ヒットであると識別するためのフィールド \texttt{type}は上位6 bit（[63:58]）にあり、値は\texttt{0x0b}である。
+ヒット1件は64 bit（8 byte）のDAQ wordで表される。これらの解釈は名前空間\texttt{TDC64H\_V3}と\texttt{TDC64L\_V3}に定義されている。DAQ wordとHBDの各ワードでは、上位6 bit（[63:58]）の\texttt{type}にワードの種類ごとに定められた固定値が入る。
 
 ハートビート区間の末尾にあるHBDは2ワードで構成される。
 
@@ -177,7 +177,7 @@ HeaderとTrailerのフィールド配置は共通で、\texttt{time\_t}が8 byte
 \subsubsection{高分解能TDC DAQ Word}
 \texttt{TDC64H\_V3}
 % （\texttt{femType}=5）
-のデータ構造を図\ref{fig:format-svg-hr-v3-bits}に示す。TOT（Time over Threshold）とTDC値はともに1カウントが$1/1024$~nsに相当する\cite{spadi:amaneq-strhrtdc}。
+のデータ構造を図\ref{fig:format-svg-hr-v3-bits}に示す。\texttt{type}は立ち上がり（Leading edge）を記録するワードで\texttt{0x0b}、立ち下がり（Trailing edge）を記録するワードで\texttt{0x0d}である。TOT（Time over Threshold）とTDC値はともに1カウントが$1/1024$~nsに相当する\cite{spadi:amaneq-strhrtdc}。
 \begin{figure}[htbp]
   \centering
   \daqwordbitlayout{
@@ -194,7 +194,7 @@ HeaderとTrailerのフィールド配置は共通で、\texttt{time\_t}が8 byte
 \subsubsection{低分解能TDC DAQ Word}
 \texttt{TDC64L\_V3}
 % （\texttt{femType}=6）
-のデータ構造を図\ref{fig:format-svg-lr-v3-bits}に示す。TOT（Time over Threshold）とTDC値はともに1カウントが1~nsに相当する\cite{spadi:amaneq-strlrtdc}。
+のデータ構造を図\ref{fig:format-svg-lr-v3-bits}に示す。高分解能TDCと同様に、\texttt{type}は立ち上がりを記録するワードで\texttt{0x0b}、立ち下がりを記録するワードで\texttt{0x0d}である。TOT（Time over Threshold）とTDC値はともに1カウントが1~nsに相当する\cite{spadi:amaneq-strlrtdc}。
 \begin{figure}[htbp]
   \centering
   \daqwordbitlayout{
@@ -212,7 +212,7 @@ HeaderとTrailerのフィールド配置は共通で、\texttt{time\_t}が8 byte
 \subsubsection{Heartbeat Delimiter(1st word)}
 AmQStrTdcData.h v1。UnpackTdc.h V3はflag、toffset、hartbeatを抽出する。
 
-図\ref{fig:format-svg-hbd1-bits}に示す。
+第1ワードの\texttt{type}は\texttt{0x1c}である。ビット配置を図\ref{fig:format-svg-hbd1-bits}に示す。
 \begin{figure}[htbp]
   \centering
   \daqwordbitlayout{
@@ -230,7 +230,7 @@ AmQStrTdcData.h v1。UnpackTdc.h V3はflag、toffset、hartbeatを抽出する�
 \subsubsection{Heartbeat Delimiter(2nd word)}
 AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして読み出す。
 
-図\ref{fig:format-svg-hbd2-bits}に示す。
+第2ワードの\texttt{type}は\texttt{0x1e}である。ビット配置を図\ref{fig:format-svg-hbd2-bits}に示す。
 \begin{figure}[htbp]
   \centering
   \daqwordbitlayout{
