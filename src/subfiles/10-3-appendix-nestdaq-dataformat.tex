@@ -31,6 +31,7 @@ NestDAQはFEE(Front-End Electronics)の出力するデータを受け取り、�
 
 \subsubsection{FEEの出力}\label{sec:fee-data-stream}
 連続読み出し式DAQに対応したFEEは1ヒットの情報を1ワードのDAQ wordとして出力する。DAQ wordは64 bitで、ヒットのTDC値、TOT値、チャンネル番号などを含む。ハートビート区間の末尾にはヒットの有無にかかわらず2ワードのHeartbeat Delimiter（HBD）が挿入される。
+DAQ wordとHBDのデータ構造は\ref{sec:format-html-words}節に示す。
 
 図\ref{fig:format-svg-01-fee}にFEEから出力されるデータストリームのイメージを示す。先頭は複数ヒット、続く区間はヒットがない例。どちらの区間も末尾にHBDを持つ。
 
