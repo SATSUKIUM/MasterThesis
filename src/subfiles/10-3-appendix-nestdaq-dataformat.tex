@@ -137,7 +137,7 @@ HeaderとTrailerのフィールド配置は共通で、\texttt{time\_t}が8 byte
 
 
 \FloatBarrier
-\subsection{DAQ wordとHeartbeat Delimiter}
+\subsection{DAQ wordとHeartbeat Delimiterのデータ構造}
 \label{sec:format-html-words}
 ここではフロントエンドの出力が何を含むかを示すためにDAQ wordとHeartbeat Delimiterの内余について説明する。
 
@@ -173,7 +173,7 @@ HeaderとTrailerのフィールド配置は共通で、\texttt{time\_t}が8 byte
   \endgroup
 }
 
-\subsubsection{データ構造 高分解能TDC DAQワード}
+\subsubsection{高分解能TDC DAQ Word}
 \texttt{TDC64H\_V3}
 % （\texttt{femType}=5）
 のデータ構造を図\ref{fig:format-svg-hr-v3-bits}に示す。TOT（Time over Threshold）とTDC値はともに1カウントが$1/1024$~nsに相当する\cite{spadi:amaneq-strhrtdc}。
@@ -190,7 +190,7 @@ HeaderとTrailerのフィールド配置は共通で、\texttt{time\_t}が8 byte
 \end{figure}
 \FloatBarrier
 
-\subsubsection{データ構造 低分解能TDC DAQワード}
+\subsubsection{低分解能TDC DAQ Word}
 \texttt{TDC64L\_V3}
 % （\texttt{femType}=6）
 のデータ構造を図\ref{fig:format-svg-lr-v3-bits}に示す。TOT（Time over Threshold）とTDC値はともに1カウントが1~nsに相当する\cite{spadi:amaneq-strlrtdc}。
@@ -208,7 +208,7 @@ HeaderとTrailerのフィールド配置は共通で、\texttt{time\_t}が8 byte
 \end{figure}
 \FloatBarrier
 
-\subsubsection{Heartbeat Delimiter / 1st word}
+\subsubsection{Heartbeat Delimiter(1st word)}
 AmQStrTdcData.h v1。UnpackTdc.h V3はflag、toffset、hartbeatを抽出する。
 
 図\ref{fig:format-svg-hbd1-bits}に示す。
@@ -226,7 +226,7 @@ AmQStrTdcData.h v1。UnpackTdc.h V3はflag、toffset、hartbeatを抽出する�
 \end{figure}
 \FloatBarrier
 
-\subsubsection{Heartbeat Delimiter / 2nd word}
+\subsubsection{Heartbeat Delimiter(2nd word)}
 AmQStrTdcData.h v1のフィールド名。V3 unpack側は[55:40]をflagとして読み出す。
 
 図\ref{fig:format-svg-hbd2-bits}に示す。
