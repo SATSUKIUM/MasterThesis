@@ -1153,8 +1153,7 @@
                       {
                         "label": "TF Header / 24 B / type = META",
                         "kind": "tfheader",
-                        "role": "record",
-                        "changed": true
+                        "role": "record"
                       },
                       {
                         "label": "Filter Header / 56 B",
