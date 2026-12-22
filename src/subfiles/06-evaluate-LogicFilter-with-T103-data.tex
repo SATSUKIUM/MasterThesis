@@ -544,7 +544,7 @@ LogicFilterにおけるコインシデンス時刻の集約に採用したStream
 \subsection{処理性能の評価方法}\label{sec:logicfilter-evaluation-method}
 表\ref{tab:logicfilter-implementations}に示したLogicFilterの実装を用いて、以下の観点から処理性能を評価した。
 \begin{itemize}
-  \item 単一プロセスの処理性能。CPU版とGPU版の処理性能を比較し、入力TFのサイズやGPUへの転送方式が処理時間に与える影響を調べた。
+  \item 単一プロセスのスループット。CPU版とGPU版のスループットを比較し、入力TFのサイズやGPUへの転送方式が処理時間に与える影響を調べた。
   \item 高負荷時の処理性能。ANDサブグループ数と入力ヒット数を変え、処理時間がどのように変化するかを調べた。
   \item 複数プロセスの並列処理性能。GPU台数とLogicFilterのプロセス数を変え、処理率の合計とGPU使用率を測定した。
 \end{itemize}
@@ -640,7 +640,7 @@ NestDAQデバイスの接続構成と、計測に用いた実験データ、Logi
 \end{writingmemo}
 
 \subsubsubsection{使用した計算機}
-表\ref{tab:environment-marq04}にあるようにmarq04という名前を付けた計算機を用いた。
+表\ref{tab:environment-marq04}にパーツ構成をまとめたmarq04という名前を付けた計算機を用いた。
 
 \FloatBarrier
 \subsection{単一プロセスの処理性能の評価の方法}

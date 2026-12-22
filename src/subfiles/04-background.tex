@@ -2,12 +2,24 @@
 \begin{document}
 \section{連続読み出し式データ収集とオンラインフィルター}
 \label{sec:background}
-\begin{writingmemo}
+\begin{writingmemo*}
 \begin{itemize}
   \item なぜ従来のトリガー型DAQシステムではなく連続読み出し式DAQを用いるか述べる
   \item 従来のシステムとの違いに触れつつ、連続読み出し式DAQシステムとはなにか、どんな原理か、どんなFEEを用いるかについてまとめる
+  \item (2026.12.21議論)
+  \begin{itemize}
+    \item 連続読み出し式DAQの歴史的経緯
+    \item トリガードの問題点
+    \begin{itemize}
+      \item レイテンシがあってトリガーレートに限度がある。ビジーがあるのでトリガーレートが高い実験ではDAQ効率が低くなる。
+      \item じゃあ洗練されたトリガーシステムだったらいけるのかというと、それを作るのはそもそも大変
+      \item 検出器の耐えられるヒットレートじゃなくてDAQのレートの限界が下にあったからもったいない
+    \end{itemize}
+    \item 上記の問題点があるからこそ連続読み出しにした(ってのがT103ペーパーに書いてあるが、イントロで改めて触れる)
+    \item 28番HDDAQ
+  \end{itemize}
 \end{itemize}
-\end{writingmemo}
+\end{writingmemo*}
 MARQスペクトロメータのデータ収集システムには連続読み出し式データ収取システムを用いる。この章では研究の背景として従来より原子核・素粒子実験で採用され続けてきたトリガー型DAQシステムと連続読み出し式DAQシステムとの違いについて述べたのちに、MARQスペクトロメータがなぜ連続読み出し式DAQを採用したのか述べる。
 
 \subsection{トリガー型DAQシステムと連続読み出し式DAQとの違い}
