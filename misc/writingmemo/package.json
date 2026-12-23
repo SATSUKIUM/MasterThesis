@@ -1,0 +1,22 @@
+{
+  "name": "master-thesis-writingmemo",
+  "displayName": "MasterThesis Writing Memo",
+  "publisher": "kashima-local",
+  "version": "0.1.0",
+  "engines": {"vscode": "^1.85.0"},
+  "activationEvents": ["onLanguage:latex", "onLanguage:tex"],
+  "main": "./extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "Writing Memo",
+      "properties": {
+        "writingmemo.dimSkipped": {
+          "type": "boolean",
+          "scope": "resource",
+          "default": false,
+          "description": "src/main.tex の設定に従い、非表示の執筆メモを薄く表示します。"
+        }
+      }
+    }
+  }
+}

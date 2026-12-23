@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><title>執筆メモのグレーアウト</title>
+<h1>執筆メモのグレーアウト（2026年12月23日）</h1>
+<p>misc/writingmemo に VS Code 拡張を作成し、ローカルに 0.1.0 を導入した。MasterThesis フォルダーの設定 writingmemo.dimSkipped で有効化した。無効化は false にする。</p>
+<p>src/main.tex のプリアンブルを参照し、通常の非表示メモと、同一ファイルで skipnextmemo の次にあるメモ（星付きも含む）を開始から終了まで不透明度48%で表示する。未保存の編集を優先する。ファイルをまたぐ個別指定、環境の入れ子、任意のTeXマクロ展開は対象外。</p>
+<p>node misc/writingmemo/test.js 相当のテストと構文確認を VS Code 同梱の Node.js で実施した。src/subfiles 全体で現設定は28件、メモリ上で全体表示に変更すると6件が対象。拡張一覧で登録を確認した。画面の目視確認と論文PDF生成は行っていない。</p>
+<h2>別の端末での導入</h2>
+<pre>python3 misc/writingmemo/package.py
+code --install-extension misc/writingmemo/master-thesis-writingmemo.vsix</pre>
+</html>

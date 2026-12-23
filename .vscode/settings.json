@@ -1,4 +1,5 @@
 {
+  "writingmemo.dimSkipped": true,
   "latex-workshop.latex.recipes": [
     {
       "name": "MasterThesis (latexmk)",
