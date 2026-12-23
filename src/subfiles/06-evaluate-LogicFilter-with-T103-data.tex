@@ -92,9 +92,9 @@ LogicFilterに期待される仕事は、実験を行うユーザーが設定し
 
 まず、LogicFilterは検出器のヒット情報を細かい時間間隔のビンに丸め込む。LogicFilterではそれぞれのビンの内容は検出器のヒットの有無の情報である。次にすべてのビンの内容についてコインシデンスが成立しているかどうか判定することで、コインシデンスが成立する時刻の集合を得る。LogicFilterのコインシデンス判定時間間隔は4 nsとしている。ビンの内容のコインシデンスの成立可否には、事前に生成したルックアップテーブル(以降、LUTと表記する)を用いている。データ収集中に論理式を評価するのではなく事前に評価し保存したものを参照することで、非常に細かい時間間隔のコインシデンス判定によって発生するであろう負荷を回避する設計である。
 
-\subsubsection{従来版LogicFilterのアルゴリズム}
 従来版のアルゴリズムについて簡潔に述べる。実装の詳細はspadi-alliance/nestdaq-user-implのコミットハッシュ fc24bf4624a875047c513cb3419300d268878cbe にある。
-\subsubsubsection{ヒット情報の記録方法}
+
+\subsubsection{ヒット情報の記録方法}
 LogicFilterは内部に、検出器のヒットの有無の情報を持つTimeRegionという名前の\lstinline|uint32_t|型の配列がある。その配列の要素1つ(\lstinline|uint32_t|型の\lstinline|TimeRegion[i]|)が4 nsのビンに対応し、その各ビットが検出器のヒットの有無に相当する（図\ref{fig:logicfilter-time-region-bits}）。このようなTimeRegionの要素に対して例えば検出器$A$と検出器$B$のANDの条件でコインシデンス判定を行う際は図\ref{fig:logicfilter-time-region-and}に示したように\lstinline|TimeRegion[i]|の下位2ビットがどちらも立っている場合にコインシデンスが成立しているとみなすことができる。
 % ↑IMEは「見なす」っていってるけど、「みなす」に統一したい
 
@@ -112,7 +112,7 @@ LogicFilterは内部に、検出器のヒットの有無の情報を持つTimeRe
   \label{fig:logicfilter-time-region-and}
 \end{figure}
 
-\subsubsubsection{Mark処理}
+\subsubsection{Mark処理}
 \label{sec:logicfilter-mark}
 ヒット情報をTimeRegionに記録する処理について説明する。図\ref{fig:logicfilter-coincidence-algorithm}に例として検出器Aと検出器Bのヒット情報をTimeRegionに記録する処理を示した。ヒット時刻に対応するビンを$i$、その前後にヒット情報を記録するビン数をそれぞれ$T$とすると、\lstinline|TimeRegion[i-T]|, \lstinline|TimeRegion[i-(T-1)]|, $\cdots$, \lstinline|TimeRegion[i-1]|, \lstinline|TimeRegion[i]|, \lstinline|TimeRegion[i+1]|, $\cdots$, \lstinline|TimeRegion[i+(T-1)]|, \lstinline|TimeRegion[i+T]|の各要素について、その検出器に対応するビットに論理和演算を行う。$T$はハードウェアトリガーのDAQにおけるコインシデンスウィンドウの幅に対応する。この処理をMarkと呼ぶ。
 
@@ -124,7 +124,7 @@ LogicFilterは内部に、検出器のヒットの有無の情報を持つTimeRe
 \end{figure}
 
 \FloatBarrier
-\subsubsubsection{LUT}
+\subsubsection{LUT}
 TimeRegionに丸め込まれたヒット情報を用いてコインシデンスの判定を行う処理について説明する。データ取得の開始前に、すべての入力ビットパターンに対して設定された論理式を満たすかどうか評価し、その結果をbool型のLUTに保存する。データ収集中には、\lstinline|TimeRegion[i]|に格納されたビット列を整数値として読み取り、その値をインデックスとしてLUTを参照することで、コインシデンスの成立可否を得る。この手法は、データ収集を行っている最中には各時間ビンについて論理式を繰り返し評価する必要がないためパフォーマンスに優れる。
 
 図\ref{fig:logicfilter-lut-lookup}に、検出器$A$と検出器$B$のAND条件を用いた例を示す。ここでは入力は2信号なので$\mathrm{high/low}\times\mathrm{high/low}=2\times2$通りでLUTのサイズは4である。例えば、\lstinline|TimeRegion[6]|の値が二進数で$11$、すなわち整数値で3であれば\lstinline|LUT[3]|に保存された1を読み出し、コインシデンス成立と判定する。
@@ -136,7 +136,7 @@ TimeRegionに丸め込まれたヒット情報を用いてコインシデンス�
   \label{fig:logicfilter-lut-lookup}
 \end{figure}
 
-\subsubsubsection{Scan処理}
+\subsubsection{Scan処理}
 \ref{sec:logicfilter-mark}節のMark処理に続いてTimeRegionを走査し、コインシデンスの成立するRising edgeを抽出する処理をScanと呼ぶ。この処理ではTimeRegionの第$i-1$要素がlowで第$i$要素がhighのときにコインシデンスが成立したと判定し、時刻$i$をコインシデンス時刻として抽出する。第$i$要素がhighかlowかの判定にはLUTを参照している。
 
 図\ref{fig:logicfilter-scan}に、配列TimeRegionを走査し、例えば検出器Aと検出器BのAND条件が成立する領域の立ち上がり時刻を抽出するScan処理の模式図を示す。
