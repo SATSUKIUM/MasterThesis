@@ -545,8 +545,8 @@ LogicFilterにおけるコインシデンス時刻の集約に採用したStream
 表\ref{tab:logicfilter-implementations}に示したLogicFilterの実装を用いて、以下の観点から処理性能を評価した。
 \begin{itemize}
   \item 単一プロセスのスループット。CPU版とGPU版のスループットを比較し、入力TFのサイズやGPUへの転送方式が処理時間に与える影響を調べた。
+  \item 複数プロセスの並列処理性能。LogicFilterを複数インスタンスで起動して並列処理を行うような、高負荷時の処理性能を評価する。GPU台数とLogicFilterのプロセス数を変え、処理率の合計とGPU使用率を測定した。
   \item 高負荷時の処理性能。ANDサブグループ数と入力ヒット数を変え、処理時間がどのように変化するかを調べた。
-  \item 複数プロセスの並列処理性能。GPU台数とLogicFilterのプロセス数を変え、処理率の合計とGPU使用率を測定した。
 \end{itemize}
 以下では、これらの測定に共通するスループットの定義と計測環境を述べる。
 
