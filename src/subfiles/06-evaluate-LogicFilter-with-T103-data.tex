@@ -101,7 +101,7 @@ LogicFilterは内部に、検出器のヒットの有無の情報を持つTimeRe
 \begin{figure}[H]
   \centering
   \makebox[\linewidth][c]{\resizebox{0.80\linewidth}{!}{\input{\subfix{../../figure/06-logicfilter/time-region-bits/diagram.tex}}}}
-  \caption[TimeRegionの各ビットと検出器ヒットの対応]{\texttt{TimeRegion[i]}の各ビットと検出器ヒットの対応例。検出器$A$, $B$, $C$をそれぞれbit 0, 1, 2に対応させる。例では検出器$A$と$C$に対応するビットが1、検出器$B$に対応するビットが0であり、TimeRegion[i]の担当する時間には検出器$A$と$C$のヒットがあったことを示す。}
+  \caption[TimeRegionの各ビットと検出器ヒットの対応]{\texttt{TimeRegion[i]}の各ビットと検出器ヒットの対応例。検出器$A$, $B$, $C$をそれぞれbit 0, 1, 2に対応させる。例では検出器$A$と$C$に対応するビットが1、検出器$B$に対応するビットが0であり、\texttt{TimeRegion[i]}の担当する時間には検出器$A$と$C$のヒットがあったことを示す。}
   \label{fig:logicfilter-time-region-bits}
 \end{figure}
 
@@ -125,7 +125,7 @@ LogicFilterは内部に、検出器のヒットの有無の情報を持つTimeRe
 
 \FloatBarrier
 \subsubsection{LUT}
-TimeRegionに丸め込まれたヒット情報を用いてコインシデンスの判定を行う処理について説明する。データ取得の開始前に、すべての入力ビットパターンに対して設定された論理式を満たすかどうか評価し、その結果をbool型のLUTに保存する。データ収集中には、\lstinline|TimeRegion[i]|に格納されたビット列を整数値として読み取り、その値をインデックスとしてLUTを参照することで、コインシデンスの成立可否を得る。つまり、この手法ではデータ収集を行っている最中の逐次論理演算をLUT参照に置き換えているためパフォーマンスに優れると言える。
+TimeRegionに丸め込まれたヒット情報を用いてコインシデンスの判定を行う処理について説明する。データ取得の開始前に、すべての入力ビットパターンに対して設定された論理式を満たすかどうか評価し、その結果を\lstinline|bool|型のLUTに保存する。データ収集中には、\lstinline|TimeRegion[i]|に格納されたビット列を整数値として読み取り、その値をインデックスとしてLUTを参照することで、コインシデンスの成立可否を得る。つまり、この手法ではデータ収集を行っている最中の逐次論理演算をLUT参照に置き換えているためパフォーマンスに優れると言える。
 
 図\ref{fig:logicfilter-lut-lookup}に、検出器$A$と検出器$B$のAND条件を用いた例を示す。ここでは入力は2信号なので$\mathrm{high/low}\times\mathrm{high/low}=2\times2$通りでLUTのサイズは4である。例えば、\lstinline|TimeRegion[6]|の値が二進数で$11$、すなわち整数値で3であれば\lstinline|LUT[3]|に保存された1を読み出し、コインシデンス成立と判定する。
 
@@ -373,7 +373,7 @@ LogicFilterはTimeFrame（TF）を受信し、各フロントエンド（FEE）�
   \label{fig:logicfilter-gpu-tf-structure}
 \end{figure}
 
-実装Cでは、DAQワード列をLogicFilterの受信バッファからGPU上の連続したバッファのFEEと時間区間の組に対応する所定の位置へ\texttt{cudaMemcpyAsync()}でHBFごとに個別に転送する。
+実装Cでは、DAQワード列をLogicFilterの受信バッファからGPU上の連続したバッファのFEEと時間区間の組に対応する所定の位置へ\lstinline|cudaMemcpyAsync()|でHBFごとに個別に転送する。
 
 ホストは各ワード列について、転送先の先頭位置とワード数, フロントエンドのIDとTDC形式, 担当する最初のCUDAブロックの番号, バッチ内のハートビート時間区間の番号をdescriptorに記録し、descriptorの配列もGPUへ転送する。
 
@@ -384,7 +384,7 @@ LogicFilterはTimeFrame（TF）を受信し、各フロントエンド（FEE）�
       \item \texttt{BuildHBF}は、同じ区間に対応する各FEEの受信パートのアドレスとサイズを集める。\texttt{ExecBatch}はワード列を1本ずつ、descriptorの配列をまとめて1回H2D転送する。
       \item 39台すべてにデータがあるとき、左図は区間ごとにワード列39回・descriptorの配列1回（39件）。右図は4区間でワード列156回・descriptorの配列1回（156件）。
     \end{itemize}
-    \item ワード列1本（1台のFEEの1区間）につきdescriptorを1件作成する。\texttt{Trigger.cxx}の型定義から抜粋（コメントを省略）。
+    \item ワード列1本（1台のFEEの1区間）につきdescriptorを1件作成する。Trigger.cxxの型定義から抜粋（コメントを省略）。
     \begin{quote}
       \small\ttfamily
       struct MarkSegment \{\\
@@ -399,7 +399,7 @@ LogicFilterはTimeFrame（TF）を受信し、各フロントエンド（FEE）�
       \small\ttfamily
       \detokenize{size_t(blockIdx.x - seg.firstBlock) * blockDim.x + threadIdx.x}
     \end{quote}
-    この位置のワードからチャンネル番号と時刻を読み、FEEのIDとチャンネル番号でチャンネルマップを参照する。\texttt{hbfIndex}は更新する時間区間の配列を選ぶ。
+    この位置のワードからチャンネル番号と時刻を読み、FEEのIDとチャンネル番号でチャンネルマップを参照する。hbfIndexは更新する時間区間の配列を選ぶ。
   \end{itemize}
 \end{writingmemo}
 
@@ -465,7 +465,7 @@ GPUプログラミングではスレッドという単位でデータを並列�
 LogicFilterにおけるコインシデンス時刻の集約に採用したStream Compactionの概要を述べる。
 
 % まず、CUBの\texttt{DeviceScan::ExclusiveSum}で
-まず、立ち上がりフラグ列のExclusive Sumを計算する。例を図\ref{fig:logicfilter-gpu-exclusive-sum}に示した。Exclusive Sum各ビンで得られる値は、そのビンより前にフラグが1となったビンの個数を表す。この計算にはCUDA CUBの提供する\texttt{DeviceScan::ExclusiveSum}を用いた。
+まず、立ち上がりフラグ列のExclusive Sumを計算する。例を図\ref{fig:logicfilter-gpu-exclusive-sum}に示した。Exclusive Sum各ビンで得られる値は、そのビンより前にフラグが1となったビンの個数を表す。この計算にはCUDA CUBの提供する\lstinline|DeviceScan::ExclusiveSum|を用いた。
 % フラグが1のビンに対応するスレッドは、この値を出力配列の添字として、自身のビン番号を書き込む。
 
 % 表\ref{tab:logicfilter-gpu-stream-compaction}では、図\ref{fig:logicfilter-gpu-scan-bits}の例を30ビンに広げた。例えば、ビン16より前にフラグが1のビンが3つあるため、ビン16の排他的累積和は3であり、出力配列の添字3にビン番号16を書き込む。
@@ -481,7 +481,7 @@ LogicFilterにおけるコインシデンス時刻の集約に採用したStream
   \item \textbf{TimeRegionのスキャン}。
     各スレッドがTimeRegionの1つのビンを担当し、そのインデックスを$i$とする。
     % 同じハートビート区間内のビン$i-1$と$i$をLUTで評価し、コインシデンスの立ち上がりを検出した場合は、立ち上がりフラグ配列の第$i$要素を1にする。ハートビート区間の先頭ビンのフラグは0とする。
-    LUTを参照し、コインシデンス成立のRising Edgeを検出されれば、立ち上がりフラグ配列の第i要素にフラグを立てる。
+    LUTを参照し、コインシデンス成立のRising Edgeを検出されれば、立ち上がりフラグ配列の第$i$要素にフラグを立てる。
   \item \textbf{Exclusive Sum}。
     立ち上がりフラグ配列の第0要素から第$i-1$要素までに含まれる1の個数$N_i$を、Exclusive Sum配列の第$i$要素に書き込む。$N_0=0$とする。
   \item \textbf{出力バッファの生成}。
@@ -516,7 +516,7 @@ LogicFilterにおけるコインシデンス時刻の集約に採用したStream
   \label{fig:logicfilter-gpu-stream-compaction}
 \end{figure}
 
-以上の出力バッファの生成までが完了した後にホストは同期コピー（\texttt{cudaMemcpy}）でまず件数を受け取り、1件以上の場合に限りその件数分の出力バッファ配列を同じ方法で受け取る。
+以上の出力バッファの生成までが完了した後にホストは同期コピー（\lstinline|cudaMemcpy|）でまず件数を受け取り、1件以上の場合に限りその件数分の出力バッファ配列を同じ方法で受け取る。
 % 受け取ったビン番号を1ハートビート区間あたりのビン数で割り、商からバッチ内の区間番号を、余りから区間内の時刻を求める。この時刻を後段でイベントパケットを切り出す基準として出力する。
 
 \subsection{実装の最適化}
@@ -555,7 +555,7 @@ LogicFilter1プロセスのスループットを知ることが出来れば、�
 
 端的に言うと、LogicFilterのデータ処理ループ1回にかかる時間と処理したデータサイズを記録し、それぞれの総和の割り算でスループットを計算する。続けて詳細を述べる。
 
-NestDAQデバイスはデータ取得中はRUNNINGという状態にあり、ConditionalRun()という関数がポーリングされる。LogicFilterはConditonalRun()内で1つのTimeFrameを受け取り、コインシデンス判定をした後にコインシデンス成立時刻を付与した上で後段プロセスへとメッセージキューを送信する。ConditionalRun()は1~TimeFrameを単位とした処理ループであると言える。関数ConditionalRun()の内部にシステムクロックから時刻を取得する処理を追加した。経過時間の計測には単調クロックである\texttt{std::chrono::steady\_clock}を用い、図\ref{fig:logicfilter-conditional-run-timing}に示すように関数の呼び出し直後、メッセージ受信と送信処理それぞれの開始直前と終了直後、メッセージ解放後に時刻を取得した。なるべく実際のデータ収集に近い条件で測定を行うためにRUNNINGの状態が終わった後に測定結果をファイルへと出力するようにした。
+NestDAQデバイスはデータ取得中はRUNNINGという状態にあり、\lstinline|ConditionalRun()|という関数がポーリングされる。LogicFilterは\lstinline|ConditionalRun()|内で1つのTimeFrameを受け取り、コインシデンス判定をした後にコインシデンス成立時刻を付与した上で後段プロセスへとメッセージキューを送信する。\lstinline|ConditionalRun()|は1~TimeFrameを単位とした処理ループであると言える。関数\lstinline|ConditionalRun()|の内部にシステムクロックから時刻を取得する処理を追加した。経過時間の計測には単調クロックである\lstinline|std::chrono::steady_clock|を用い、図\ref{fig:logicfilter-conditional-run-timing}に示すように関数の呼び出し直後、メッセージ受信と送信処理それぞれの開始直前と終了直後、メッセージ解放後に時刻を取得した。なるべく実際のデータ収集に近い条件で測定を行うためにRUNNINGの状態が終わった後に測定結果をファイルへと出力するようにした。
 
 \begin{figure}[htbp]
   \centering
@@ -564,7 +564,7 @@ NestDAQデバイスはデータ取得中はRUNNINGという状態にあり、Con
   \label{fig:logicfilter-conditional-run-timing}
 \end{figure}
 
-ConditionalRun()の処理時間$T_{\mathrm{proc}}$を式\eqref{eq:logicfilter-processing-time}で定義する。メッセージの受信や送信処理といったLogicFilterの外部要素による影響を排除するためにこのような定義にした。
+\lstinline|ConditionalRun()|の処理時間$T_{\mathrm{proc}}$を式\eqref{eq:logicfilter-processing-time}で定義する。メッセージの受信や送信処理といったLogicFilterの外部要素による影響を排除するためにこのような定義にした。
 \begin{equation}
   T_{\mathrm{proc}} = (t_1-t_0) - (r_1-r_0) - (b_1-b_0)
   \label{eq:logicfilter-processing-time}
@@ -576,9 +576,9 @@ ConditionalRun()の処理時間$T_{\mathrm{proc}}$を式\eqref{eq:logicfilter-pr
   \begin{itemize}
     \item \texttt{system\_clock}はOSの実時刻を表し、ログに日時を付ける用途に使える。時刻合わせなどで実時刻が補正されると、二つの時刻の差にも補正が入ることがある。
     \item \texttt{steady\_clock}は、物理時間が進んでも読み値が後戻りせず、一定の速さで進むことが規格で保証される。\texttt{ConditionalRun()}の測定に必要なのは各区間の経過時間なので、この保証のあるクロックを使う。
-    \item \texttt{high\_resolution\_clock}は、その実装で刻み周期が最も短いクロックである。\texttt{steady\_clock}と同じ型になる実装も、\texttt{system\_clock}と同じ型になる実装もあり、単調性は実装の\texttt{is\_steady}で確認できる。\texttt{steady\_clock}の別名であれば、どちらを指定しても同じクロックになる。刻み周期やナノ秒での出力は、実際に識別できる時間差や測定精度とは区別する。
+    \item \texttt{high\_resolution\_clock}は、その実装で刻み周期が最も短いクロックである。\texttt{steady\_clock}と同じ型になる実装も、\texttt{system\_clock}と同じ型になる実装もあり、単調性は実装のis\_steadyで確認できる。\texttt{steady\_clock}の別名であれば、どちらを指定しても同じクロックになる。刻み周期やナノ秒での出力は、実際に識別できる時間差や測定精度とは区別する。
   \end{itemize}
-  計測環境の標準ライブラリを実機で確認した。marq04, marq06, marq07のGCC 11.5.0と、e50server03のベンチマーク用GCC 11.5.0, devtoolsetのGCC 8.3.1, OS標準のGCC 4.8.5では、いずれも\texttt{high\_resolution\_clock}は\texttt{system\_clock}の別名で、\texttt{is\_steady}は\texttt{false}だった。これらの環境では\texttt{steady\_clock}も\texttt{high\_resolution\_clock}も型が定める刻み周期\texttt{period}は1~nsである。marq05の標準ライブラリは未確認である。
+  計測環境の標準ライブラリを実機で確認した。marq04, marq06, marq07のGCC 11.5.0と、e50server03のベンチマーク用GCC 11.5.0, devtoolsetのGCC 8.3.1, OS標準のGCC 4.8.5では、いずれも\texttt{high\_resolution\_clock}は\texttt{system\_clock}の別名で、is\_steadyは\texttt{false}だった。これらの環境では\texttt{steady\_clock}も\texttt{high\_resolution\_clock}も型が定める刻み周期\texttt{period}は1~nsである。marq05の標準ライブラリは未確認である。
 
   LogicFilterは実装で\texttt{ElapsedClock}を\texttt{std::chrono::steady\_clock}の別名として定義している。第6章の測定に用いたmarq04では、こうすることで1~nsの表現単位を保ちつつ、実時刻の補正による読み値の飛びを避けられる。規格の参照箇所と実機での確認手順は作業ログに記録した。
 \end{writingmemo}
@@ -649,9 +649,9 @@ NestDAQデバイスの接続構成と、計測に用いた実験データ、Logi
 \end{writingmemo}
 CPU版LogicFilterとGPU版LogicFilterの単一プロセスの処理性能の評価は\ref{sec:logicfilter-evaluation-method}で述べた条件に加えて次の詳細な条件を用いた。
 
-入力サイズ依存性の評価では、再生前にTFの位置を索引化するリプレイヤーを1プロセス、LogicFilterを1プロセス、出力をファイルに書き込む\texttt{FileSink}を4プロセス用い、結合入力の100,000 TFを各条件で1回処理した。CPU版はSubTimeRegionの走査と初期化を分けた実装と融合した実装を比較し、GPU版は走査と初期化を融合した実装を用いた。
+入力サイズ依存性の評価では、再生前にTFの位置を索引化するリプレイヤーを1プロセス、LogicFilterを1プロセス、出力をファイルに書き込むFileSinkを4プロセス用い、結合入力の100,000 TFを各条件で1回処理した。CPU版はSubTimeRegionの走査と初期化を分けた実装と融合した実装を比較し、GPU版は走査と初期化を融合した実装を用いた。
 
-GPUへの入力転送方式を比較する測定では、索引方式リプレイヤー8プロセスから同じ入力を各1回再生し、GPU 1台を使用するLogicFilter 1プロセスで計800,000 TFを処理した。出力側には、受信データをファイルに書き込まない\texttt{FileNotSink}を8プロセス用いた。キュー上限は64、NUMAノードへの固定は行わなかった。分割転送、全STF一括転送、対象STF一括転送の各条件で1 RUNずつ測定した。詰め直し・転送・Markの内訳には、出力受信プロセスを12個とした別の詳細計測を用いた。
+GPUへの入力転送方式を比較する測定では、索引方式リプレイヤー8プロセスから同じ入力を各1回再生し、GPU 1台を使用するLogicFilter 1プロセスで計800,000 TFを処理した。出力側には、受信データをファイルに書き込まないFileNotSinkを8プロセス用いた。キュー上限は64、NUMAノードへの固定は行わなかった。分割転送、全STF一括転送、対象STF一括転送の各条件で1 RUNずつ測定した。詰め直し・転送・Markの内訳には、出力受信プロセスを12個とした別の詳細計測を用いた。
 
 入力サイズ依存性の評価とGPUへの入力転送方式の比較で用いたプロセス構成を図\ref{fig:logicfilter-measurement-process-counts}に示す。
 \begin{figure}[htbp]

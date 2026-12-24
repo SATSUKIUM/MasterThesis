@@ -5,11 +5,33 @@
 このページは執筆時にコピーして使う記述例であり、研究結果ではない。
 共通設定の \texttt{listings}、\texttt{jvlisting}、\texttt{needspace} を使用する。
 
-\subsection*{インラインコード}
-記述例：\verb|\lstinline!cudaDeviceSynchronize()!|。
+\subsection*{第6章のインラインコード表記}
+本文では、単独の変数名や配列名は通常の書体で書く。配列の要素や関数名には \verb|\lstinline| を使う。
+\begin{itemize}
+  \item 通常の書体
+    \begin{itemize}
+      \item 変数名（hbfIndex）, 配列名（TimeRegion, SubTimeRegion, LUT）, ファイル名（Trigger.cxx）
+      \item ソフトウェア名（LogicFilter, FileSink）, 処理名（Mark処理, Scan処理）, 論理演算の名称（AND, OR, NOT）
+    \end{itemize}
+  \item \verb|\lstinline| を使うもの
+    \begin{itemize}
+      \item データ型（\lstinline|uint32_t|, \lstinline|bool|）, 配列の要素（\lstinline|TimeRegion[i]|, \lstinline|LUT[3]|）
+      \item 関数名（\lstinline|ConditionalRun()|）, CUDAのAPI名（\lstinline|cudaMemcpyAsync()|）, カーネル関数名（\lstinline|devMarkBatch|）
+      \item 演算子（\lstinline!&!, \lstinline!|!, \lstinline|!|）, 条件式や代入式。変数名を含む式は \lstinline|SubTimeRegion[i] == 0| のように全体を囲む。
+      \item 設定パラメータ名（\lstinline|trigger-expression|）, 設定の書式や入力例（\lstinline!0 & (1 | 2)!）
+    \end{itemize}
+  \item 数式中の変数や本文で添字を説明するときの記号は数式モードで書く。
+\end{itemize}
+
+関数の記述例：\verb|\lstinline!cudaDeviceSynchronize()!|。\\
 表示例：\lstinline!cudaDeviceSynchronize()! を呼び出す。
-アンダースコアを含む識別子も \lstinline!device_buffer! のように記述できる。
+
+配列の記述例：\verb!TimeRegionの第$i$要素を\lstinline|TimeRegion[i]|と表す!。\\
+表示例：TimeRegionの第$i$要素を\lstinline|TimeRegion[i]|と表す。
+
 区切り文字はコード中に含まれない文字を選ぶ。
+見出し、キャプション、箇条書きのラベル、本文を引数として受け取る執筆メモ環境（writingmemo）では、
+\verb|\lstinline| の代わりに \verb|\texttt{...}| を使い、アンダースコアは \verb|\_| と書く。
 
 \subsection*{コードブロック}
 次の記述を本文へコピーし、言語、説明、ラベル、コードを置き換える。
