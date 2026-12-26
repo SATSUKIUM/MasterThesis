@@ -49,3 +49,19 @@ for triple, expected in cases:
 widths = Counter(sum(width(r[a]) for a in triple) for triple in allocations())
 print(widths, sum(widths.values()))
 assert (sum(widths.values()), min(widths), widths[6]) == (2557, 6, 96)
+
+
+def storage(bits):
+    return sum(b * (1 << n) for b, n in zip(bits, (16, 16, 8)))
+
+
+assert storage((2, 3, 1)) == 327936
+assert storage((2, 3, 1)) - storage((2, 2, 2)) == 65280
+costs = Counter()
+for triple in allocations():
+    bits = tuple(width(r[a]) for a in triple)
+    costs[storage(bits), sum(bits)] += 1
+best = min(cost for cost, _ in costs)
+assert best == 262656
+assert {w: n for (cost, w), n in costs.items() if cost == best} == {6: 24}
+print("minimum front-end storage:", best, "bits in 24 allocations")
