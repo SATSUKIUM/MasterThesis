@@ -1,0 +1,18 @@
+\begin{tikzpicture}[x=1cm,y=1cm,gate/.style={draw,minimum width=12mm,minimum height=8mm}]
+  \draw[dashed] (-.5,-1.85) rectangle (5.7,1.85);
+  \draw[dashed] (6.7,-.95) rectangle (9.2,.95);
+  \node at (2.6,2.15) {LUT 1};
+  \node at (7.95,1.25) {LUT 2};
+  \node[gate] at (1.7,1) {AND};
+  \node[gate] at (1.7,-1) {AND};
+  \node[gate] at (4.5,0) {OR};
+  \node[gate] at (8,0) {AND};
+  \foreach \s/\y in {A/1.2,B/.8,C/-.8,D/-1.2}
+    \draw (.1,\y) node[left] {$\s$} -- (1.1,\y);
+  \draw (2.3,1) -- (3.1,1) |- (3.9,.2);
+  \draw (2.3,-1) -- (3.1,-1) |- (3.9,-.2);
+  \draw (5.1,0) -- (6.2,0) |- (7.4,.2);
+  \node at (5.4,.35) {$G_0$};
+  \draw (.1,-2.35) node[left] {$E$} -- (6.2,-2.35) |- (7.4,-.2);
+  \draw[->] (8.6,0) -- (9.8,0) node[right] {TRIG};
+\end{tikzpicture}

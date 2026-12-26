@@ -1,0 +1,90 @@
+\documentclass[a4paper,dvipdfmx]{jsarticle}
+\usepackage{amsmath,tikz,url}
+\title{回路図のどこでLUTを分けるか\\\large 両端読み出しの例から分解表と行列積まで}
+\author{}\date{}
+\begin{document}
+\maketitle
+
+\section{回路図に枠を描いてみる}
+2本のストリップの両端をそれぞれ$A,B$と$C,D$で読み出し、リファレンス信号を$E$とします。どちらかのストリップで両端がそろい、かつ$E$があるときにトリガーを出します。LogicFilter Controllerでは、二つのANDサブグループを$G_0$に入れ、$E$を$G_1$に直接入れて、式を\verb|0 & 1|と書けます。
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,gate/.style={draw,minimum width=12mm,minimum height=8mm}]
+  \draw[dashed] (-.5,-1.85) rectangle (5.7,1.85);
+  \draw[dashed] (6.7,-.95) rectangle (9.2,.95);
+  \node at (2.6,2.15) {LUT 1};
+  \node at (7.95,1.25) {LUT 2};
+  \node[gate] at (1.7,1) {AND};
+  \node[gate] at (1.7,-1) {AND};
+  \node[gate] at (4.5,0) {OR};
+  \node[gate] at (8,0) {AND};
+  \foreach \s/\y in {A/1.2,B/.8,C/-.8,D/-1.2}
+    \draw (.1,\y) node[left] {$\s$} -- (1.1,\y);
+  \draw (2.3,1) -- (3.1,1) |- (3.9,.2);
+  \draw (2.3,-1) -- (3.1,-1) |- (3.9,-.2);
+  \draw (5.1,0) -- (6.2,0) |- (7.4,.2);
+  \node at (5.4,.35) {$G_0$};
+  \draw (.1,-2.35) node[left] {$E$} -- (6.2,-2.35) |- (7.4,-.2);
+  \draw[->] (8.6,0) -- (9.8,0) node[right] {TRIG};
+\end{tikzpicture}
+\end{center}
+
+左の枠の中にはゲートが三つあります。ところが、枠の外から見えるのは4本の入力と1本の出力だけです。入力16通りに対して出力を書いておけば、この三つのゲートを1回の参照で評価できます。右の枠は2入力なので4要素です。
+
+もう一つの切り方も試してみましょう。左の二つのANDを独立したLUTにし、ORを右の枠へ移します。右の枠に入るのは二つのANDの結果と$E$です。従って$4+4+8=16$要素で済みます。表を共有せず、全ゲートを評価すると次のようになります。
+\begin{center}
+\begin{tabular}{lrrr}
+\hline
+分け方 & 段数 & 合計要素数 & 参照回数\\ \hline
+全体を一つにする & 1 & 32 & 1\\
+図の破線で分ける & 2 & 20 & 2\\
+各組のANDを先に求める & 2 & 16 & 3\\
+ゲートごとに分ける & 3 & 16 & 4\\ \hline
+\end{tabular}
+\end{center}
+同じ2段でも参照回数は違います。回路をどの範囲まで一つのLUTに収めるかを調べるのが、FPGAのLUTマッピングです。例えばFlowMapは、各LUTの遅延を等しいとしたときに段数を最小にする方法です\cite{flow}。
+
+\section{何を忘れてよいかを行列で調べる}
+図の左の枠だけを取り出しましょう。$G_0=(A\land B)\lor(C\land D)$です。$AB$を行、$CD$を列とすると左の表ができます。入力を組み替えて、左端同士の$AC$を行、右端同士の$BD$を列としたものが右の表です。
+\[
+\begin{array}{c|cccc}
+AB\backslash CD&00&01&10&11\\\hline
+00&0&0&0&1\\01&0&0&0&1\\10&0&0&0&1\\11&1&1&1&1
+\end{array}
+\qquad
+\begin{array}{c|cccc}
+AC\backslash BD&00&01&10&11\\\hline
+00&0&0&0&0\\01&0&1&0&1\\10&0&0&1&1\\11&0&1&1&1
+\end{array}
+\]
+左の表で$AB=01$と$AB=10$の違いを忘れてもよいでしょうか。$CD$が何であっても結果は同じです。$00$も同じ行なので、この3通りをまとめて0、$11$を1と呼べます。これが$A\land B$です。
+
+右の表では$AC=01$と$AC=10$を同じ扱いにすると、例えば$BD=01$のときに正しい結果を返せません。四つの行がすべて異なるため、2ビットとも必要です。ここで行った操作は、16個の値をどの入力で行と列に振り分けるかを変えることです。単なる行の並べ替えでは、行の種類数は変わりません。
+
+この表は分解表と呼ばれます。異なる行が$r$種類なら、行番号の代わりに種類の番号を$\lceil\log_2 r\rceil$ビットで渡せます。これがAshenhurst{--}Curtis分解の基本的な考え方です\cite{acd,sasao}。
+
+\section{小さい行列の積として書く}
+左の表では列も2種類です。行と列のそれぞれで、どの種類を選ぶかを1の位置で示すと、通常の行列積で
+\[
+\underbrace{\begin{pmatrix}
+0&0&0&1\\0&0&0&1\\0&0&0&1\\1&1&1&1
+\end{pmatrix}}_{M}
+=
+\underbrace{\begin{pmatrix}1&0\\1&0\\1&0\\0&1\end{pmatrix}}_{P}
+\underbrace{\begin{pmatrix}0&1\\1&1\end{pmatrix}}_{H}
+\underbrace{\begin{pmatrix}1&1&1&0\\0&0&0&1\end{pmatrix}}_{Q^{\mathsf T}}
+\]
+と書けます。例えば$AB=10$, $CD=11$なら、$P$の第3行は$(1,0)$、$Q^{\mathsf T}$の第4列は${(0,1)}^{\mathsf T}$です。従って$H$の第1行第2列が選ばれ、答えは1です。
+
+ここで、行列を長方形のブロックに切って掛け算を分担したわけではありません。同じ行と列を一つずつ残し、元の位置との対応を$P,Q$で表しました。三つの行列をそのまま持てば$8+4+8=20$要素に増えてしまいます。LUTには$P,Q$の各行の1の位置だけを1ビットで記録するので、二つのANDとORを合わせて$4+4+4=12$ビットで済みます。
+
+\section{40チャンネルでは何が変わるか}
+5組ずつをORでまとめる4グループの例では、同じグループの10入力を先に集めれば、その10入力から先に渡す信号は1本です。一方、チャンネル番号順に16入力ずつを集めると、各区画には4グループすべてが現れます。後続の入力に応じて区別すべき場合は10種類あり、4ビットが必要です。付録Eではこの10種類の数え方を示します。
+
+CPUのDirect16はこの4グループへの寄与を一度に表から読みます。CUDAでは32ビン分のANDとORをワード単位で計算し、最後の4入力の判定に表を使えます。同じ回路図でも、どこをLUTにするかは処理系によって変わります。
+
+\begin{thebibliography}{9}
+\bibitem{flow} J. Cong and Y. Ding, FlowMap (1994), \url{https://doi.org/10.1109/43.273754}.
+\bibitem{acd} A. Tempia Calvino et al., Practical Boolean Decomposition for Delay-driven LUT Mapping (2024), \url{https://arxiv.org/abs/2406.06241}.
+\bibitem{sasao} T. Sasao et al., A Cascade Realization of Multiple-Output Function for Reconfigurable Hardware (2001), \url{https://www.lsi-cad.com/sasao/Papers/files/IWLS2001.pdf}.
+\end{thebibliography}
+\end{document}

@@ -45,3 +45,20 @@ assert 2**40 == 128 * 8 * 2**30
 assert 4*2**10 + 16 == 4112 and 2**10 + 16 == 1040
 assert 20*4 + 4*32 + 16 == 224 and 4 + 32 + 16 == 52
 print("OK")
+
+# 5入力の例。添字を二進数順に取る。
+p = [(1, 0)] * 3 + [(0, 1)]
+h = [(0, 1), (1, 1)]
+m = [[sum(p[i][u] * h[u][v] * p[j][v]
+          for u, v in product(range(2), repeat=2))
+      for j in range(4)] for i in range(4)]
+other = [[0, 0, 0, 0], [0, 1, 0, 1], [0, 0, 1, 1], [0, 1, 1, 1]]
+pair = [0, 0, 0, 1]
+last = [0, 0, 0, 1, 0, 1, 0, 1]
+for a, b, c, d, e in product(range(2), repeat=5):
+    i, j = 2*a + b, 2*c + d
+    g = (a & b) | (c & d)
+    assert g == m[i][j] == other[2*a+c][2*b+d]
+    assert (g & e) == pair[2*m[i][j]+e] == last[4*pair[i]+2*pair[j]+e]
+    assert (g & e) == pair[2*h[pair[i]][pair[j]]+e]
+print("5-input LUTs and matrix product OK")
