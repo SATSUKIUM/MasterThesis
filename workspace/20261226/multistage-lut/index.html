@@ -1,0 +1,12 @@
+<!doctype html><html lang="ja"><meta charset="utf-8">
+<title>付録E　多段のLUTによるトリガー論理式の評価</title>
+<h1>2026年12月26日　付録Eの追加</h1>
+<p><a href="../../../src/subfiles/10-5-appendix-multistage-lut.tex">原稿</a>を付録Dの後に読み込む。前段の出力幅の下限を真理値表の行の種類から導き、両端読み出しと40チャンネルの式Aに適用した。容量と参照回数は理論計算。グループ別の再配置、表の共有、末尾だけの幅変更は設計例である。</p>
+<h2>実装と入力条件の出典</h2>
+<ul>
+<li>logicfilter-bugfix（b941ce0）のverification/subtr/bench.cxx。baselineとTrialのグループ割り当てを確認。</li>
+<li>同ディレクトリ内の独立したnestdaq-user-impl（a273ddb）のLogicFilter/PackedSubTR.h、LogicFilter/Trigger.cxx、TriggerMap.cxx。区画の割り当て、未ヒットビット、表の構築と参照を確認。</li>
+<li>logicfilter-metal（6e1018d）のdocs/tex/cpu-cuda-summary.tex、cuda/README.md、cuda/device.cu。40チャンネルの比較用入力に対するcollect、unpack、devFindRisingEdgesと16要素の表を確認。実DAQ全体への一般化や速度比較は行っていない。</li>
+</ul>
+<h2>確認</h2>
+<p>python3 <a href="verify.py">verify.py</a> で4セグメントの分割と式Aの異なる行数、各区画の全アドレスでのマスク、表の容量を検算した。原稿の参照先、環境の対応、main.texの差分を確認。ChkTeXは既存の組版に合わせた空白・罫線関連の警告2, 24, 44を除き警告なし。PDFは再生成していない。</p></html>
