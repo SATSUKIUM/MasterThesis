@@ -1,4 +1,11 @@
-\documentclass[a4paper,dvipdfmx]{jsarticle}
+% !TEX TS-program = XeLaTeX
+% !TEX encoding = UTF-8 Unicode
+\ifdefined\XeTeXversion
+  \documentclass[a4paper,xelatex,ja=standard]{bxjsarticle}
+  \setCJKmonofont{HaranoAjiGothic-Medium.otf}
+\else
+  \documentclass[a4paper,dvipdfmx]{jsarticle}
+\fi
 \usepackage{amsmath,tikz,url}
 \title{回路図のどこでLUTを分けるか\\\large 両端読み出しの例から分解表と行列積まで}
 \author{}\date{}

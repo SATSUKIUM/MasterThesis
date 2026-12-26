@@ -13,4 +13,5 @@
 <p><a href="explanation.tex">解説用の独立したTeX</a>を先に作成し、付録には回路の分割例、分解表、選択行列による表現、関連研究を反映した。FlowMap、Ashenhurst–Curtis分解、LUT cascadeの文献を09-references.texに追加した。行列積は例の真理値表から導出した。</p>
 <p>logicfilter-controller（c7d5d03）で次の入力からSVGのゲートと信号を照合した。破線は分割例として<a href="../../../figure/10-5-multistage-lut/lut-cuts/lut-cuts.tex">TikZの模式図</a>に加えた。解説は独立して読めるように同じ図を内包する。</p>
 <pre>node logicfilter-diagram '0 &amp; 1' -s '(0-0 1 0 0) (0-0 1 1 0) (0-1 1 2 0) (0-1 1 3 0) (1 1 4 0)'</pre>
-<p>検算に5入力の全32通り、分解表と行列積の照合を追加した。PDFは生成していない。</p></html>
+<p>検算に5入力の全32通り、分解表と行列積の照合を追加した。PDFは生成していない。</p><h2>解説用TeXのTeXShop対応</h2>
+<p>元のログは空だった。TeXShopの既定のXeLaTeXでjsarticleがpLaTeX2eを要求して停止する現象を再現した。解説用原稿にXeLaTeX指定を加え、XeLaTeXではbxjsarticle、pLaTeXでは従来のjsarticleを使用する。TeXShopのXeLaTeX.engineとptex2pdf -lで別々に2回ずつ組版し、いずれも3ページ、参照の未解決なし。<a href="../../../out/explanation.pdf">解説PDF</a>はXeLaTeX版。修論本体は再生成していない。</p></html>
