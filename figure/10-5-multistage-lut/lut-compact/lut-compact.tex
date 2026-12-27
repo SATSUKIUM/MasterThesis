@@ -1,0 +1,18 @@
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\small]
+  \node[anchor=east] at (-2,0) {スレッド$i$};
+  \node[anchor=east] at (-2,7) {件数$c_i$};
+  \node[anchor=east] at (-2,14) {先行する件数};
+  \node[anchor=east] at (-2,31) {時刻列の添字};
+  \foreach \x/\idx/\cnt/\off in {10/0/2/0,34/1/0/2,58/2/1/2,82/3/2/3} {
+    \node at (\x,0) {$\idx$};
+    \node[draw,minimum width=22mm,minimum height=6mm] at (\x,7) {$\cnt$};
+    \node[fill=black!13,minimum width=22mm,minimum height=6mm] at (\x,14) {$\off$};
+  }
+  \foreach \idx in {0,...,4} {
+    \draw (18*\idx+1,27) rectangle (18*\idx+19,35);
+    \node at (18*\idx+10,31) {$\idx$};
+  }
+  \foreach \x/\dst in {10/10,10/28,58/46,82/64,82/82}
+    \draw[->] (\x,17.5)--(\dst,26.7);
+  \node at (34,21) {\footnotesize 0件};
+\end{tikzpicture}

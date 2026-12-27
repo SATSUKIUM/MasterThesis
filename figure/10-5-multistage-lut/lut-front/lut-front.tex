@@ -1,0 +1,30 @@
+\begin{tikzpicture}[x=1.75mm,y=-7.5mm,font=\small]
+  \node[anchor=east] at (-2,0) {格納先};
+  \draw[<->] (0,0)--(32,0) node[midway,fill=white] {第1ワード};
+  \draw[<->] (32,0)--(64,0) node[midway,fill=white] {第2ワード};
+  \node[anchor=east] at (-2,1) {入力};
+  \foreach \lutstart/\lutstop/\descr in {0/32/チャンネル0〜31,32/40/32〜39,40/64/未使用} {
+    \draw (\lutstart,.55) rectangle (\lutstop,1.45);
+    \node at ({(\lutstart+\lutstop)/2},1) {\footnotesize \descr};
+  }
+  \node[anchor=east] at (-2,2) {16ビット};
+  \foreach \k in {0,16,32} \draw[fill=black!10] (\k,1.55) rectangle (\k+16,2.45);
+  \fill[black!30] (40,1.57) rectangle (47.97,2.43);
+  \foreach \k in {8,24,39} \node at (\k,2) {16};
+  \node[anchor=east] at (-2,3) {8ビット};
+  \foreach \k in {0,8,...,32} {
+    \draw[fill=black!10] (\k,2.55) rectangle (\k+8,3.45);
+    \node at (\k+4,3) {8};
+  }
+  \node[anchor=east] at (-2,4) {4ビット};
+  \foreach \k in {0,8,...,32} {
+    \draw[fill=black!10] (\k,3.55) rectangle (\k+4,4.45);
+    \draw[fill=black!22] (\k+4,3.55) rectangle (\k+8,4.45);
+    \node at (\k+2,4) {4};
+    \node at (\k+6,4) {4};
+  }
+  \draw[dashed] (40,.5)--(40,1.5);
+  \draw[dashed] (40,2.5)--(40,4.6);
+  \node[anchor=west] at (41,3) {\footnotesize 有効な5バイト};
+  \node[anchor=west] at (41,4) {\footnotesize 各バイトの下位と上位};
+\end{tikzpicture}

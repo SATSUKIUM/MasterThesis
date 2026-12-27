@@ -1,0 +1,19 @@
+\begin{tikzpicture}[x=12mm,y=-7mm,font=\small]
+  \node at (1.5,-1.1) {DenseLUT};
+  \node at (7.5,-1.1) {RowLUT};
+  \foreach \lutchan in {0,1,2,3}{
+    \fill[black!18] (-.48,\lutchan-.47) rectangle (.48,\lutchan+.47);
+    \fill[black!18] (6+\lutchan-.48,-.47) rectangle (6+\lutchan+.48,.47);
+    \foreach \w in {0,1,2}{
+      \draw (\w-.5,\lutchan-.5) rectangle (\w+.5,\lutchan+.5);
+      \node at (\w,\lutchan) {$X_{\lutchan,\w}$};
+      \draw (6+\lutchan-.5,\w-.5) rectangle (6+\lutchan+.5,\w+.5);
+      \node at (6+\lutchan,\w) {$X_{\lutchan,\w}$};
+    }
+    \draw (2.5,\lutchan-.5) rectangle (3.5,\lutchan+.5);
+    \node at (3,\lutchan) {\footnotesize 余白};
+  }
+  \draw[->,thick] (-.9,-.45)--(-.9,3.45);
+  \draw[->,thick] (5.5,-.65)--(9.5,-.65);
+  \node at (7.5,3.1) {\footnotesize $X_{i,w}$はチャンネル$i$の第$w$ワード};
+\end{tikzpicture}

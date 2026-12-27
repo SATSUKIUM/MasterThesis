@@ -1,0 +1,21 @@
+\begin{tikzpicture}[x=19mm,y=-5.5mm,font=\small]
+  \foreach \idx/\state/\numtext in {1/別の組のみ/I,2/左だけ/II,3/右だけ/III,4/左右/IV,5/入力なし/V} {
+    \node at (\idx,0) {\numtext};
+    \node at (\idx,1) {\footnotesize \state};
+  }
+  \node[anchor=east] at (.4,0) {区間};
+  \node[anchor=east] at (.4,1) {入力};
+  \newcommand{\LutCandidates}[3]{%
+    \node[anchor=east] at (.4,#1) {#2};
+    \foreach \n in {1,...,5} \draw[black!60] (\n-.49,#1-.49) rectangle (\n+.49,#1+.49);
+    \foreach \n in {#3} {
+      \fill[black!16] (\n-.47,#1-.46) rectangle (\n+.47,#1+.46);
+      \node at (\n,#1) {$\circ$};
+    }%
+  }
+  \LutCandidates{2}{C}{1,2,3,4,5}
+  \LutCandidates{3}{C1}{1,2,3,4}
+  \LutCandidates{4}{C2}{2,3,4}
+  \LutCandidates{5}{C3}{2,4}
+  \LutCandidates{6}{C4}{4}
+\end{tikzpicture}

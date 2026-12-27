@@ -1,0 +1,16 @@
+\begin{tikzpicture}[x=8mm,y=-6mm,font=\small]
+  \node[anchor=east] at (-.8,0) {ビン $t$};
+  \foreach \bin in {0,...,9} \node at (\bin,0) {$\bin$};
+  \newcommand{\LutVisit}[3]{%
+    \node[anchor=east] at (-.8,#1) {#2};
+    \foreach \bin in {0,...,9} \draw[black!45] (\bin-.5,#1-.5) rectangle (\bin+.5,#1+.5);
+    \foreach \bin in {#3} {
+      \fill[black!18] (\bin-.47,#1-.47) rectangle (\bin+.47,#1+.47);
+      \node at (\bin,#1) {$\circ$};
+    }%
+  }
+  \LutVisit{1}{入力が触れたビン}{1,2,3,4,5,6,7,8}
+  \LutVisit{2}{$m(t)\ne 0$のビン}{3,4,5,6}
+  \LutVisit{3}{最終判定を行うビン}{0,3,4,5,6,7}
+  \foreach \bin in {0,7} \draw[->] (\bin,4.3)--(\bin,3.55);
+\end{tikzpicture}

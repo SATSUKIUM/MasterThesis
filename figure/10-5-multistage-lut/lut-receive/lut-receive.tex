@@ -1,0 +1,15 @@
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\footnotesize,
+  transfer/.style={draw,minimum width=29mm,minimum height=7mm},
+  waitbox/.style={draw,fill=black!16,minimum width=18mm,minimum height=7mm}]
+  \node[anchor=east] at (-2,0) {個別に受信};
+  \node[anchor=east] at (-2,12) {一括受信};
+  \node[transfer] at (15,0) {件数1};
+  \node[waitbox] at (45,0) {同期待ち};
+  \node[transfer] at (75,0) {時刻4};
+  \node[waitbox] at (105,0) {同期待ち};
+  \foreach \x/\z in {30/35,55/60,90/95} \draw[->] (\x,0)--(\z,0);
+  \node[transfer,minimum width=59mm] at (30,12) {件数1と時刻4を含む64バイト};
+  \node[waitbox] at (75,12) {同期待ち};
+  \draw[->] (60,12)--(65,12);
+  \node at (105,12) {追加受信なし};
+\end{tikzpicture}

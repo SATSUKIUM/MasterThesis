@@ -1,0 +1,13 @@
+\begin{tikzpicture}[x=3mm,y=-8mm,font=\small]
+  \node[anchor=east] at (-1,0) {ビン};
+  \foreach \t in {48,50,62,64,76,78} \node at (\t-47.5,0) {\footnotesize $\t$};
+  \node[anchor=east] at (-1,1) {Direct16-window};
+  \foreach \j in {0,2,...,28} \draw[fill=black!12] (\j,.55) rectangle (\j+2,1.45);
+  \draw[fill=black!30] (30,.55) rectangle (31,1.45);
+  \node[anchor=east] at (-1,2) {C-mask};
+  \draw[fill=black!12] (0,1.55) rectangle (16,2.45);
+  \draw[fill=black!22] (16,1.55) rectangle (31,2.45);
+  \node at (8,2) {第0ワードの16ビット};
+  \node at (23.5,2) {第1ワードの15ビット};
+  \draw[dashed] (16,-.4)--(16,2.65);
+\end{tikzpicture}

@@ -1,0 +1,16 @@
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\footnotesize]
+  \foreach \start/\b in {0/0,24/1,48/2,96/15} {
+    \node at (\start+10,0) {バイト$\b$};
+    \foreach \bit in {0,...,7}
+      \draw (\start+2.5*\bit,4) rectangle (\start+2.5*\bit+2.5,10);
+    \fill[black!60] (\start,4) rectangle (\start+2.5,10);
+    \draw[->] (\start+1.25,10)--(\start+1.25,15);
+    \pgfmathtruncatemacro{\tickno}{8*\b}
+    \node[anchor=west] at (\start-2,18) {$t=\tickno$};
+    \node[draw,minimum width=17mm,minimum height=6mm] at (\start+7,27) {$m(\tickno)$};
+    \draw[->] (\start+7,30)--(\start+7,34);
+  }
+  \foreach \y in {7,18,27} \node at (79,\y) {$\cdots$};
+  \node[draw,fill=black!12,minimum width=115mm,minimum height=7mm] at (56,38)
+    {TBL命令で16個のアドレスから判定値を取り出す};
+\end{tikzpicture}

@@ -1,0 +1,28 @@
+% 横軸は時刻。各列を縦に読むと同一ビンの入力になる。
+\begin{tikzpicture}[x=8mm,y=5.3mm,font=\small]
+  \foreach \bin in {0,...,9} \node at (\bin,1) {$\bin$};
+  \node[anchor=east] at (-.7,1) {ビン $t$};
+  \newcommand{\LutTraceRow}[3]{%
+    \node[anchor=east] at (-.7,-#1) {#2};
+    \foreach \val [count=\ind from 0] in {#3} {
+      \ifnum\val>0\relax
+        \fill[black!17] (\ind-.46,-#1-.44) rectangle (\ind+.46,-#1+.44);
+      \fi
+      \node at (\ind,-#1) {$\val$};
+    }%
+  }
+  \LutTraceRow{0}{$x_0(t)$}{0,1,1,1,1,1,0,0,0,0}
+  \LutTraceRow{1}{$x_1(t)$}{0,0,0,1,1,1,1,1,0,0}
+  \LutTraceRow{2}{$x_2(t)$}{0,0,1,1,1,1,1,0,0,0}
+  \LutTraceRow{3}{$x_3(t)$}{0,0,0,0,1,1,1,1,1,0}
+  \draw (-.5,-3.6)--(9.5,-3.6);
+  \LutTraceRow{4.2}{$G_0(t)$}{0,0,0,1,1,1,0,0,0,0}
+  \LutTraceRow{5.2}{$G_1(t)$}{0,0,0,0,1,1,1,0,0,0}
+  \LutTraceRow{6.2}{親マスク $m(t)$}{0,0,0,1,3,3,2,0,0,0}
+  \draw (-.5,-6.8)--(9.5,-6.8);
+  \LutTraceRow{7.4}{判定 $F(t)$}{0,0,0,0,1,1,0,0,0,0}
+  \LutTraceRow{8.4}{発火 $e(t)$}{0,0,0,0,1,0,0,0,0,0}
+  \draw[thick] (3.5,.5) rectangle (4.5,-8.9);
+  \foreach \bin/\rownum in {3/0,5/1,4/2,6/3}
+    \draw (\bin,-\rownum) ellipse [x radius=2.3mm,y radius=2.3mm];
+\end{tikzpicture}

@@ -1,0 +1,22 @@
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\footnotesize,
+    stage/.style={draw,minimum width=31mm,minimum height=7mm,inner sep=1pt},
+    collect/.style={stage,fill=black!16}]
+  \node at (45,0) {Mark};
+  \node at (111,0) {Scan};
+  \draw[<->] (13,4)--(77,4);
+  \draw[<->] (80,4)--(144,4);
+  \draw[dashed] (78.5,4)--(78.5,45);
+  \foreach \lineid/\method in {11/Direct16,21/ByteLUT,31/WordLUT,41/RowLUT}
+    \node[anchor=east] at (11,\lineid) {\method};
+  \foreach \lineid/\txt in {11/ビン別に登録,41/時間列を登録}
+    \node[stage,minimum width=64mm] at (45,\lineid) {\txt};
+  \node[collect] at (95,11) {前段LUTとOR};
+  \node[collect] at (95,41) {ANDとOR};
+  \foreach \lineid/\one/\two in {21/バイト更新/前段LUTとOR,31/時間列を更新/相手とANDしOR} {
+    \node[stage] at (28.5,\lineid) {\one};
+    \node[collect] at (61.5,\lineid) {\two};
+    \node[stage,minimum width=64mm] at (111.5,\lineid) {最終LUTと時刻抽出};
+  }
+  \foreach \lineid in {11,41}
+    \node[stage] at (128, \lineid) {最終LUTと抽出};
+\end{tikzpicture}

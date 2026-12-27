@@ -1,0 +1,19 @@
+\begin{tikzpicture}[x=1.5mm,y=-7mm,font=\small]
+  \foreach \pos/\txt in {0/0,16/16,32/32,47/47,64/64} {
+    \draw (\pos,.52)--(\pos,.22);
+    \node at (\pos,-.25) {$\txt$};
+  }
+  \node[anchor=east] at (-2,-.25) {ビンの開始位置};
+  \node[anchor=east] at (-2,1) {時間軸方式};
+  \node[anchor=east] at (-2,2.5) {2段LUT方式};
+  \fill[black!18] (16,.5) rectangle (47,1.5);
+  \draw (0,.5) rectangle (64,1.5);
+  \draw[thick] (32,.5)--(32,1.5);
+  \node at (24,1) {1回};
+  \node at (39.5,1) {1回};
+  \fill[black!18] (16,2) rectangle (47,3);
+  \draw (0,2) rectangle (64,3);
+  \foreach \j in {1,...,63} \draw[thin] (\j,2)--(\j,3);
+  \draw[<->] (16,3.55)--(47,3.55) node[midway,fill=white] {31回};
+  \foreach \j in {16,47} \draw[dashed] (\j,.5)--(\j,3.6);
+\end{tikzpicture}
