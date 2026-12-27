@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8">
+<title>付録Eの追補　CPUとCUDAでの入力配置と処理時間</title>
+<h1>2026年12月27日　付録Eの実測による検討</h1>
+<p><a href="../../../src/subfiles/10-5-appendix-multistage-lut.tex">付録E</a>の「まとめ」の前に
+<a href="../../../src/subfiles/10-5-lut-7-experiment.tex">測定条件</a>、
+<a href="../../../src/subfiles/10-5-lut-8-cpu.tex">CPU</a>、
+<a href="../../../src/subfiles/10-5-lut-9-cuda.tex">CUDA</a>の3節を追加した。3担当が別々に起草した原稿を照合し、付録の導入とまとめを更新した。既存の理論計算と区別し、各実装で実測した区間に限定して解釈した。</p>
+<h2>測定記録</h2>
+<p>出典はローカルのlogicfilter-metalのコミット <code>306991b1a1a1f140ac1adfc3d085dd20a17924a5</code>。以下のパスは同コミットのperf_lutからの相対パスである。入力生成器はlogicfilter-bugfix（b941ce0）のverification/subtrにあるbench.cxxとmarq/generate.pyを使用した。MARQ相当の模擬入力はCPUとCUDAで共通、SHA-256は<code>cc34e1a5f67024092caaa5b07947a7a93f58839b61508b37e4c60468fdf2f13b</code>。</p>
+<ul>
+<li>CPUはApple M1 Proの単一スレッド、Apple clang 17、明示的なNEON命令を使用し、自動ベクトル化を無効とした。式Aの表はresults.csvのcpu40、MARQの表はmarq/results.csvをmarq/summary.pyで集計した。WordLUTとWordLutは入力の配置と集約時点が異なる。</li>
+<li>CUDAはAlmaLinux 9.9、Ryzen 7 5800X、GeForce RTX 3070 Ti、ドライバ620.70.10、CUDA 13.4.92、GCC 11.5。式Aはgpu/results.csvとgpu/paired.csvから6方式試験のpacket, two_lut, graph, two_lut_graphを使用した。</li>
+<li>MARQ相当の追加測定はmarq_gpu/compare.cuをnvcc -std=c++17 -O3 -arch=sm_86でビルドした。50 TF、各4 HBF、各131,072ビン。全ビンの親と発火時刻列を逐次処理と照合し、各TFの発火数もCPU試験と照合した。入力生成、ページ固定領域への準備、表とGraphの作成、検算は計時外である。</li>
+<li>marq_gpu/run1.csv〜run3.csvは8条件で計1,200件、phase1.csv〜phase3.csvはGraphなしで計300件。後者は初回64バイトで別起動し、工程の境界にもCUDAイベントを挿入した。marq_gpu/results.csvのallを使用した。方式間の差と初回受信量を変えた差は同一起動の同一TFで対応付けた。updates.pyはヒットごとの窓を求め、ソース上のatomicOr呼び出し回数をupdates.csvに出力する。</li>
+</ul>
+<h2>照合</h2>
+<p>CPUの集計、CUDAの生データと集計、測定コードのハッシュを確認した。次のコマンドはlogicfilter-metalのルートで実行する。最後のupdates.pyにはmarq/.work/wordsとNumPyが必要である。</p>
+<pre>python3 perf_lut/summary.py | diff perf_lut/results.csv -
+python3 perf_lut/marq/summary.py
+(cd perf_lut/gpu &amp;&amp; shasum -a 256 -c measured.sha256 &amp;&amp; python3 summary.py gpu1.csv gpu2.csv gpu3.csv | diff results.csv - &amp;&amp; python3 paired.py | diff paired.csv -)
+(cd perf_lut/marq_gpu &amp;&amp; shasum -a 256 -c measured.sha256 &amp;&amp; python3 summary.py | diff results.csv - &amp;&amp; python3 updates.py | diff updates.csv -)</pre>
+<p>main.texからの読み込み、付録Eの9個の分割原稿、式・表・文献の参照と環境の対応を点検した。分割原稿と回路図を展開したTeXにChkTeXを実行し、既存書式の警告2, 24, 44を除き警告なし。論文PDFは再生成せず、独立した解説原稿とそのPDFは変更していない。</p>
+</html>
