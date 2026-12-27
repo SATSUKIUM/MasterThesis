@@ -4,6 +4,14 @@
 <h1>2026年12月27日　手元で読むための解説</h1>
 <p><a href="explanation.tex">今回の解説用TeX</a>は、<a href="../../20261226/multistage-lut/explanation.tex">前回の回路図と行列の解説</a>と同じTeXShop向けの独立原稿。図はソース内に記述した。XeLaTeX指定とpLaTeX用の分岐を引き継いだ。論文原稿と前回の解説は変更していない。</p>
 <p>第1節はDirect16、C、WordLUTの対応。第2節は2本のストリップの例。第3節は論理回路の分解と時間方向の配置。第4節と第5節がCPUとCUDAの測定。第6節は方式名の早見表。CPU、CUDA、旧資料との対応を分担して確認した。</p>
+<h2>2026年12月27日　別冊「LogicFilterの実装を追う」</h2>
+<p><a href="implementation.html">図解を開く</a>　｜　<a href="implementation.html#s02">4ヒットを1件ずつ登録する</a>　｜　<a href="implementation.tex">TeXShop向け独立原稿</a></p>
+<p>17の図解で、各方式が変更する工程と実際の配列の中身を追う。図02の例は説明用で、前冊の5入力の回路と区別して式Aに合わせた。図03, 05, 07では同じ4本を扱う。図10は旧方式、図11は前段のみ、図12, 13はMARQ相当のCPU、図14〜16はCUDAでの実装を示す。</p>
+<p>下記の測定記録と同じコミット、およびlogicfilter-bugfixのb941ce0、nestdaq-user-implのa273ddbを参照した。比較値は既存の中央値で追加測定なし。<a href="verify-implementation.py">検算</a>では入力順24通りの親と発火、図のビット列、HTMLの目次とTeXの構造を確認した。HTMLの操作は5状態のJavaScriptを検算した。ブラウザの実画面とPDFの組版は未確認。TeXはChkTeXの警告2, 24, 44を除き警告なし。前冊のTeXと既存PDFを保持した。</p>
+<p>両版は単独で開ける。<a href="draw-guide.py">図解の共通原稿と生成処理</a>から再作成する場合は、このディレクトリで未作成の出力先を指定する。</p>
+<pre>python3 draw-guide.py new-output
+python3 verify-implementation.py
+chktex -q -n2 -n24 -n44 implementation.tex</pre>
 <h2>出典と確認方法</h2>
 <p><a href="../multistage-lut-benchmark/index.html">付録Eの測定記録</a>と、logicfilter-metalのローカルコミット306991b1a1a1f140ac1adfc3d085dd20a17924a5のperf_lut以下のCSVを使用。旧資料のC1〜C4と16組共有は同コミットのdocs/tex/cpu-cuda-summary.texと比較した。前段だけの比較はresults.csvのfront_onlyに限定した。追加測定は行っていない。</p>
 <p>同コミットのperf_lut/README.mdでByteLUTの256ヒット欄が110.83だが、perf_lut/cpu/results.csvの303件の中央値は109.542で、perf_lut/results.csvと一致する。解説には再集計値を小数第2位まで掲載した。</p>

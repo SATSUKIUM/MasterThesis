@@ -1,0 +1,2527 @@
+% !TEX TS-program = XeLaTeX
+% !TEX encoding = UTF-8 Unicode
+\ifdefined\XeTeXversion%
+  \documentclass[a4paper,xelatex,ja=standard]{bxjsarticle}
+  \setCJKmonofont{HaranoAjiGothic-Medium.otf}
+\else
+  \documentclass[a4paper,dvipdfmx]{jsarticle}
+\fi
+\usepackage{amsmath,tikz,url}
+\definecolor{ink}{HTML}{1B324C}
+\definecolor{navy}{HTML}{285695}
+\definecolor{ice}{HTML}{EDF2F6}
+\definecolor{mint}{HTML}{DAEFEA}
+\definecolor{teal}{HTML}{00685F}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.37em}
+\raggedbottom%
+\begin{document}
+{\small\bfseries\color{teal}LogicFilter の実装を追う\quad / \quad 図01\qquad 入口}\par
+{\Large\bfseries\color{ink}1件の発火ができるまで}\par
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=teal,rounded corners=1.1pt] (0.000,0.000) rectangle (22.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (11.000,3.500) {初期化};
+\path[fill=teal,rounded corners=1.1pt] (23.000,0.000) rectangle (45.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (34.000,3.500) {行き先};
+\path[fill=teal,rounded corners=1.1pt] (46.000,0.000) rectangle (68.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (57.000,3.500) {窓を登録};
+\path[fill=teal,rounded corners=1.1pt] (69.000,0.000) rectangle (91.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (80.000,3.500) {親を作る};
+\path[fill=teal,rounded corners=1.1pt] (92.000,0.000) rectangle (114.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (103.000,3.500) {式を判定};
+\path[fill=teal,rounded corners=1.1pt] (115.000,0.000) rectangle (137.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (126.000,3.500) {時刻抽出};
+\path[fill=teal,rounded corners=1.1pt] (138.000,0.000) rectangle (160.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (149.000,3.500) {受信};
+\end{tikzpicture}%
+}\par\smallskip
+まず、方式名を伏せて1件の発火を作ってみましょう。各図の上に同じ工程を並べ、今回注目する部分を濃く示します。最後の「受信」はGPUから結果を戻すときの工程です。実装によっては複数の工程を一つのループで済ませます。
+
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (32.000,8.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,4.000) {設定時};
+\path[fill=ice,rounded corners=1.1pt] (33.000,0.000) rectangle (72.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,4.000) {左右の組};
+\draw[->,color=teal,thick] (72.3,4) -- (76.7,4);
+\path[fill=ice,rounded corners=1.1pt] (77.000,0.000) rectangle (116.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,4.000) {親の所属};
+\draw[->,color=teal,thick] (116.3,4) -- (120.7,4);
+\path[fill=mint,rounded corners=1.1pt] (121.000,0.000) rectangle (160.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,4.000) {判定式を準備};
+\path[fill=ink,rounded corners=1.1pt] (0.000,9.000) rectangle (32.000,17.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,13.000) {HBFごと};
+\path[fill=ice,rounded corners=1.1pt] (33.000,9.000) rectangle (72.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,13.000) {前回分を消す};
+\draw[->,color=teal,thick] (72.3,13) -- (76.7,13);
+\path[fill=ice,rounded corners=1.1pt] (77.000,9.000) rectangle (116.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,13.000) {時刻を補正};
+\draw[->,color=teal,thick] (116.3,13) -- (120.7,13);
+\path[fill=mint,rounded corners=1.1pt] (121.000,9.000) rectangle (160.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,13.000) {窓を登録};
+\path[fill=ink,rounded corners=1.1pt] (0.000,18.000) rectangle (32.000,26.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,22.000) {判定};
+\path[fill=ice,rounded corners=1.1pt] (33.000,18.000) rectangle (72.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,22.000) {両端をAND};
+\draw[->,color=teal,thick] (72.3,22) -- (76.7,22);
+\path[fill=ice,rounded corners=1.1pt] (77.000,18.000) rectangle (116.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,22.000) {組を親へOR};
+\draw[->,color=teal,thick] (116.3,22) -- (120.7,22);
+\path[fill=mint,rounded corners=1.1pt] (121.000,18.000) rectangle (160.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,22.000) {式で判定};
+\path[fill=ink,rounded corners=1.1pt] (0.000,27.000) rectangle (32.000,35.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,31.000) {出力};
+\path[fill=ice,rounded corners=1.1pt] (33.000,27.000) rectangle (72.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,31.000) {直前と比較};
+\draw[->,color=teal,thick] (72.3,31) -- (76.7,31);
+\path[fill=ice,rounded corners=1.1pt] (77.000,27.000) rectangle (116.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,31.000) {0$\to$1を抽出};
+\draw[->,color=teal,thick] (116.3,31) -- (120.7,31);
+\path[fill=mint,rounded corners=1.1pt] (121.000,27.000) rectangle (160.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,31.000) {時刻列を返す};
+\end{tikzpicture}%
+}\par\smallskip
+設定は何度も使えます。作業領域は次の入力のために初期化します。HBFは一まとまりの時間区間で、今回は131,072ビンです。1ビンは時刻を数える最小の目盛りです。
+
+式Aでは40本の入力を隣り合う2本ずつの20組にします。組番号を4で割った余りが行き先です。組0, 4, 8, 12, 16のいずれかで両端がそろえば、親G0が1になります。G1, G2, G3も同様です。
+
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (32.000,8.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,4.000) {前半};
+\path[fill=ice,rounded corners=1.1pt] (33.000,0.000) rectangle (72.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,4.000) {G0 と G1};
+\draw[->,color=teal,thick] (72.3,4) -- (76.7,4);
+\path[fill=ice,rounded corners=1.1pt] (77.000,0.000) rectangle (116.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,4.000) {両方が1};
+\draw[->,color=teal,thick] (116.3,4) -- (120.7,4);
+\path[fill=mint,rounded corners=1.1pt] (121.000,0.000) rectangle (160.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,4.000) {条件1};
+\path[fill=ink,rounded corners=1.1pt] (0.000,9.000) rectangle (32.000,17.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,13.000) {後半};
+\path[fill=ice,rounded corners=1.1pt] (33.000,9.000) rectangle (72.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,13.000) {G2 と G3};
+\draw[->,color=teal,thick] (72.3,13) -- (76.7,13);
+\path[fill=ice,rounded corners=1.1pt] (77.000,9.000) rectangle (116.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,13.000) {両方が1};
+\draw[->,color=teal,thick] (116.3,13) -- (120.7,13);
+\path[fill=mint,rounded corners=1.1pt] (121.000,9.000) rectangle (160.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,13.000) {条件2};
+\path[fill=ink,rounded corners=1.1pt] (0.000,18.000) rectangle (32.000,26.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,22.000) {式A};
+\path[fill=ice,rounded corners=1.1pt] (33.000,18.000) rectangle (72.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,22.000) {条件1 OR 条件2};
+\draw[->,color=teal,thick] (72.3,22) -- (76.7,22);
+\path[fill=ice,rounded corners=1.1pt] (77.000,18.000) rectangle (116.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,22.000) {成立を F とする};
+\draw[->,color=teal,thick] (116.3,22) -- (120.7,22);
+\path[fill=mint,rounded corners=1.1pt] (121.000,18.000) rectangle (160.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,22.000) {立ち上がりへ};
+\end{tikzpicture}%
+}\par\smallskip
+以降は、設定のうち組0と組1にだけヒットを入れます。残りを0とするので、式Aの答えはG0 AND G1です。まず02で正解を作り、03〜09で同じ答えを得るCPUの処理を比べてください。10以降では部分測定、MARQ相当、CUDAで何が変わるかを見ます。
+
+図の読み方　　Markはヒットの有効範囲を書き込む処理、Scanは登録済みの情報から判定し、時刻を取り出す処理です。最上段は仕事の種類を表します。実際の実行順は各図の矢印で追ってください。ここでワードとは一度に扱う32ビットや64ビットの整数、LUTとは入力を番地にして答えを読む表です。
+
+\par\smallskip\hrule\smallskip{\footnotesize\color{ink}40 ch の共通条件　｜　perf\_lut/cpu/main.cpp と cpu/trigger.hpp}\par
+\clearpage
+{\small\bfseries\color{teal}LogicFilter の実装を追う\quad / \quad 図02\qquad 共通の例}\par
+{\Large\bfseries\color{ink}4ヒットを手で追ってみる}\par
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ice,rounded corners=1.1pt] (0.000,0.000) rectangle (22.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (11.000,3.500) {初期化};
+\path[fill=teal,rounded corners=1.1pt] (23.000,0.000) rectangle (45.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (34.000,3.500) {行き先};
+\path[fill=teal,rounded corners=1.1pt] (46.000,0.000) rectangle (68.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (57.000,3.500) {窓を登録};
+\path[fill=teal,rounded corners=1.1pt] (69.000,0.000) rectangle (91.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (80.000,3.500) {親を作る};
+\path[fill=teal,rounded corners=1.1pt] (92.000,0.000) rectangle (114.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (103.000,3.500) {式を判定};
+\path[fill=teal,rounded corners=1.1pt] (115.000,0.000) rectangle (137.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (126.000,3.500) {時刻抽出};
+\path[fill=ice,rounded corners=1.1pt] (138.000,0.000) rectangle (160.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (149.000,3.500) {受信};
+\end{tikzpicture}%
+}\par\smallskip
+前の解説の8ビン例から、測定した式Aと同じ5ビン窓に移ります。入力は説明用に選んだ4件です。下の時刻はすべて補正後で、左から時間順に読みます。
+
+\par\smallskip{\small\bfseries 1. Mark　中心の前後2ビンを1にする}\par\nopagebreak
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (37.000,6.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,3.450) {ビン};
+\path[fill=mint,rounded corners=1.1pt] (38.000,0.000) rectangle (49.600,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,3.450) {0};
+\path[fill=mint,rounded corners=1.1pt] (50.200,0.000) rectangle (61.800,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,3.450) {1};
+\path[fill=mint,rounded corners=1.1pt] (62.400,0.000) rectangle (74.000,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,3.450) {2};
+\path[fill=mint,rounded corners=1.1pt] (74.600,0.000) rectangle (86.200,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,3.450) {3};
+\path[fill=mint,rounded corners=1.1pt] (86.800,0.000) rectangle (98.400,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,3.450) {4};
+\path[fill=mint,rounded corners=1.1pt] (99.000,0.000) rectangle (110.600,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,3.450) {5};
+\path[fill=mint,rounded corners=1.1pt] (111.200,0.000) rectangle (122.800,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,3.450) {6};
+\path[fill=mint,rounded corners=1.1pt] (123.400,0.000) rectangle (135.000,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,3.450) {7};
+\path[fill=mint,rounded corners=1.1pt] (135.600,0.000) rectangle (147.200,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,3.450) {8};
+\path[fill=mint,rounded corners=1.1pt] (147.800,0.000) rectangle (159.400,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,3.450) {9};
+\path[fill=ink,rounded corners=1.1pt] (0.000,7.500) rectangle (37.000,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,10.950) {左  ch0  中心3};
+\path[fill=ice,rounded corners=1.1pt] (38.000,7.500) rectangle (49.600,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,10.950) {0};
+\path[fill=teal,rounded corners=1.1pt] (50.200,7.500) rectangle (61.800,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,10.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (62.400,7.500) rectangle (74.000,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,10.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (74.600,7.500) rectangle (86.200,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,10.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (86.800,7.500) rectangle (98.400,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,10.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (99.000,7.500) rectangle (110.600,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,10.950) {1};
+\path[fill=ice,rounded corners=1.1pt] (111.200,7.500) rectangle (122.800,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (123.400,7.500) rectangle (135.000,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (135.600,7.500) rectangle (147.200,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,7.500) rectangle (159.400,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,10.950) {0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,15.000) rectangle (37.000,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,18.450) {右  ch1  中心5};
+\path[fill=ice,rounded corners=1.1pt] (38.000,15.000) rectangle (49.600,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (50.200,15.000) rectangle (61.800,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,15.000) rectangle (74.000,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,18.450) {0};
+\path[fill=teal,rounded corners=1.1pt] (74.600,15.000) rectangle (86.200,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,18.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (86.800,15.000) rectangle (98.400,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,18.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (99.000,15.000) rectangle (110.600,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,18.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (111.200,15.000) rectangle (122.800,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,18.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (123.400,15.000) rectangle (135.000,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,18.450) {1};
+\path[fill=ice,rounded corners=1.1pt] (135.600,15.000) rectangle (147.200,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,15.000) rectangle (159.400,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,18.450) {0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,22.500) rectangle (37.000,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,25.950) {左  ch2  中心4};
+\path[fill=ice,rounded corners=1.1pt] (38.000,22.500) rectangle (49.600,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (50.200,22.500) rectangle (61.800,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,25.950) {0};
+\path[fill=teal,rounded corners=1.1pt] (62.400,22.500) rectangle (74.000,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,25.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (74.600,22.500) rectangle (86.200,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,25.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (86.800,22.500) rectangle (98.400,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,25.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (99.000,22.500) rectangle (110.600,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,25.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (111.200,22.500) rectangle (122.800,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,25.950) {1};
+\path[fill=ice,rounded corners=1.1pt] (123.400,22.500) rectangle (135.000,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (135.600,22.500) rectangle (147.200,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,22.500) rectangle (159.400,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,25.950) {0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,30.000) rectangle (37.000,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,33.450) {右  ch3  中心6};
+\path[fill=ice,rounded corners=1.1pt] (38.000,30.000) rectangle (49.600,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (50.200,30.000) rectangle (61.800,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,30.000) rectangle (74.000,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (74.600,30.000) rectangle (86.200,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,33.450) {0};
+\path[fill=teal,rounded corners=1.1pt] (86.800,30.000) rectangle (98.400,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,33.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (99.000,30.000) rectangle (110.600,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,33.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (111.200,30.000) rectangle (122.800,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,33.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (123.400,30.000) rectangle (135.000,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,33.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (135.600,30.000) rectangle (147.200,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,33.450) {1};
+\path[fill=ice,rounded corners=1.1pt] (147.800,30.000) rectangle (159.400,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,33.450) {0};
+\end{tikzpicture}%
+}\par\smallskip
+組0は1〜5と3〜7が重なるので、3〜5で成立します。組1は2〜6と4〜8が重なり、4〜6で成立します。同じ親の残りの組はすべて空なので、これがそのまま親の値になります。
+
+\par\smallskip{\small\bfseries 2. 親から判定し、発火時刻を取り出す}\par\nopagebreak
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (37.000,6.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,3.450) {ビン};
+\path[fill=mint,rounded corners=1.1pt] (38.000,0.000) rectangle (49.600,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,3.450) {0};
+\path[fill=mint,rounded corners=1.1pt] (50.200,0.000) rectangle (61.800,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,3.450) {1};
+\path[fill=mint,rounded corners=1.1pt] (62.400,0.000) rectangle (74.000,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,3.450) {2};
+\path[fill=mint,rounded corners=1.1pt] (74.600,0.000) rectangle (86.200,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,3.450) {3};
+\path[fill=mint,rounded corners=1.1pt] (86.800,0.000) rectangle (98.400,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,3.450) {4};
+\path[fill=mint,rounded corners=1.1pt] (99.000,0.000) rectangle (110.600,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,3.450) {5};
+\path[fill=mint,rounded corners=1.1pt] (111.200,0.000) rectangle (122.800,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,3.450) {6};
+\path[fill=mint,rounded corners=1.1pt] (123.400,0.000) rectangle (135.000,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,3.450) {7};
+\path[fill=mint,rounded corners=1.1pt] (135.600,0.000) rectangle (147.200,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,3.450) {8};
+\path[fill=mint,rounded corners=1.1pt] (147.800,0.000) rectangle (159.400,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,3.450) {9};
+\path[fill=ink,rounded corners=1.1pt] (0.000,7.500) rectangle (37.000,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,10.950) {G0　組0から};
+\path[fill=ice,rounded corners=1.1pt] (38.000,7.500) rectangle (49.600,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (50.200,7.500) rectangle (61.800,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,7.500) rectangle (74.000,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,10.950) {0};
+\path[fill=teal,rounded corners=1.1pt] (74.600,7.500) rectangle (86.200,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,10.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (86.800,7.500) rectangle (98.400,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,10.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (99.000,7.500) rectangle (110.600,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,10.950) {1};
+\path[fill=ice,rounded corners=1.1pt] (111.200,7.500) rectangle (122.800,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (123.400,7.500) rectangle (135.000,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (135.600,7.500) rectangle (147.200,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,7.500) rectangle (159.400,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,10.950) {0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,15.000) rectangle (37.000,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,18.450) {G1　組1から};
+\path[fill=ice,rounded corners=1.1pt] (38.000,15.000) rectangle (49.600,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (50.200,15.000) rectangle (61.800,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,15.000) rectangle (74.000,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (74.600,15.000) rectangle (86.200,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,18.450) {0};
+\path[fill=teal,rounded corners=1.1pt] (86.800,15.000) rectangle (98.400,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,18.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (99.000,15.000) rectangle (110.600,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,18.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (111.200,15.000) rectangle (122.800,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,18.450) {1};
+\path[fill=ice,rounded corners=1.1pt] (123.400,15.000) rectangle (135.000,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (135.600,15.000) rectangle (147.200,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,15.000) rectangle (159.400,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,18.450) {0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,22.500) rectangle (37.000,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,25.950) {親の番地};
+\path[fill=ice,rounded corners=1.1pt] (38.000,22.500) rectangle (49.600,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (50.200,22.500) rectangle (61.800,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,22.500) rectangle (74.000,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,25.950) {0};
+\path[fill=teal,rounded corners=1.1pt] (74.600,22.500) rectangle (86.200,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,25.950) {1};
+\path[fill=navy,rounded corners=1.1pt] (86.800,22.500) rectangle (98.400,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,25.950) {3};
+\path[fill=navy,rounded corners=1.1pt] (99.000,22.500) rectangle (110.600,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,25.950) {3};
+\path[fill=teal,rounded corners=1.1pt] (111.200,22.500) rectangle (122.800,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,25.950) {2};
+\path[fill=ice,rounded corners=1.1pt] (123.400,22.500) rectangle (135.000,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (135.600,22.500) rectangle (147.200,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,22.500) rectangle (159.400,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,25.950) {0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,30.000) rectangle (37.000,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,33.450) {式Aの答え F};
+\path[fill=ice,rounded corners=1.1pt] (38.000,30.000) rectangle (49.600,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (50.200,30.000) rectangle (61.800,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,30.000) rectangle (74.000,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (74.600,30.000) rectangle (86.200,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,33.450) {0};
+\path[fill=teal,rounded corners=1.1pt] (86.800,30.000) rectangle (98.400,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,33.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (99.000,30.000) rectangle (110.600,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,33.450) {1};
+\path[fill=ice,rounded corners=1.1pt] (111.200,30.000) rectangle (122.800,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (123.400,30.000) rectangle (135.000,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (135.600,30.000) rectangle (147.200,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,30.000) rectangle (159.400,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,33.450) {0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,37.500) rectangle (37.000,44.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,40.950) {立ち上がり};
+\path[fill=ice,rounded corners=1.1pt] (38.000,37.500) rectangle (49.600,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,40.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (50.200,37.500) rectangle (61.800,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,40.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,37.500) rectangle (74.000,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,40.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (74.600,37.500) rectangle (86.200,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,40.950) {0};
+\path[fill=teal,rounded corners=1.1pt] (86.800,37.500) rectangle (98.400,44.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,40.950) {1};
+\path[fill=ice,rounded corners=1.1pt] (99.000,37.500) rectangle (110.600,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,40.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (111.200,37.500) rectangle (122.800,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,40.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (123.400,37.500) rectangle (135.000,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,40.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (135.600,37.500) rectangle (147.200,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,40.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,37.500) rectangle (159.400,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,40.950) {0};
+\end{tikzpicture}%
+}\par\smallskip
+親の番地はG0を1の位、G1を2の位、G2を4の位、G3を8の位として足します。ビン4は1＋2＝3なので、最終LUTの3番を引くと1です。ビン5も1ですが、直前も1です。
+
+答え合わせ　　真になったビンは4, 5、返す時刻列は［4］です。以降のどの実装でもここは変わりません。数字を2進数で書くときは上位ビットを左に置きます。時刻の図だけはビン0を左に置きます。
+
+\par\smallskip\hrule\smallskip{\footnotesize\color{ink}手計算用の入力　｜　実測の乱数データとは区別する}\par
+\clearpage
+{\small\bfseries\color{teal}LogicFilter の実装を追う\quad / \quad 図03\qquad CPU・縦にまとめる}\par
+{\Large\bfseries\color{ink}Direct16　1ビンごとに表を引く}\par
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ice,rounded corners=1.1pt] (0.000,0.000) rectangle (22.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (11.000,3.500) {初期化};
+\path[fill=ice,rounded corners=1.1pt] (23.000,0.000) rectangle (45.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (34.000,3.500) {行き先};
+\path[fill=teal,rounded corners=1.1pt] (46.000,0.000) rectangle (68.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (57.000,3.500) {窓を登録};
+\path[fill=teal,rounded corners=1.1pt] (69.000,0.000) rectangle (91.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (80.000,3.500) {親を作る};
+\path[fill=teal,rounded corners=1.1pt] (92.000,0.000) rectangle (114.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (103.000,3.500) {式を判定};
+\path[fill=ice,rounded corners=1.1pt] (115.000,0.000) rectangle (137.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (126.000,3.500) {時刻抽出};
+\path[fill=ice,rounded corners=1.1pt] (138.000,0.000) rectangle (160.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (149.000,3.500) {受信};
+\end{tikzpicture}%
+}\par\smallskip
+ビン4だけを取り出します。縦方向は同じ時刻の別チャンネル、横方向は同じチャンネルの別時刻です。ここでは4本の入力がそろっています。両端がどの組に属するかは、表を作ったときに織り込んでおけます。
+
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (32.000,8.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,4.000) {登録前};
+\path[fill=ice,rounded corners=1.1pt] (33.000,0.000) rectangle (72.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,4.000) {使用ビットが1};
+\draw[->,color=teal,thick] (72.3,4) -- (76.7,4);
+\path[fill=ice,rounded corners=1.1pt] (77.000,0.000) rectangle (116.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,4.000) {未ヒット};
+\draw[->,color=teal,thick] (116.3,4) -- (120.7,4);
+\path[fill=mint,rounded corners=1.1pt] (121.000,0.000) rectangle (160.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,4.000) {初期値};
+\path[fill=ink,rounded corners=1.1pt] (0.000,9.000) rectangle (32.000,17.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,13.000) {ch0 到着};
+\path[fill=ice,rounded corners=1.1pt] (33.000,9.000) rectangle (72.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,13.000) {下位4ビット};
+\draw[->,color=teal,thick] (72.3,13) -- (76.7,13);
+\path[fill=ice,rounded corners=1.1pt] (77.000,9.000) rectangle (116.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,13.000) {1111 $\to$ 1110};
+\draw[->,color=teal,thick] (116.3,13) -- (120.7,13);
+\path[fill=mint,rounded corners=1.1pt] (121.000,9.000) rectangle (160.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,13.000) {該当ビットを消す};
+\path[fill=ink,rounded corners=1.1pt] (0.000,18.000) rectangle (32.000,26.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,22.000) {ch1, 2, 3};
+\path[fill=ice,rounded corners=1.1pt] (33.000,18.000) rectangle (72.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,22.000) {1110 $\to$ 1100};
+\draw[->,color=teal,thick] (72.3,22) -- (76.7,22);
+\path[fill=ice,rounded corners=1.1pt] (77.000,18.000) rectangle (116.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,22.000) {1100 $\to$ 1000};
+\draw[->,color=teal,thick] (116.3,22) -- (120.7,22);
+\path[fill=mint,rounded corners=1.1pt] (121.000,18.000) rectangle (160.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,22.000) {1000 $\to$ 0000};
+\end{tikzpicture}%
+}\par\smallskip
+符号に注意してください。Direct16の組の記録は、ヒットが来たらビットを0にします。両端が00なら成立です。図02では、信号があるときに1を表示しています。親の出力ビットは成立時に1です。
+
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (32.000,8.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,4.000) {ch0〜15};
+\path[fill=ice,rounded corners=1.1pt] (33.000,0.000) rectangle (72.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,4.000) {下位16ビット};
+\draw[->,color=teal,thick] (72.3,4) -- (76.7,4);
+\path[fill=ice,rounded corners=1.1pt] (77.000,0.000) rectangle (116.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,4.000) {表のFFF0番};
+\draw[->,color=teal,thick] (116.3,4) -- (120.7,4);
+\path[fill=mint,rounded corners=1.1pt] (121.000,0.000) rectangle (160.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,4.000) {G0, G1 $\to$ 3};
+\path[fill=ink,rounded corners=1.1pt] (0.000,9.000) rectangle (32.000,17.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,13.000) {ch16〜31};
+\path[fill=ice,rounded corners=1.1pt] (33.000,9.000) rectangle (72.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,13.000) {上位16ビット};
+\draw[->,color=teal,thick] (72.3,13) -- (76.7,13);
+\path[fill=ice,rounded corners=1.1pt] (77.000,9.000) rectangle (116.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,13.000) {すべて未ヒット};
+\draw[->,color=teal,thick] (116.3,13) -- (120.7,13);
+\path[fill=mint,rounded corners=1.1pt] (121.000,9.000) rectangle (160.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,13.000) {寄与は0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,18.000) rectangle (32.000,26.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,22.000) {ch32〜39};
+\path[fill=ice,rounded corners=1.1pt] (33.000,18.000) rectangle (72.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,22.000) {次のワード};
+\draw[->,color=teal,thick] (72.3,22) -- (76.7,22);
+\path[fill=ice,rounded corners=1.1pt] (77.000,18.000) rectangle (116.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,22.000) {8本とも空};
+\draw[->,color=teal,thick] (116.3,22) -- (120.7,22);
+\path[fill=mint,rounded corners=1.1pt] (121.000,18.000) rectangle (160.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,22.000) {寄与は0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,27.000) rectangle (32.000,35.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,31.000) {合流};
+\path[fill=ice,rounded corners=1.1pt] (33.000,27.000) rectangle (72.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,31.000) {3 OR 0 OR 0};
+\draw[->,color=teal,thick] (72.3,31) -- (76.7,31);
+\path[fill=ice,rounded corners=1.1pt] (77.000,27.000) rectangle (116.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,31.000) {最終表の3番};
+\draw[->,color=teal,thick] (116.3,31) -- (120.7,31);
+\path[fill=mint,rounded corners=1.1pt] (121.000,27.000) rectangle (160.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,31.000) {F＝1};
+\end{tikzpicture}%
+}\par\smallskip
+FFF0は16進表記です。下の4ビットだけが0で、上の12ビットは1です。残りの2区画の出力をORしてから最後の表に渡します。ANDと所属先の振り分けが前段の表引きに含まれます。
+
+16は1回に表へ入れるビット数です。32ビットの整数を二つ使い、最初の整数を16ビットずつに分けて表を2回、次の整数で1回引きます。前段の参照は合計3回です。後段では隣り合うビンの判定を比べます。
+
+残る仕事　　従来のDirect16は入力をチャンネルごとに走査し、空の時刻も含めて広い配列を初期化し、全域を調べます。次の図では、再走査と全域の処理を順に減らします。
+
+\par\smallskip\hrule\smallskip{\footnotesize\color{ink}Trigger.cxx　MarkImpl, ScanSubTRandMarkMainTR, Scan　｜　PackedSubTR.h}\par
+\clearpage
+{\small\bfseries\color{teal}LogicFilter の実装を追う\quad / \quad 図04\qquad CPU・縦にまとめる}\par
+{\Large\bfseries\color{ink}索引とSparse16　何を探さずに済むか}\par
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=teal,rounded corners=1.1pt] (0.000,0.000) rectangle (22.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (11.000,3.500) {初期化};
+\path[fill=teal,rounded corners=1.1pt] (23.000,0.000) rectangle (45.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (34.000,3.500) {行き先};
+\path[fill=teal,rounded corners=1.1pt] (46.000,0.000) rectangle (68.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (57.000,3.500) {窓を登録};
+\path[fill=teal,rounded corners=1.1pt] (69.000,0.000) rectangle (91.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (80.000,3.500) {親を作る};
+\path[fill=ice,rounded corners=1.1pt] (92.000,0.000) rectangle (114.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (103.000,3.500) {式を判定};
+\path[fill=teal,rounded corners=1.1pt] (115.000,0.000) rectangle (137.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (126.000,3.500) {時刻抽出};
+\path[fill=ice,rounded corners=1.1pt] (138.000,0.000) rectangle (160.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (149.000,3.500) {受信};
+\end{tikzpicture}%
+}\par\smallskip
+入力を探す回数と、時刻を調べる個数は別々に変えられます。40チャンネルのうち4件だけ届く例に戻ります。
+
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (32.000,8.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,4.000) {Direct16};
+\path[fill=ice,rounded corners=1.1pt] (33.000,0.000) rectangle (72.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,4.000) {ch0を探す};
+\draw[->,color=teal,thick] (72.3,4) -- (76.7,4);
+\path[fill=ice,rounded corners=1.1pt] (77.000,0.000) rectangle (116.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,4.000) {4件を読み直す};
+\draw[->,color=teal,thick] (116.3,4) -- (120.7,4);
+\path[fill=mint,rounded corners=1.1pt] (121.000,0.000) rectangle (160.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,4.000) {40 ch分繰り返す};
+\path[fill=ink,rounded corners=1.1pt] (0.000,9.000) rectangle (32.000,17.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,13.000) {D16\_index};
+\path[fill=ice,rounded corners=1.1pt] (33.000,9.000) rectangle (72.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,13.000) {1件を読む};
+\draw[->,color=teal,thick] (72.3,13) -- (76.7,13);
+\path[fill=ice,rounded corners=1.1pt] (77.000,9.000) rectangle (116.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,13.000) {FEMとchで引く};
+\draw[->,color=teal,thick] (116.3,13) -- (120.7,13);
+\path[fill=mint,rounded corners=1.1pt] (121.000,9.000) rectangle (160.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,13.000) {該当先へ書く};
+\end{tikzpicture}%
+}\par\smallskip
+元のループは、チャンネル番号を固定して一致する入力を探します。索引を付けると、受け取った1件から書き込み先の一覧が分かります。FEMは入力元の装置です。この例では入力を調べる回数は40$\times$4回から4回になります。窓の書き込み自体は残ります。
+
+\par\smallskip{\small\bfseries Sparse16\_index　入力が触れたビンには目印を残す}\par\nopagebreak
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (37.000,6.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,3.450) {ビン};
+\path[fill=mint,rounded corners=1.1pt] (38.000,0.000) rectangle (49.600,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,3.450) {0};
+\path[fill=mint,rounded corners=1.1pt] (50.200,0.000) rectangle (61.800,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,3.450) {1};
+\path[fill=mint,rounded corners=1.1pt] (62.400,0.000) rectangle (74.000,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,3.450) {2};
+\path[fill=mint,rounded corners=1.1pt] (74.600,0.000) rectangle (86.200,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,3.450) {3};
+\path[fill=mint,rounded corners=1.1pt] (86.800,0.000) rectangle (98.400,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,3.450) {4};
+\path[fill=mint,rounded corners=1.1pt] (99.000,0.000) rectangle (110.600,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,3.450) {5};
+\path[fill=mint,rounded corners=1.1pt] (111.200,0.000) rectangle (122.800,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,3.450) {6};
+\path[fill=mint,rounded corners=1.1pt] (123.400,0.000) rectangle (135.000,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,3.450) {7};
+\path[fill=mint,rounded corners=1.1pt] (135.600,0.000) rectangle (147.200,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,3.450) {8};
+\path[fill=mint,rounded corners=1.1pt] (147.800,0.000) rectangle (159.400,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,3.450) {9};
+\path[fill=ink,rounded corners=1.1pt] (0.000,7.500) rectangle (37.000,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,10.950) {どれかが到着};
+\path[fill=ice,rounded corners=1.1pt] (38.000,7.500) rectangle (49.600,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,10.950) {0};
+\path[fill=teal,rounded corners=1.1pt] (50.200,7.500) rectangle (61.800,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,10.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (62.400,7.500) rectangle (74.000,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,10.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (74.600,7.500) rectangle (86.200,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,10.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (86.800,7.500) rectangle (98.400,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,10.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (99.000,7.500) rectangle (110.600,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,10.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (111.200,7.500) rectangle (122.800,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,10.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (123.400,7.500) rectangle (135.000,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,10.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (135.600,7.500) rectangle (147.200,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,10.950) {1};
+\path[fill=ice,rounded corners=1.1pt] (147.800,7.500) rectangle (159.400,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,10.950) {0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,15.000) rectangle (37.000,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,18.450) {親が一つ以上};
+\path[fill=ice,rounded corners=1.1pt] (38.000,15.000) rectangle (49.600,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (50.200,15.000) rectangle (61.800,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,15.000) rectangle (74.000,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,18.450) {0};
+\path[fill=teal,rounded corners=1.1pt] (74.600,15.000) rectangle (86.200,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,18.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (86.800,15.000) rectangle (98.400,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,18.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (99.000,15.000) rectangle (110.600,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,18.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (111.200,15.000) rectangle (122.800,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,18.450) {1};
+\path[fill=ice,rounded corners=1.1pt] (123.400,15.000) rectangle (135.000,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (135.600,15.000) rectangle (147.200,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,15.000) rectangle (159.400,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,18.450) {0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,22.500) rectangle (37.000,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,25.950) {最終判定};
+\path[fill=ice,rounded corners=1.1pt] (38.000,22.500) rectangle (49.600,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (50.200,22.500) rectangle (61.800,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,22.500) rectangle (74.000,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (74.600,22.500) rectangle (86.200,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,25.950) {0};
+\path[fill=teal,rounded corners=1.1pt] (86.800,22.500) rectangle (98.400,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,25.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (99.000,22.500) rectangle (110.600,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,25.950) {1};
+\path[fill=ice,rounded corners=1.1pt] (111.200,22.500) rectangle (122.800,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (123.400,22.500) rectangle (135.000,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (135.600,22.500) rectangle (147.200,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,22.500) rectangle (159.400,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,25.950) {0};
+\end{tikzpicture}%
+}\par\smallskip
+登録時に、書いたビンに対応する目印を1にします。Scanではそのビンを順に訪ね、前段の表から親を求めます。図では1〜8です。ビン1は片端だけなので、目印はあっても親は0です。次のHBFの初期化でも、前回触れたビンの入力と親だけを元に戻して目印を消します。
+
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (32.000,8.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,4.000) {索引};
+\path[fill=ice,rounded corners=1.1pt] (33.000,0.000) rectangle (72.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,4.000) {入力列を1周};
+\draw[->,color=teal,thick] (72.3,4) -- (76.7,4);
+\path[fill=ice,rounded corners=1.1pt] (77.000,0.000) rectangle (116.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,4.000) {全域を調べる};
+\draw[->,color=teal,thick] (116.3,4) -- (120.7,4);
+\path[fill=mint,rounded corners=1.1pt] (121.000,0.000) rectangle (160.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,4.000) {395.25 $\mu\mathrm{s}$};
+\path[fill=ink,rounded corners=1.1pt] (0.000,9.000) rectangle (32.000,17.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,13.000) {索引＋Sparse16};
+\path[fill=ice,rounded corners=1.1pt] (33.000,9.000) rectangle (72.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,13.000) {入力列を1周};
+\draw[->,color=teal,thick] (72.3,13) -- (76.7,13);
+\path[fill=ice,rounded corners=1.1pt] (77.000,9.000) rectangle (116.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,13.000) {目印をたどる};
+\draw[->,color=teal,thick] (116.3,13) -- (120.7,13);
+\path[fill=mint,rounded corners=1.1pt] (121.000,9.000) rectangle (160.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,13.000) {70.92 $\mu\mathrm{s}$};
+\end{tikzpicture}%
+}\par\smallskip
+時間は式A、各チャンネル16ヒットでのCPUで初期化から発火時刻の抽出までを測った中央値です。Sparse16では前段の集約と立ち上がり処理も同じ走査にまとめます。差には目印を付けること以外の変更も含まれます。
+
+\par\smallskip\hrule\smallskip{\footnotesize\color{ink}Trigger.cxx　MarkIndexed, ResetRegions, DirectPass　｜　D16\_index, Sparse16\_index}\par
+\clearpage
+{\small\bfseries\color{teal}LogicFilter の実装を追う\quad / \quad 図05\qquad CPU・縦にまとめる}\par
+{\Large\bfseries\color{ink}ByteLUTとByteSkip　登録しながら親を作る}\par
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=teal,rounded corners=1.1pt] (0.000,0.000) rectangle (22.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (11.000,3.500) {初期化};
+\path[fill=ice,rounded corners=1.1pt] (23.000,0.000) rectangle (45.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (34.000,3.500) {行き先};
+\path[fill=teal,rounded corners=1.1pt] (46.000,0.000) rectangle (68.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (57.000,3.500) {窓を登録};
+\path[fill=teal,rounded corners=1.1pt] (69.000,0.000) rectangle (91.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (80.000,3.500) {親を作る};
+\path[fill=teal,rounded corners=1.1pt] (92.000,0.000) rectangle (114.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (103.000,3.500) {式を判定};
+\path[fill=ice,rounded corners=1.1pt] (115.000,0.000) rectangle (137.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (126.000,3.500) {時刻抽出};
+\path[fill=ice,rounded corners=1.1pt] (138.000,0.000) rectangle (160.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (149.000,3.500) {受信};
+\end{tikzpicture}%
+}\par\smallskip
+同じビン4にch0, ch1, ch2, ch3の順に来たとします。今度はヒットが来たビットを1にします。1バイトに4組を入れ、更新のたびにそのバイトを番地として使います。
+
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (32.000,8.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,4.000) {ch0};
+\path[fill=ice,rounded corners=1.1pt] (33.000,0.000) rectangle (72.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,4.000) {00000001};
+\draw[->,color=teal,thick] (72.3,4) -- (76.7,4);
+\path[fill=ice,rounded corners=1.1pt] (77.000,0.000) rectangle (116.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,4.000) {表の1番 $\to$ 0};
+\draw[->,color=teal,thick] (116.3,4) -- (120.7,4);
+\path[fill=mint,rounded corners=1.1pt] (121.000,0.000) rectangle (160.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,4.000) {親は0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,9.000) rectangle (32.000,17.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,13.000) {ch1};
+\path[fill=ice,rounded corners=1.1pt] (33.000,9.000) rectangle (72.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,13.000) {00000011};
+\draw[->,color=teal,thick] (72.3,13) -- (76.7,13);
+\path[fill=ice,rounded corners=1.1pt] (77.000,9.000) rectangle (116.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,13.000) {表の3番 $\to$ 1};
+\draw[->,color=teal,thick] (116.3,13) -- (120.7,13);
+\path[fill=mint,rounded corners=1.1pt] (121.000,9.000) rectangle (160.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,13.000) {G0が立つ};
+\path[fill=ink,rounded corners=1.1pt] (0.000,18.000) rectangle (32.000,26.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,22.000) {ch2};
+\path[fill=ice,rounded corners=1.1pt] (33.000,18.000) rectangle (72.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,22.000) {00000111};
+\draw[->,color=teal,thick] (72.3,22) -- (76.7,22);
+\path[fill=ice,rounded corners=1.1pt] (77.000,18.000) rectangle (116.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,22.000) {表の7番 $\to$ 1};
+\draw[->,color=teal,thick] (116.3,22) -- (120.7,22);
+\path[fill=mint,rounded corners=1.1pt] (121.000,18.000) rectangle (160.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,22.000) {G0のまま};
+\path[fill=ink,rounded corners=1.1pt] (0.000,27.000) rectangle (32.000,35.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,31.000) {ch3};
+\path[fill=ice,rounded corners=1.1pt] (33.000,27.000) rectangle (72.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,31.000) {00001111};
+\draw[->,color=teal,thick] (72.3,31) -- (76.7,31);
+\path[fill=ice,rounded corners=1.1pt] (77.000,27.000) rectangle (116.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,31.000) {表の15番 $\to$ 3};
+\draw[->,color=teal,thick] (116.3,31) -- (120.7,31);
+\path[fill=mint,rounded corners=1.1pt] (121.000,27.000) rectangle (160.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,31.000) {G0とG1が立つ};
+\end{tikzpicture}%
+}\par\smallskip
+この図はByteLUTです。ch0が一番右のビットです。表は256要素です。40本を8本ずつにすると5区画でき、どれも4組の所属先がG0, G1, G2, G3の順なので同じ表を使えます。成立した親はHBF内で消えないため、前の親にORしてかまいません。
+
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (32.000,8.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,4.000) {ByteSkip};
+\path[fill=ice,rounded corners=1.1pt] (33.000,0.000) rectangle (72.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,4.000) {窓は5ビンか};
+\draw[->,color=teal,thick] (72.3,4) -- (76.7,4);
+\path[fill=ice,rounded corners=1.1pt] (77.000,0.000) rectangle (116.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,4.000) {5バイトとも0か};
+\draw[->,color=teal,thick] (116.3,4) -- (120.7,4);
+\path[fill=mint,rounded corners=1.1pt] (121.000,0.000) rectangle (160.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,4.000) {ともに満たせば省略};
+\path[fill=ink,rounded corners=1.1pt] (0.000,9.000) rectangle (32.000,17.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,13.000) {省略する場合};
+\path[fill=ice,rounded corners=1.1pt] (33.000,9.000) rectangle (72.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,13.000) {ch0の窓1〜5};
+\draw[->,color=teal,thick] (72.3,13) -- (76.7,13);
+\path[fill=ice,rounded corners=1.1pt] (77.000,9.000) rectangle (116.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,13.000) {全てに1を書込};
+\draw[->,color=teal,thick] (116.3,13) -- (120.7,13);
+\path[fill=mint,rounded corners=1.1pt] (121.000,9.000) rectangle (160.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,13.000) {前段表は引かない};
+\path[fill=ink,rounded corners=1.1pt] (0.000,18.000) rectangle (32.000,26.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,22.000) {通常の場合};
+\path[fill=ice,rounded corners=1.1pt] (33.000,18.000) rectangle (72.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,22.000) {ch1の窓3〜7};
+\draw[->,color=teal,thick] (72.3,22) -- (76.7,22);
+\path[fill=ice,rounded corners=1.1pt] (77.000,18.000) rectangle (116.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,22.000) {重なる場所あり};
+\draw[->,color=teal,thick] (116.3,22) -- (120.7,22);
+\path[fill=mint,rounded corners=1.1pt] (121.000,18.000) rectangle (160.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,22.000) {5ビンとも表引き};
+\end{tikzpicture}%
+}\par\smallskip
+ByteSkipは同じ8チャンネル区画の5バイトを先に見ます。すべて0なら、そこへ片端を1本加えてもペアはできません。窓全体を書き込んで終了します。1バイトでも値がある場合や、窓が先頭で切れた場合には通常の手順を使います。
+
+次に消す場所も覚える　　各窓の先頭位置をdirtyに残します。次のHBFでは記録した範囲だけを消します。最終LUTを引くのは親が出そろってからです。途中で発火を確定すると、後から来る別の親で条件が変わる式を扱えません。
+
+\par\smallskip\hrule\smallskip{\footnotesize\color{ink}perf\_lut/cpu/trigger.hpp　ByteLUT::mark, ByteLUT::reset}\par
+\clearpage
+{\small\bfseries\color{teal}LogicFilter の実装を追う\quad / \quad 図06\qquad CPU・横にまとめる}\par
+{\Large\bfseries\color{ink}CとC\_onepass　時間を1本の整数にする}\par
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ice,rounded corners=1.1pt] (0.000,0.000) rectangle (22.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (11.000,3.500) {初期化};
+\path[fill=teal,rounded corners=1.1pt] (23.000,0.000) rectangle (45.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (34.000,3.500) {行き先};
+\path[fill=teal,rounded corners=1.1pt] (46.000,0.000) rectangle (68.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (57.000,3.500) {窓を登録};
+\path[fill=teal,rounded corners=1.1pt] (69.000,0.000) rectangle (91.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (80.000,3.500) {親を作る};
+\path[fill=teal,rounded corners=1.1pt] (92.000,0.000) rectangle (114.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (103.000,3.500) {式を判定};
+\path[fill=teal,rounded corners=1.1pt] (115.000,0.000) rectangle (137.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (126.000,3.500) {時刻抽出};
+\path[fill=ice,rounded corners=1.1pt] (138.000,0.000) rectangle (160.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (149.000,3.500) {受信};
+\end{tikzpicture}%
+}\par\smallskip
+図02の1行をそのまま一つの整数に入れると考えてください。実物の1ワードには64ビンが入ります。左端と右端を一度に重ね、同じ親に属する組の結果をORします。
+
+\par\smallskip{\small\bfseries 1ビットが1ビン。演算は行ごとに行う}\par\nopagebreak
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (37.000,6.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,3.450) {ビン};
+\path[fill=mint,rounded corners=1.1pt] (38.000,0.000) rectangle (49.600,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,3.450) {0};
+\path[fill=mint,rounded corners=1.1pt] (50.200,0.000) rectangle (61.800,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,3.450) {1};
+\path[fill=mint,rounded corners=1.1pt] (62.400,0.000) rectangle (74.000,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,3.450) {2};
+\path[fill=mint,rounded corners=1.1pt] (74.600,0.000) rectangle (86.200,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,3.450) {3};
+\path[fill=mint,rounded corners=1.1pt] (86.800,0.000) rectangle (98.400,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,3.450) {4};
+\path[fill=mint,rounded corners=1.1pt] (99.000,0.000) rectangle (110.600,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,3.450) {5};
+\path[fill=mint,rounded corners=1.1pt] (111.200,0.000) rectangle (122.800,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,3.450) {6};
+\path[fill=mint,rounded corners=1.1pt] (123.400,0.000) rectangle (135.000,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,3.450) {7};
+\path[fill=mint,rounded corners=1.1pt] (135.600,0.000) rectangle (147.200,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,3.450) {8};
+\path[fill=mint,rounded corners=1.1pt] (147.800,0.000) rectangle (159.400,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,3.450) {9};
+\path[fill=ink,rounded corners=1.1pt] (0.000,7.500) rectangle (37.000,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,10.950) {ch0};
+\path[fill=ice,rounded corners=1.1pt] (38.000,7.500) rectangle (49.600,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,10.950) {0};
+\path[fill=teal,rounded corners=1.1pt] (50.200,7.500) rectangle (61.800,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,10.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (62.400,7.500) rectangle (74.000,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,10.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (74.600,7.500) rectangle (86.200,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,10.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (86.800,7.500) rectangle (98.400,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,10.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (99.000,7.500) rectangle (110.600,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,10.950) {1};
+\path[fill=ice,rounded corners=1.1pt] (111.200,7.500) rectangle (122.800,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (123.400,7.500) rectangle (135.000,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (135.600,7.500) rectangle (147.200,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,7.500) rectangle (159.400,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,10.950) {0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,15.000) rectangle (37.000,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,18.450) {ch1};
+\path[fill=ice,rounded corners=1.1pt] (38.000,15.000) rectangle (49.600,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (50.200,15.000) rectangle (61.800,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,15.000) rectangle (74.000,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,18.450) {0};
+\path[fill=teal,rounded corners=1.1pt] (74.600,15.000) rectangle (86.200,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,18.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (86.800,15.000) rectangle (98.400,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,18.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (99.000,15.000) rectangle (110.600,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,18.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (111.200,15.000) rectangle (122.800,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,18.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (123.400,15.000) rectangle (135.000,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,18.450) {1};
+\path[fill=ice,rounded corners=1.1pt] (135.600,15.000) rectangle (147.200,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,15.000) rectangle (159.400,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,18.450) {0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,22.500) rectangle (37.000,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,25.950) {両端のAND};
+\path[fill=ice,rounded corners=1.1pt] (38.000,22.500) rectangle (49.600,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (50.200,22.500) rectangle (61.800,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,22.500) rectangle (74.000,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,25.950) {0};
+\path[fill=teal,rounded corners=1.1pt] (74.600,22.500) rectangle (86.200,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,25.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (86.800,22.500) rectangle (98.400,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,25.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (99.000,22.500) rectangle (110.600,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,25.950) {1};
+\path[fill=ice,rounded corners=1.1pt] (111.200,22.500) rectangle (122.800,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (123.400,22.500) rectangle (135.000,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (135.600,22.500) rectangle (147.200,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,22.500) rectangle (159.400,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,25.950) {0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,30.000) rectangle (37.000,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,33.450) {親G1};
+\path[fill=ice,rounded corners=1.1pt] (38.000,30.000) rectangle (49.600,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (50.200,30.000) rectangle (61.800,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,30.000) rectangle (74.000,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (74.600,30.000) rectangle (86.200,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,33.450) {0};
+\path[fill=teal,rounded corners=1.1pt] (86.800,30.000) rectangle (98.400,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,33.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (99.000,30.000) rectangle (110.600,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,33.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (111.200,30.000) rectangle (122.800,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,33.450) {1};
+\path[fill=ice,rounded corners=1.1pt] (123.400,30.000) rectangle (135.000,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (135.600,30.000) rectangle (147.200,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,30.000) rectangle (159.400,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,33.450) {0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,37.500) rectangle (37.000,44.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,40.950) {G0 AND G1};
+\path[fill=ice,rounded corners=1.1pt] (38.000,37.500) rectangle (49.600,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,40.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (50.200,37.500) rectangle (61.800,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,40.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,37.500) rectangle (74.000,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,40.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (74.600,37.500) rectangle (86.200,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,40.950) {0};
+\path[fill=teal,rounded corners=1.1pt] (86.800,37.500) rectangle (98.400,44.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,40.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (99.000,37.500) rectangle (110.600,44.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,40.950) {1};
+\path[fill=ice,rounded corners=1.1pt] (111.200,37.500) rectangle (122.800,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,40.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (123.400,37.500) rectangle (135.000,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,40.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (135.600,37.500) rectangle (147.200,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,40.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,37.500) rectangle (159.400,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,40.950) {0};
+\end{tikzpicture}%
+}\par\smallskip
+式Aは、G0とG1のAND、G2とG3のAND、二つの結果のORです。設定時に決めた演算を各ワードで行います。ビンごとに親を抜き出して番地を作る必要がありません。64ビンを一括で計算しても、最後には発火したビットの位置だけを時刻に戻します。
+
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (32.000,8.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,4.000) {C};
+\path[fill=ice,rounded corners=1.1pt] (33.000,0.000) rectangle (72.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,4.000) {chごとに探す};
+\draw[->,color=teal,thick] (72.3,4) -- (76.7,4);
+\path[fill=ice,rounded corners=1.1pt] (77.000,0.000) rectangle (116.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,4.000) {窓の各ビンにOR};
+\draw[->,color=teal,thick] (116.3,4) -- (120.7,4);
+\path[fill=mint,rounded corners=1.1pt] (121.000,0.000) rectangle (160.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,4.000) {64ビンを一括判定};
+\path[fill=ink,rounded corners=1.1pt] (0.000,9.000) rectangle (32.000,17.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,13.000) {C\_onepass};
+\path[fill=ice,rounded corners=1.1pt] (33.000,9.000) rectangle (72.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,13.000) {1件ずつ読む};
+\draw[->,color=teal,thick] (72.3,13) -- (76.7,13);
+\path[fill=ice,rounded corners=1.1pt] (77.000,9.000) rectangle (116.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,13.000) {窓のマスクをOR};
+\draw[->,color=teal,thick] (116.3,13) -- (120.7,13);
+\path[fill=mint,rounded corners=1.1pt] (121.000,9.000) rectangle (160.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,13.000) {同じ一括判定};
+\path[fill=ink,rounded corners=1.1pt] (0.000,18.000) rectangle (32.000,26.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,22.000) {境界の例};
+\path[fill=ice,rounded corners=1.1pt] (33.000,18.000) rectangle (72.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,22.000) {ビン63が中心};
+\draw[->,color=teal,thick] (72.3,22) -- (76.7,22);
+\path[fill=ice,rounded corners=1.1pt] (77.000,18.000) rectangle (116.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,22.000) {61〜63をOR};
+\draw[->,color=teal,thick] (116.3,22) -- (120.7,22);
+\path[fill=mint,rounded corners=1.1pt] (121.000,18.000) rectangle (160.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,22.000) {64〜65をOR};
+\end{tikzpicture}%
+}\par\smallskip
+『横に並べた』だけでは、窓もまとめて書くとは限りません。元のCは5ビンの登録を5回に分けます。C\_onepassでは、1を並べた窓の形を先に作ります。61〜65のように境界をまたぐときだけ2ワードに分けます。
+
+各チャンネル16ヒットで、全体は84.96から41.50 $\mu\mathrm{s}$/HBFへ短くなりました。最後の式は共通です。入力列の再走査と窓の登録を一緒に変えた比較です。
+
+\par\smallskip\hrule\smallskip{\footnotesize\color{ink}verification/subtr/time-axis.h　TimeAxis　｜　perf\_lut/cpu/main.cpp　decode}\par
+\clearpage
+{\small\bfseries\color{teal}LogicFilter の実装を追う\quad / \quad 図07\qquad CPU・横にまとめる}\par
+{\Large\bfseries\color{ink}WordLUT　相手が来た瞬間に重なりを拾う}\par
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=teal,rounded corners=1.1pt] (0.000,0.000) rectangle (22.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (11.000,3.500) {初期化};
+\path[fill=ice,rounded corners=1.1pt] (23.000,0.000) rectangle (45.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (34.000,3.500) {行き先};
+\path[fill=teal,rounded corners=1.1pt] (46.000,0.000) rectangle (68.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (57.000,3.500) {窓を登録};
+\path[fill=teal,rounded corners=1.1pt] (69.000,0.000) rectangle (91.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (80.000,3.500) {親を作る};
+\path[fill=teal,rounded corners=1.1pt] (92.000,0.000) rectangle (114.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (103.000,3.500) {式を判定};
+\path[fill=ice,rounded corners=1.1pt] (115.000,0.000) rectangle (137.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (126.000,3.500) {時刻抽出};
+\path[fill=ice,rounded corners=1.1pt] (138.000,0.000) rectangle (160.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (149.000,3.500) {受信};
+\end{tikzpicture}%
+}\par\smallskip
+時間方向に64ビンを詰める点はCと同じです。ByteLUTと同じく、登録の途中で親も更新します。では、前段の表の代わりに何を読むのでしょうか。
+
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (32.000,8.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,4.000) {ch0 が来る};
+\path[fill=ice,rounded corners=1.1pt] (33.000,0.000) rectangle (72.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,4.000) {ch0に窓を置く};
+\draw[->,color=teal,thick] (72.3,4) -- (76.7,4);
+\path[fill=ice,rounded corners=1.1pt] (77.000,0.000) rectangle (116.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,4.000) {ch1は未登録};
+\draw[->,color=teal,thick] (116.3,4) -- (120.7,4);
+\path[fill=mint,rounded corners=1.1pt] (121.000,0.000) rectangle (160.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,4.000) {ここで戻る};
+\path[fill=ink,rounded corners=1.1pt] (0.000,9.000) rectangle (32.000,17.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,13.000) {ch1 が来る};
+\path[fill=ice,rounded corners=1.1pt] (33.000,9.000) rectangle (72.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,13.000) {ch1に窓を置く};
+\draw[->,color=teal,thick] (72.3,13) -- (76.7,13);
+\path[fill=ice,rounded corners=1.1pt] (77.000,9.000) rectangle (116.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,13.000) {ch0は登録済み};
+\draw[->,color=teal,thick] (116.3,13) -- (120.7,13);
+\path[fill=mint,rounded corners=1.1pt] (121.000,9.000) rectangle (160.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,13.000) {新しい窓とAND};
+\path[fill=ink,rounded corners=1.1pt] (0.000,18.000) rectangle (32.000,26.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,22.000) {重なりあり};
+\path[fill=ice,rounded corners=1.1pt] (33.000,18.000) rectangle (72.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,22.000) {ビン3, 4, 5};
+\draw[->,color=teal,thick] (72.3,22) -- (76.7,22);
+\path[fill=ice,rounded corners=1.1pt] (77.000,18.000) rectangle (116.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,22.000) {親G0にOR};
+\draw[->,color=teal,thick] (116.3,22) -- (120.7,22);
+\path[fill=mint,rounded corners=1.1pt] (121.000,18.000) rectangle (160.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,22.000) {目印を付ける};
+\end{tikzpicture}%
+}\par\smallskip
+入力を64ビンごとに区切り、その区間で今のHBFにどのチャンネルが来たかをpresentに記録します。ch0の相手はch1、ch1の相手はch0です。チャンネル番号の最下位ビットを反転すると相手が分かります。
+
+\par\smallskip{\small\bfseries ch1の新しい窓と、既に蓄えたch0を比較}\par\nopagebreak
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (37.000,6.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,3.450) {ビン};
+\path[fill=mint,rounded corners=1.1pt] (38.000,0.000) rectangle (49.600,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,3.450) {0};
+\path[fill=mint,rounded corners=1.1pt] (50.200,0.000) rectangle (61.800,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,3.450) {1};
+\path[fill=mint,rounded corners=1.1pt] (62.400,0.000) rectangle (74.000,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,3.450) {2};
+\path[fill=mint,rounded corners=1.1pt] (74.600,0.000) rectangle (86.200,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,3.450) {3};
+\path[fill=mint,rounded corners=1.1pt] (86.800,0.000) rectangle (98.400,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,3.450) {4};
+\path[fill=mint,rounded corners=1.1pt] (99.000,0.000) rectangle (110.600,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,3.450) {5};
+\path[fill=mint,rounded corners=1.1pt] (111.200,0.000) rectangle (122.800,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,3.450) {6};
+\path[fill=mint,rounded corners=1.1pt] (123.400,0.000) rectangle (135.000,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,3.450) {7};
+\path[fill=mint,rounded corners=1.1pt] (135.600,0.000) rectangle (147.200,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,3.450) {8};
+\path[fill=mint,rounded corners=1.1pt] (147.800,0.000) rectangle (159.400,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,3.450) {9};
+\path[fill=ink,rounded corners=1.1pt] (0.000,7.500) rectangle (37.000,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,10.950) {蓄積 ch0};
+\path[fill=ice,rounded corners=1.1pt] (38.000,7.500) rectangle (49.600,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,10.950) {0};
+\path[fill=teal,rounded corners=1.1pt] (50.200,7.500) rectangle (61.800,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,10.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (62.400,7.500) rectangle (74.000,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,10.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (74.600,7.500) rectangle (86.200,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,10.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (86.800,7.500) rectangle (98.400,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,10.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (99.000,7.500) rectangle (110.600,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,10.950) {1};
+\path[fill=ice,rounded corners=1.1pt] (111.200,7.500) rectangle (122.800,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (123.400,7.500) rectangle (135.000,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (135.600,7.500) rectangle (147.200,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,7.500) rectangle (159.400,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,10.950) {0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,15.000) rectangle (37.000,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,18.450) {今回 ch1};
+\path[fill=ice,rounded corners=1.1pt] (38.000,15.000) rectangle (49.600,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (50.200,15.000) rectangle (61.800,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,15.000) rectangle (74.000,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,18.450) {0};
+\path[fill=teal,rounded corners=1.1pt] (74.600,15.000) rectangle (86.200,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,18.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (86.800,15.000) rectangle (98.400,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,18.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (99.000,15.000) rectangle (110.600,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,18.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (111.200,15.000) rectangle (122.800,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,18.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (123.400,15.000) rectangle (135.000,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,18.450) {1};
+\path[fill=ice,rounded corners=1.1pt] (135.600,15.000) rectangle (147.200,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,15.000) rectangle (159.400,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,18.450) {0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,22.500) rectangle (37.000,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,25.950) {ANDの1を列挙};
+\path[fill=ice,rounded corners=1.1pt] (38.000,22.500) rectangle (49.600,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (50.200,22.500) rectangle (61.800,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,22.500) rectangle (74.000,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,25.950) {0};
+\path[fill=teal,rounded corners=1.1pt] (74.600,22.500) rectangle (86.200,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,25.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (86.800,22.500) rectangle (98.400,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,25.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (99.000,22.500) rectangle (110.600,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,25.950) {1};
+\path[fill=ice,rounded corners=1.1pt] (111.200,22.500) rectangle (122.800,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (123.400,22.500) rectangle (135.000,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (135.600,22.500) rectangle (147.200,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,22.500) rectangle (159.400,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,25.950) {0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,30.000) rectangle (37.000,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,33.450) {組1も登録後の親};
+\path[fill=ice,rounded corners=1.1pt] (38.000,30.000) rectangle (49.600,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (50.200,30.000) rectangle (61.800,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,30.000) rectangle (74.000,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,33.450) {0};
+\path[fill=teal,rounded corners=1.1pt] (74.600,30.000) rectangle (86.200,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,33.450) {1};
+\path[fill=navy,rounded corners=1.1pt] (86.800,30.000) rectangle (98.400,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,33.450) {3};
+\path[fill=navy,rounded corners=1.1pt] (99.000,30.000) rectangle (110.600,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,33.450) {3};
+\path[fill=teal,rounded corners=1.1pt] (111.200,30.000) rectangle (122.800,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,33.450) {2};
+\path[fill=ice,rounded corners=1.1pt] (123.400,30.000) rectangle (135.000,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (135.600,30.000) rectangle (147.200,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,30.000) rectangle (159.400,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,33.450) {0};
+\end{tikzpicture}%
+}\par\smallskip
+ch1が先に来ても、後から来たch0が同じ重なりを見つけます。片側が複数回来た場合は、今回の窓と反対側の累積値だけを照合します。もう見つけたビンを再び見つけても、同じビットをORしているので親は変わりません。
+
+初期化も変わります。前回の入力配列を全部消さず、presentを消します。ある区間への最初の書き込みは上書きし、2回目からORします。未登録の相手の古い値は読みません。親マスク側の初期化は09の手順です。
+
+ヒットが少ないと相手がいない段階で戻れます。同じ区間に何度も来ると、そのたびに相手を調べることになります。そこを変えるのが次の一括処理です。
+
+\par\smallskip\hrule\smallskip{\footnotesize\color{ink}perf\_lut/cpu/trigger.hpp　WordLUT::mark, update, reset}\par
+\clearpage
+{\small\bfseries\color{teal}LogicFilter の実装を追う\quad / \quad 図08\qquad CPU・横にまとめる}\par
+{\Large\bfseries\color{ink}DenseLUTとRowLUT　隣に何を置くか}\par
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=teal,rounded corners=1.1pt] (0.000,0.000) rectangle (22.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (11.000,3.500) {初期化};
+\path[fill=ice,rounded corners=1.1pt] (23.000,0.000) rectangle (45.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (34.000,3.500) {行き先};
+\path[fill=teal,rounded corners=1.1pt] (46.000,0.000) rectangle (68.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (57.000,3.500) {窓を登録};
+\path[fill=teal,rounded corners=1.1pt] (69.000,0.000) rectangle (91.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (80.000,3.500) {親を作る};
+\path[fill=ice,rounded corners=1.1pt] (92.000,0.000) rectangle (114.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (103.000,3.500) {式を判定};
+\path[fill=ice,rounded corners=1.1pt] (115.000,0.000) rectangle (137.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (126.000,3.500) {時刻抽出};
+\path[fill=ice,rounded corners=1.1pt] (138.000,0.000) rectangle (160.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (149.000,3.500) {受信};
+\end{tikzpicture}%
+}\par\smallskip
+両方式とも全ヒットを登録した後で左右のANDを取ります。違いはメモリ上の隣人です。ここだけ4チャンネル、時間区間を3個に縮め、1マスを64ビンの整数として読みます。
+
+\par\smallskip{\small\bfseries DenseLUT　横に同じチャンネルの続きが並ぶ}\par\nopagebreak
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (37.000,6.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,3.450) {ch0};
+\path[fill=teal,rounded corners=1.1pt] (38.000,0.000) rectangle (67.900,6.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (52.950,3.450) {0早};
+\path[fill=ice,rounded corners=1.1pt] (68.500,0.000) rectangle (98.400,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (83.450,3.450) {0中};
+\path[fill=ice,rounded corners=1.1pt] (99.000,0.000) rectangle (128.900,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (113.950,3.450) {0遅};
+\path[fill=ice,rounded corners=1.1pt] (129.500,0.000) rectangle (159.400,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (144.450,3.450) {余白};
+\path[fill=ink,rounded corners=1.1pt] (0.000,7.500) rectangle (37.000,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,10.950) {ch1};
+\path[fill=teal,rounded corners=1.1pt] (38.000,7.500) rectangle (67.900,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (52.950,10.950) {1早};
+\path[fill=ice,rounded corners=1.1pt] (68.500,7.500) rectangle (98.400,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (83.450,10.950) {1中};
+\path[fill=ice,rounded corners=1.1pt] (99.000,7.500) rectangle (128.900,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (113.950,10.950) {1遅};
+\path[fill=ice,rounded corners=1.1pt] (129.500,7.500) rectangle (159.400,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (144.450,10.950) {余白};
+\path[fill=ink,rounded corners=1.1pt] (0.000,15.000) rectangle (37.000,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,18.450) {ch2};
+\path[fill=teal,rounded corners=1.1pt] (38.000,15.000) rectangle (67.900,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (52.950,18.450) {2早};
+\path[fill=ice,rounded corners=1.1pt] (68.500,15.000) rectangle (98.400,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (83.450,18.450) {2中};
+\path[fill=ice,rounded corners=1.1pt] (99.000,15.000) rectangle (128.900,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (113.950,18.450) {2遅};
+\path[fill=ice,rounded corners=1.1pt] (129.500,15.000) rectangle (159.400,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (144.450,18.450) {余白};
+\path[fill=ink,rounded corners=1.1pt] (0.000,22.500) rectangle (37.000,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,25.950) {ch3};
+\path[fill=teal,rounded corners=1.1pt] (38.000,22.500) rectangle (67.900,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (52.950,25.950) {3早};
+\path[fill=ice,rounded corners=1.1pt] (68.500,22.500) rectangle (98.400,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (83.450,25.950) {3中};
+\path[fill=ice,rounded corners=1.1pt] (99.000,22.500) rectangle (128.900,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (113.950,25.950) {3遅};
+\path[fill=ice,rounded corners=1.1pt] (129.500,22.500) rectangle (159.400,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (144.450,25.950) {余白};
+\end{tikzpicture}%
+}\par\smallskip
+DenseLUTはチャンネルを先に選びます。色を付けた早い区間の4本を集めると、各行の先頭を拾います。実際の1行は2,048ワードと余白1ワードです。窓が境界を越えなくても後ろのワードに0をORできるため、登録時の分岐を減らせます。
+
+\par\smallskip{\small\bfseries RowLUT　横に同じ時間区間の別チャンネルが並ぶ}\par\nopagebreak
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (37.000,6.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,3.450) {早い区間};
+\path[fill=teal,rounded corners=1.1pt] (38.000,0.000) rectangle (67.900,6.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (52.950,3.450) {0早};
+\path[fill=teal,rounded corners=1.1pt] (68.500,0.000) rectangle (98.400,6.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (83.450,3.450) {1早};
+\path[fill=teal,rounded corners=1.1pt] (99.000,0.000) rectangle (128.900,6.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (113.950,3.450) {2早};
+\path[fill=teal,rounded corners=1.1pt] (129.500,0.000) rectangle (159.400,6.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (144.450,3.450) {3早};
+\path[fill=ink,rounded corners=1.1pt] (0.000,7.500) rectangle (37.000,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,10.950) {中間};
+\path[fill=ice,rounded corners=1.1pt] (38.000,7.500) rectangle (67.900,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.950,10.950) {0中};
+\path[fill=ice,rounded corners=1.1pt] (68.500,7.500) rectangle (98.400,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (83.450,10.950) {1中};
+\path[fill=ice,rounded corners=1.1pt] (99.000,7.500) rectangle (128.900,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (113.950,10.950) {2中};
+\path[fill=ice,rounded corners=1.1pt] (129.500,7.500) rectangle (159.400,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (144.450,10.950) {3中};
+\path[fill=ink,rounded corners=1.1pt] (0.000,15.000) rectangle (37.000,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,18.450) {遅い区間};
+\path[fill=ice,rounded corners=1.1pt] (38.000,15.000) rectangle (67.900,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.950,18.450) {0遅};
+\path[fill=ice,rounded corners=1.1pt] (68.500,15.000) rectangle (98.400,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (83.450,18.450) {1遅};
+\path[fill=ice,rounded corners=1.1pt] (99.000,15.000) rectangle (128.900,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (113.950,18.450) {2遅};
+\path[fill=ice,rounded corners=1.1pt] (129.500,15.000) rectangle (159.400,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (144.450,18.450) {3遅};
+\end{tikzpicture}%
+}\par\smallskip
+RowLUTでは、同じ早い区間を読むときに4本が隣り合います。実物では40本を順に読み、隣り合う2本をANDします。境界をまたぐ窓だけ、もう一つの区間にも書きます。
+
+実測での選び方　　16ヒットでは登録中に相手を探すWordLUTが12.58、RowLUTが18.71 $\mu\mathrm{s}$/HBFです。512ヒットでは159.96と106.25です。RowLUTで調べる組と区間の数は20$\times$2,048のままです。配置と書き込み方が同時に変わるので、差のすべてをキャッシュの効果にはできません。
+
+\par\smallskip\hrule\smallskip{\footnotesize\color{ink}perf\_lut/cpu/trigger.hpp　DenseLUT::mark, collect　｜　RowLUT::mark, collect}\par
+\clearpage
+{\small\bfseries\color{teal}LogicFilter の実装を追う\quad / \quad 図09\qquad CPU・共通の出口}\par
+{\Large\bfseries\color{ink}親がそろったら、空白をどう飛ばすか}\par
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=teal,rounded corners=1.1pt] (0.000,0.000) rectangle (22.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (11.000,3.500) {初期化};
+\path[fill=ice,rounded corners=1.1pt] (23.000,0.000) rectangle (45.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (34.000,3.500) {行き先};
+\path[fill=ice,rounded corners=1.1pt] (46.000,0.000) rectangle (68.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (57.000,3.500) {窓を登録};
+\path[fill=ice,rounded corners=1.1pt] (69.000,0.000) rectangle (91.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (80.000,3.500) {親を作る};
+\path[fill=teal,rounded corners=1.1pt] (92.000,0.000) rectangle (114.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (103.000,3.500) {式を判定};
+\path[fill=teal,rounded corners=1.1pt] (115.000,0.000) rectangle (137.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (126.000,3.500) {時刻抽出};
+\path[fill=ice,rounded corners=1.1pt] (138.000,0.000) rectangle (160.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (149.000,3.500) {受信};
+\end{tikzpicture}%
+}\par\smallskip
+ByteLUT, ByteSkip, WordLUT, DenseLUT, RowLUTが共有している出口です。入力が来たビンと、左右がそろって親が立ったビンを分けて管理します。
+
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (32.000,8.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,4.000) {登録};
+\path[fill=ice,rounded corners=1.1pt] (33.000,0.000) rectangle (72.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,4.000) {親のビットをOR};
+\draw[->,color=teal,thick] (72.3,4) -- (76.7,4);
+\path[fill=ice,rounded corners=1.1pt] (77.000,0.000) rectangle (116.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,4.000) {activeに印};
+\draw[->,color=teal,thick] (116.3,4) -- (120.7,4);
+\path[fill=mint,rounded corners=1.1pt] (121.000,0.000) rectangle (160.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,4.000) {blocksに印};
+\path[fill=ink,rounded corners=1.1pt] (0.000,9.000) rectangle (32.000,17.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,13.000) {検索};
+\path[fill=ice,rounded corners=1.1pt] (33.000,9.000) rectangle (72.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,13.000) {blocksを読む};
+\draw[->,color=teal,thick] (72.3,13) -- (76.7,13);
+\path[fill=ice,rounded corners=1.1pt] (77.000,9.000) rectangle (116.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,13.000) {有効な64ビンへ};
+\draw[->,color=teal,thick] (116.3,13) -- (120.7,13);
+\path[fill=mint,rounded corners=1.1pt] (121.000,9.000) rectangle (160.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,13.000) {activeの1を列挙};
+\path[fill=ink,rounded corners=1.1pt] (0.000,18.000) rectangle (32.000,26.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,22.000) {初期化};
+\path[fill=ice,rounded corners=1.1pt] (33.000,18.000) rectangle (72.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,22.000) {同じ順で訪問};
+\draw[->,color=teal,thick] (72.3,22) -- (76.7,22);
+\path[fill=ice,rounded corners=1.1pt] (77.000,18.000) rectangle (116.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,22.000) {該当の親を消す};
+\draw[->,color=teal,thick] (116.3,22) -- (120.7,22);
+\path[fill=mint,rounded corners=1.1pt] (121.000,18.000) rectangle (160.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,22.000) {印を消す};
+\end{tikzpicture}%
+}\par\smallskip
+activeは64ビンを1ワードで表します。blocksは、このactiveのどのワードに中身があるかを64ワードずつまとめた目次です。上の目次から順に1の位置をたどると、親の立ったビンが時刻順に出てきます。
+
+\par\smallskip{\small\bfseries 点のあるビンだけ最終表を引く。空白の先頭も残す}\par\nopagebreak
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (37.000,6.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,3.450) {ビン};
+\path[fill=mint,rounded corners=1.1pt] (38.000,0.000) rectangle (49.600,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,3.450) {0};
+\path[fill=mint,rounded corners=1.1pt] (50.200,0.000) rectangle (61.800,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,3.450) {1};
+\path[fill=mint,rounded corners=1.1pt] (62.400,0.000) rectangle (74.000,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,3.450) {2};
+\path[fill=mint,rounded corners=1.1pt] (74.600,0.000) rectangle (86.200,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,3.450) {3};
+\path[fill=mint,rounded corners=1.1pt] (86.800,0.000) rectangle (98.400,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,3.450) {4};
+\path[fill=mint,rounded corners=1.1pt] (99.000,0.000) rectangle (110.600,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,3.450) {5};
+\path[fill=mint,rounded corners=1.1pt] (111.200,0.000) rectangle (122.800,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,3.450) {6};
+\path[fill=mint,rounded corners=1.1pt] (123.400,0.000) rectangle (135.000,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,3.450) {7};
+\path[fill=mint,rounded corners=1.1pt] (135.600,0.000) rectangle (147.200,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,3.450) {8};
+\path[fill=mint,rounded corners=1.1pt] (147.800,0.000) rectangle (159.400,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,3.450) {9};
+\path[fill=ink,rounded corners=1.1pt] (0.000,7.500) rectangle (37.000,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,10.950) {親の番地};
+\path[fill=ice,rounded corners=1.1pt] (38.000,7.500) rectangle (49.600,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (50.200,7.500) rectangle (61.800,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,7.500) rectangle (74.000,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,10.950) {0};
+\path[fill=teal,rounded corners=1.1pt] (74.600,7.500) rectangle (86.200,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,10.950) {1};
+\path[fill=navy,rounded corners=1.1pt] (86.800,7.500) rectangle (98.400,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,10.950) {3};
+\path[fill=navy,rounded corners=1.1pt] (99.000,7.500) rectangle (110.600,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,10.950) {3};
+\path[fill=teal,rounded corners=1.1pt] (111.200,7.500) rectangle (122.800,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,10.950) {2};
+\path[fill=ice,rounded corners=1.1pt] (123.400,7.500) rectangle (135.000,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (135.600,7.500) rectangle (147.200,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,7.500) rectangle (159.400,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,10.950) {0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,15.000) rectangle (37.000,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,18.450) {active};
+\path[fill=ice,rounded corners=1.1pt] (38.000,15.000) rectangle (49.600,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (50.200,15.000) rectangle (61.800,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,15.000) rectangle (74.000,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,18.450) {0};
+\path[fill=teal,rounded corners=1.1pt] (74.600,15.000) rectangle (86.200,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,18.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (86.800,15.000) rectangle (98.400,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,18.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (99.000,15.000) rectangle (110.600,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,18.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (111.200,15.000) rectangle (122.800,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,18.450) {1};
+\path[fill=ice,rounded corners=1.1pt] (123.400,15.000) rectangle (135.000,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (135.600,15.000) rectangle (147.200,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,15.000) rectangle (159.400,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,18.450) {0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,22.500) rectangle (37.000,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,25.950) {最終表を読む};
+\path[fill=teal,rounded corners=1.1pt] (38.000,22.500) rectangle (49.600,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,25.950) {1};
+\path[fill=ice,rounded corners=1.1pt] (50.200,22.500) rectangle (61.800,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,22.500) rectangle (74.000,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,25.950) {0};
+\path[fill=teal,rounded corners=1.1pt] (74.600,22.500) rectangle (86.200,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,25.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (86.800,22.500) rectangle (98.400,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,25.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (99.000,22.500) rectangle (110.600,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,25.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (111.200,22.500) rectangle (122.800,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,25.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (123.400,22.500) rectangle (135.000,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,25.950) {1};
+\path[fill=ice,rounded corners=1.1pt] (135.600,22.500) rectangle (147.200,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,22.500) rectangle (159.400,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,25.950) {0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,30.000) rectangle (37.000,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,33.450) {F};
+\path[fill=ice,rounded corners=1.1pt] (38.000,30.000) rectangle (49.600,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (50.200,30.000) rectangle (61.800,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,30.000) rectangle (74.000,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (74.600,30.000) rectangle (86.200,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,33.450) {0};
+\path[fill=teal,rounded corners=1.1pt] (86.800,30.000) rectangle (98.400,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,33.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (99.000,30.000) rectangle (110.600,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,33.450) {1};
+\path[fill=ice,rounded corners=1.1pt] (111.200,30.000) rectangle (122.800,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (123.400,30.000) rectangle (135.000,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (135.600,30.000) rectangle (147.200,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,33.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,30.000) rectangle (159.400,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,33.450) {0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,37.500) rectangle (37.000,44.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,40.950) {立ち上がり};
+\path[fill=ice,rounded corners=1.1pt] (38.000,37.500) rectangle (49.600,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,40.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (50.200,37.500) rectangle (61.800,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,40.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,37.500) rectangle (74.000,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,40.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (74.600,37.500) rectangle (86.200,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,40.950) {0};
+\path[fill=teal,rounded corners=1.1pt] (86.800,37.500) rectangle (98.400,44.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,40.950) {1};
+\path[fill=ice,rounded corners=1.1pt] (99.000,37.500) rectangle (110.600,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,40.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (111.200,37.500) rectangle (122.800,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,40.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (123.400,37.500) rectangle (135.000,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,40.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (135.600,37.500) rectangle (147.200,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,40.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,37.500) rectangle (159.400,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,40.950) {0};
+\end{tikzpicture}%
+}\par\smallskip
+この例で調べるのは0, 3, 4, 5, 6, 7です。空の区間0〜2と7〜9は、どこでも同じ表の0番を引くので、先頭だけで済みます。0番が真になる否定を含む式でも、空白に入った瞬間を見落としません。HBFのビン0自体は出力しません。
+
+なぜ目印が二種類あるか　　Sparse16の目印は入力が触れたことを示します。こちらの目印は親が立ったことを示します。図02でビン1にヒットはありますが、片端だけなので、こちらのactiveには印が付きません。
+
+\par\smallskip\hrule\smallskip{\footnotesize\color{ink}perf\_lut/cpu/trigger.hpp　Parents::add, visit, finish, reset}\par
+\clearpage
+{\small\bfseries\color{teal}LogicFilter の実装を追う\quad / \quad 図10\qquad 旧資料を読む}\par
+{\Large\bfseries\color{ink}C1〜C4　ANDを試す区間を絞る}\par
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ice,rounded corners=1.1pt] (0.000,0.000) rectangle (22.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (11.000,3.500) {初期化};
+\path[fill=ice,rounded corners=1.1pt] (23.000,0.000) rectangle (45.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (34.000,3.500) {行き先};
+\path[fill=teal,rounded corners=1.1pt] (46.000,0.000) rectangle (68.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (57.000,3.500) {窓を登録};
+\path[fill=teal,rounded corners=1.1pt] (69.000,0.000) rectangle (91.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (80.000,3.500) {親を作る};
+\path[fill=ice,rounded corners=1.1pt] (92.000,0.000) rectangle (114.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (103.000,3.500) {式を判定};
+\path[fill=ice,rounded corners=1.1pt] (115.000,0.000) rectangle (137.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (126.000,3.500) {時刻抽出};
+\path[fill=ice,rounded corners=1.1pt] (138.000,0.000) rectangle (160.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (149.000,3.500) {受信};
+\end{tikzpicture}%
+}\par\smallskip
+この図だけ、1マスは複数ビンの入った区間です。左から5区間を並べます。色の濃いマスは、そこを調べる候補に残すという意味です。
+
+\par\smallskip{\small\bfseries ある組を調べる。区間IVでは左右の時刻がずれている}\par\nopagebreak
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (37.000,6.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,3.450) {区間};
+\path[fill=ice,rounded corners=1.1pt] (38.000,0.000) rectangle (61.800,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (49.900,3.450) {I};
+\path[fill=ice,rounded corners=1.1pt] (62.400,0.000) rectangle (86.200,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (74.300,3.450) {II};
+\path[fill=ice,rounded corners=1.1pt] (86.800,0.000) rectangle (110.600,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (98.700,3.450) {III};
+\path[fill=ice,rounded corners=1.1pt] (111.200,0.000) rectangle (135.000,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (123.100,3.450) {IV};
+\path[fill=ice,rounded corners=1.1pt] (135.600,0.000) rectangle (159.400,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (147.500,3.450) {V};
+\path[fill=ink,rounded corners=1.1pt] (0.000,7.500) rectangle (37.000,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,10.950) {中身};
+\path[fill=ice,rounded corners=1.1pt] (38.000,7.500) rectangle (61.800,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (49.900,10.950) {別の組};
+\path[fill=ice,rounded corners=1.1pt] (62.400,7.500) rectangle (86.200,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (74.300,10.950) {左だけ};
+\path[fill=ice,rounded corners=1.1pt] (86.800,7.500) rectangle (110.600,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (98.700,10.950) {右だけ};
+\path[fill=ice,rounded corners=1.1pt] (111.200,7.500) rectangle (135.000,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (123.100,10.950) {両方};
+\path[fill=ice,rounded corners=1.1pt] (135.600,7.500) rectangle (159.400,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (147.500,10.950) {空};
+\path[fill=ink,rounded corners=1.1pt] (0.000,15.000) rectangle (37.000,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,18.450) {C};
+\path[fill=teal,rounded corners=1.1pt] (38.000,15.000) rectangle (61.800,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (49.900,18.450) {調べる};
+\path[fill=teal,rounded corners=1.1pt] (62.400,15.000) rectangle (86.200,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (74.300,18.450) {調べる};
+\path[fill=teal,rounded corners=1.1pt] (86.800,15.000) rectangle (110.600,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (98.700,18.450) {調べる};
+\path[fill=teal,rounded corners=1.1pt] (111.200,15.000) rectangle (135.000,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (123.100,18.450) {調べる};
+\path[fill=teal,rounded corners=1.1pt] (135.600,15.000) rectangle (159.400,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (147.500,18.450) {調べる};
+\path[fill=ink,rounded corners=1.1pt] (0.000,22.500) rectangle (37.000,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,25.950) {C1};
+\path[fill=teal,rounded corners=1.1pt] (38.000,22.500) rectangle (61.800,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (49.900,25.950) {調べる};
+\path[fill=teal,rounded corners=1.1pt] (62.400,22.500) rectangle (86.200,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (74.300,25.950) {調べる};
+\path[fill=teal,rounded corners=1.1pt] (86.800,22.500) rectangle (110.600,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (98.700,25.950) {調べる};
+\path[fill=teal,rounded corners=1.1pt] (111.200,22.500) rectangle (135.000,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (123.100,25.950) {調べる};
+\path[fill=ice,rounded corners=1.1pt] (135.600,22.500) rectangle (159.400,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (147.500,25.950) {省く};
+\path[fill=ink,rounded corners=1.1pt] (0.000,30.000) rectangle (37.000,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,33.450) {C2};
+\path[fill=ice,rounded corners=1.1pt] (38.000,30.000) rectangle (61.800,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (49.900,33.450) {省く};
+\path[fill=teal,rounded corners=1.1pt] (62.400,30.000) rectangle (86.200,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (74.300,33.450) {調べる};
+\path[fill=teal,rounded corners=1.1pt] (86.800,30.000) rectangle (110.600,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (98.700,33.450) {調べる};
+\path[fill=teal,rounded corners=1.1pt] (111.200,30.000) rectangle (135.000,36.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (123.100,33.450) {調べる};
+\path[fill=ice,rounded corners=1.1pt] (135.600,30.000) rectangle (159.400,36.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (147.500,33.450) {省く};
+\path[fill=ink,rounded corners=1.1pt] (0.000,37.500) rectangle (37.000,44.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,40.950) {C3};
+\path[fill=ice,rounded corners=1.1pt] (38.000,37.500) rectangle (61.800,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (49.900,40.950) {省く};
+\path[fill=teal,rounded corners=1.1pt] (62.400,37.500) rectangle (86.200,44.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (74.300,40.950) {調べる};
+\path[fill=ice,rounded corners=1.1pt] (86.800,37.500) rectangle (110.600,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (98.700,40.950) {省く};
+\path[fill=teal,rounded corners=1.1pt] (111.200,37.500) rectangle (135.000,44.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (123.100,40.950) {調べる};
+\path[fill=ice,rounded corners=1.1pt] (135.600,37.500) rectangle (159.400,44.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (147.500,40.950) {省く};
+\path[fill=ink,rounded corners=1.1pt] (0.000,45.000) rectangle (37.000,51.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,48.450) {C4};
+\path[fill=ice,rounded corners=1.1pt] (38.000,45.000) rectangle (61.800,51.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (49.900,48.450) {省く};
+\path[fill=ice,rounded corners=1.1pt] (62.400,45.000) rectangle (86.200,51.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (74.300,48.450) {省く};
+\path[fill=ice,rounded corners=1.1pt] (86.800,45.000) rectangle (110.600,51.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (98.700,48.450) {省く};
+\path[fill=teal,rounded corners=1.1pt] (111.200,45.000) rectangle (135.000,51.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (123.100,48.450) {調べる};
+\path[fill=ice,rounded corners=1.1pt] (135.600,45.000) rectangle (159.400,51.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (147.500,48.450) {省く};
+\end{tikzpicture}%
+}\par\smallskip
+C1はどの組でもよいのでヒットがある区間を残します。C2は今の組のどちらか、C3は今の組の左側、C4は今の組の両側にヒットがある区間を残します。両端のANDには左側が必ず要るので、C3で右だけの区間を捨てても安全です。
+
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (32.000,8.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,4.000) {区間IV};
+\path[fill=ice,rounded corners=1.1pt] (33.000,0.000) rectangle (72.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,4.000) {左はビン1};
+\draw[->,color=teal,thick] (72.3,4) -- (76.7,4);
+\path[fill=ice,rounded corners=1.1pt] (77.000,0.000) rectangle (116.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,4.000) {右はビン6};
+\draw[->,color=teal,thick] (116.3,4) -- (120.7,4);
+\path[fill=mint,rounded corners=1.1pt] (121.000,0.000) rectangle (160.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,4.000) {候補には残る};
+\path[fill=ink,rounded corners=1.1pt] (0.000,9.000) rectangle (32.000,17.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,13.000) {実際のAND};
+\path[fill=ice,rounded corners=1.1pt] (33.000,9.000) rectangle (72.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,13.000) {左 01000000};
+\draw[->,color=teal,thick] (72.3,13) -- (76.7,13);
+\path[fill=ice,rounded corners=1.1pt] (77.000,9.000) rectangle (116.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,13.000) {右 00000010};
+\draw[->,color=teal,thick] (116.3,13) -- (120.7,13);
+\path[fill=mint,rounded corners=1.1pt] (121.000,9.000) rectangle (160.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,13.000) {結果はすべて0};
+\end{tikzpicture}%
+}\par\smallskip
+同じ区間にヒットがあることと、同じビンに重なることは別です。C4にも最後のANDが必要です。CPUは候補だけを列挙できます。旧CUDA版では各区間のスレッドを起動し、その中で目印を確認するため、候補を減らしても目印を作る費用が残ります。
+
+名前の注意　　C1は候補の選び方です。C\_onepassの1回は入力列の走査回数です。両者は違うループを変えています。
+
+\par\smallskip\hrule\smallskip{\footnotesize\color{ink}verification/subtr/candidates.h　Candidate::candidates　｜　cuda/device.cu　collect}\par
+\clearpage
+{\small\bfseries\color{teal}LogicFilter の実装を追う\quad / \quad 図11\qquad 前段だけの試験}\par
+{\Large\bfseries\color{ink}Fused16, Byte16, Byte8とNEON4}\par
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ice,rounded corners=1.1pt] (0.000,0.000) rectangle (22.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (11.000,3.500) {初期化};
+\path[fill=ice,rounded corners=1.1pt] (23.000,0.000) rectangle (45.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (34.000,3.500) {行き先};
+\path[fill=ice,rounded corners=1.1pt] (46.000,0.000) rectangle (68.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (57.000,3.500) {窓を登録};
+\path[fill=teal,rounded corners=1.1pt] (69.000,0.000) rectangle (91.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (80.000,3.500) {親を作る};
+\path[fill=ice,rounded corners=1.1pt] (92.000,0.000) rectangle (114.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (103.000,3.500) {式を判定};
+\path[fill=ice,rounded corners=1.1pt] (115.000,0.000) rectangle (137.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (126.000,3.500) {時刻抽出};
+\path[fill=ice,rounded corners=1.1pt] (138.000,0.000) rectangle (160.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (149.000,3.500) {受信};
+\end{tikzpicture}%
+}\par\smallskip
+ここで時計を動かすのは、登録済みの入力から親を作る間だけです。入力2ワードのうち有効な部分は32ビットと8ビットです。どの行も同じ親への寄与を得ます。
+
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (32.000,8.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,4.000) {Direct16};
+\path[fill=ice,rounded corners=1.1pt] (33.000,0.000) rectangle (72.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,4.000) {1面目を走査};
+\draw[->,color=teal,thick] (72.3,4) -- (76.7,4);
+\path[fill=ice,rounded corners=1.1pt] (77.000,0.000) rectangle (116.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,4.000) {2面目を走査};
+\draw[->,color=teal,thick] (116.3,4) -- (120.7,4);
+\path[fill=mint,rounded corners=1.1pt] (121.000,0.000) rectangle (160.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,4.000) {親に順次OR};
+\path[fill=ink,rounded corners=1.1pt] (0.000,9.000) rectangle (32.000,17.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,13.000) {Fused16};
+\path[fill=ice,rounded corners=1.1pt] (33.000,9.000) rectangle (72.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,13.000) {両面を同時に読む};
+\draw[->,color=teal,thick] (72.3,13) -- (76.7,13);
+\path[fill=ice,rounded corners=1.1pt] (77.000,9.000) rectangle (116.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,13.000) {16ビット表を3回};
+\draw[->,color=teal,thick] (116.3,13) -- (120.7,13);
+\path[fill=mint,rounded corners=1.1pt] (121.000,9.000) rectangle (160.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,13.000) {まとめてOR};
+\path[fill=ink,rounded corners=1.1pt] (0.000,18.000) rectangle (32.000,26.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,22.000) {Byte16};
+\path[fill=ice,rounded corners=1.1pt] (33.000,18.000) rectangle (72.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,22.000) {16ビット表を共有};
+\draw[->,color=teal,thick] (72.3,22) -- (76.7,22);
+\path[fill=ice,rounded corners=1.1pt] (77.000,18.000) rectangle (116.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,22.000) {結果を1バイト化};
+\draw[->,color=teal,thick] (116.3,22) -- (120.7,22);
+\path[fill=mint,rounded corners=1.1pt] (121.000,18.000) rectangle (160.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,22.000) {3回引く};
+\path[fill=ink,rounded corners=1.1pt] (0.000,27.000) rectangle (32.000,35.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,31.000) {Byte8};
+\path[fill=ice,rounded corners=1.1pt] (33.000,27.000) rectangle (72.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,31.000) {8ビット表を共有};
+\draw[->,color=teal,thick] (72.3,31) -- (76.7,31);
+\path[fill=ice,rounded corners=1.1pt] (77.000,27.000) rectangle (116.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,31.000) {有効な5バイト};
+\draw[->,color=teal,thick] (116.3,31) -- (120.7,31);
+\path[fill=mint,rounded corners=1.1pt] (121.000,27.000) rectangle (160.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,31.000) {5回引く};
+\end{tikzpicture}%
+}\par\smallskip
+Byte16の16は入力幅で、表の答えは1バイトです。Byte16\_skipは二つのワードがともに未ヒットならそのビンを飛ばします。Byte8と、Mark中に親も作ったByteLUTは比較区間が違います。
+
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (32.000,8.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,4.000) {NEON4};
+\path[fill=ice,rounded corners=1.1pt] (33.000,0.000) rectangle (72.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,4.000) {1バイトを半分に};
+\draw[->,color=teal,thick] (72.3,4) -- (76.7,4);
+\path[fill=ice,rounded corners=1.1pt] (77.000,0.000) rectangle (116.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,4.000) {4ビット表を2個};
+\draw[->,color=teal,thick] (116.3,4) -- (120.7,4);
+\path[fill=mint,rounded corners=1.1pt] (121.000,0.000) rectangle (160.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,4.000) {結果をOR};
+\path[fill=ink,rounded corners=1.1pt] (0.000,9.000) rectangle (32.000,17.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,13.000) {skip16等};
+\path[fill=ice,rounded corners=1.1pt] (33.000,9.000) rectangle (72.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,13.000) {入力ブロック確認};
+\draw[->,color=teal,thick] (72.3,13) -- (76.7,13);
+\path[fill=ice,rounded corners=1.1pt] (77.000,9.000) rectangle (116.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,13.000) {全部空なら省く};
+\draw[->,color=teal,thick] (116.3,13) -- (120.7,13);
+\path[fill=mint,rounded corners=1.1pt] (121.000,9.000) rectangle (160.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,13.000) {残りを一括処理};
+\path[fill=ink,rounded corners=1.1pt] (0.000,18.000) rectangle (32.000,26.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,22.000) {zip};
+\path[fill=ice,rounded corners=1.1pt] (33.000,18.000) rectangle (72.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,22.000) {16ビンを並べ替え};
+\draw[->,color=teal,thick] (72.3,22) -- (76.7,22);
+\path[fill=ice,rounded corners=1.1pt] (77.000,18.000) rectangle (116.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,22.000) {有効な5列を抽出};
+\draw[->,color=teal,thick] (116.3,22) -- (120.7,22);
+\path[fill=mint,rounded corners=1.1pt] (121.000,18.000) rectangle (160.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,22.000) {同じ位置で表引き};
+\path[fill=ink,rounded corners=1.1pt] (0.000,27.000) rectangle (32.000,35.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,31.000) {zip\_skip};
+\path[fill=ice,rounded corners=1.1pt] (33.000,27.000) rectangle (72.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,31.000) {親を計算済み};
+\draw[->,color=teal,thick] (72.3,31) -- (76.7,31);
+\path[fill=ice,rounded corners=1.1pt] (77.000,27.000) rectangle (116.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,31.000) {16ビンの親が0};
+\draw[->,color=teal,thick] (116.3,31) -- (120.7,31);
+\path[fill=mint,rounded corners=1.1pt] (121.000,27.000) rectangle (160.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,31.000) {書き戻しを省く};
+\end{tikzpicture}%
+}\par\smallskip
+NEONは複数の値をまとめて扱うCPUの命令です。4ビットなら表は16要素なので、1バイトずつの答えが16個入るレジスタに置けます。上位4ビットと下位4ビットは所属先が違うため、二つの表を使います。
+
+skip16, skip32, skip64は入力を調べるまとまりの大きさです。zip\_skipは出力を見ます。16ヒットでDirect16の138.29、NEON4\_skip16の27.25 $\mu\mathrm{s}$/HBFはこの区間だけです。全体の時間に読み替えないでください。
+
+\par\smallskip\hrule\smallskip{\footnotesize\color{ink}perf\_lut/direct/main.cpp　direct, fused, neon, zip16　｜　front\_only}\par
+\clearpage
+{\small\bfseries\color{teal}LogicFilter の実装を追う\quad / \quad 図12\qquad MARQ相当・CPU}\par
+{\Large\bfseries\color{ink}31ビンの窓をどこに書くか}\par
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ice,rounded corners=1.1pt] (0.000,0.000) rectangle (22.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (11.000,3.500) {初期化};
+\path[fill=teal,rounded corners=1.1pt] (23.000,0.000) rectangle (45.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (34.000,3.500) {行き先};
+\path[fill=teal,rounded corners=1.1pt] (46.000,0.000) rectangle (68.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (57.000,3.500) {窓を登録};
+\path[fill=teal,rounded corners=1.1pt] (69.000,0.000) rectangle (91.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (80.000,3.500) {親を作る};
+\path[fill=ice,rounded corners=1.1pt] (92.000,0.000) rectangle (114.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (103.000,3.500) {式を判定};
+\path[fill=ice,rounded corners=1.1pt] (115.000,0.000) rectangle (137.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (126.000,3.500) {時刻抽出};
+\path[fill=ice,rounded corners=1.1pt] (138.000,0.000) rectangle (160.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (149.000,3.500) {受信};
+\end{tikzpicture}%
+}\par\smallskip
+ここからは装置構成を模した1,498チャンネルの例です。1 TF（タイムフレーム）は4 HBFです。左右のANDを必要とする信号と、届いただけで親を立てられる信号を分けます。
+
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (32.000,8.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,4.000) {T0};
+\path[fill=ice,rounded corners=1.1pt] (33.000,0.000) rectangle (72.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,4.000) {39組の両端};
+\draw[->,color=teal,thick] (72.3,4) -- (76.7,4);
+\path[fill=ice,rounded corners=1.1pt] (77.000,0.000) rectangle (116.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,4.000) {各組でAND};
+\draw[->,color=teal,thick] (116.3,4) -- (120.7,4);
+\path[fill=mint,rounded corners=1.1pt] (121.000,0.000) rectangle (160.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,4.000) {ORしてG0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,9.000) rectangle (32.000,17.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,13.000) {FTOF};
+\path[fill=ice,rounded corners=1.1pt] (33.000,9.000) rectangle (72.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,13.000) {70組の両端};
+\draw[->,color=teal,thick] (72.3,13) -- (76.7,13);
+\path[fill=ice,rounded corners=1.1pt] (77.000,9.000) rectangle (116.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,13.000) {各組でAND};
+\draw[->,color=teal,thick] (116.3,13) -- (120.7,13);
+\path[fill=mint,rounded corners=1.1pt] (121.000,9.000) rectangle (160.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,13.000) {ORしてG1};
+\path[fill=ink,rounded corners=1.1pt] (0.000,18.000) rectangle (32.000,26.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,22.000) {RPC};
+\path[fill=ice,rounded corners=1.1pt] (33.000,18.000) rectangle (72.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,22.000) {1,280本};
+\draw[->,color=teal,thick] (72.3,22) -- (76.7,22);
+\path[fill=ice,rounded corners=1.1pt] (77.000,18.000) rectangle (116.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,22.000) {両端判定を省く};
+\draw[->,color=teal,thick] (116.3,22) -- (120.7,22);
+\path[fill=mint,rounded corners=1.1pt] (121.000,18.000) rectangle (160.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,22.000) {直接G2へOR};
+\path[fill=ink,rounded corners=1.1pt] (0.000,27.000) rectangle (32.000,35.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,31.000) {最終段};
+\path[fill=ice,rounded corners=1.1pt] (33.000,27.000) rectangle (72.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,31.000) {G1 OR G2};
+\draw[->,color=teal,thick] (72.3,31) -- (76.7,31);
+\path[fill=ice,rounded corners=1.1pt] (77.000,27.000) rectangle (116.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,31.000) {G0とAND};
+\draw[->,color=teal,thick] (116.3,31) -- (120.7,31);
+\path[fill=mint,rounded corners=1.1pt] (121.000,27.000) rectangle (160.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,31.000) {発火を抽出};
+\end{tikzpicture}%
+}\par\smallskip
+Direct16-windowはFEMとチャンネルの索引から行き先を引きます。時刻ごとに32ビットの整数が並ぶので、隣の2個を64ビットの一つの値として同じ位置に印を付けられます。長さ31なら15回の2ビン処理と最後の1ビンです。先頭側で短くなった窓は通常の処理に戻ります。
+
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (32.000,8.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,4.000) {中心63};
+\path[fill=ice,rounded corners=1.1pt] (33.000,0.000) rectangle (72.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,4.000) {48〜78が有効};
+\draw[->,color=teal,thick] (72.3,4) -- (76.7,4);
+\path[fill=ice,rounded corners=1.1pt] (77.000,0.000) rectangle (116.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,4.000) {31ビン};
+\draw[->,color=teal,thick] (116.3,4) -- (120.7,4);
+\path[fill=mint,rounded corners=1.1pt] (121.000,0.000) rectangle (160.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,4.000) {1件のヒット};
+\path[fill=ink,rounded corners=1.1pt] (0.000,9.000) rectangle (32.000,17.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,13.000) {Direct16-window};
+\path[fill=ice,rounded corners=1.1pt] (33.000,9.000) rectangle (72.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,13.000) {48と49を一緒に};
+\draw[->,color=teal,thick] (72.3,13) -- (76.7,13);
+\path[fill=ice,rounded corners=1.1pt] (77.000,9.000) rectangle (116.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,13.000) {50と51を一緒に};
+\draw[->,color=teal,thick] (116.3,13) -- (120.7,13);
+\path[fill=mint,rounded corners=1.1pt] (121.000,9.000) rectangle (160.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,13.000) {最後は78のみ};
+\path[fill=ink,rounded corners=1.1pt] (0.000,18.000) rectangle (32.000,26.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,22.000) {C-mask};
+\path[fill=ice,rounded corners=1.1pt] (33.000,18.000) rectangle (72.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,22.000) {48〜63の16ビット};
+\draw[->,color=teal,thick] (72.3,22) -- (76.7,22);
+\path[fill=ice,rounded corners=1.1pt] (77.000,18.000) rectangle (116.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,22.000) {64〜78の15ビット};
+\draw[->,color=teal,thick] (116.3,22) -- (120.7,22);
+\path[fill=mint,rounded corners=1.1pt] (121.000,18.000) rectangle (160.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,22.000) {2ワードへOR};
+\path[fill=ink,rounded corners=1.1pt] (0.000,27.000) rectangle (32.000,35.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,31.000) {WordLut};
+\path[fill=ice,rounded corners=1.1pt] (33.000,27.000) rectangle (72.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,31.000) {配線から位置計算};
+\draw[->,color=teal,thick] (72.3,31) -- (76.7,31);
+\path[fill=ice,rounded corners=1.1pt] (77.000,27.000) rectangle (116.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,31.000) {2ワードへOR};
+\draw[->,color=teal,thick] (116.3,31) -- (120.7,31);
+\path[fill=mint,rounded corners=1.1pt] (121.000,27.000) rectangle (160.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,31.000) {登録後に一括AND};
+\end{tikzpicture}%
+}\par\smallskip
+C-maskは索引を使い、時間方向に詰めた1〜2ワードに窓を書きます。WordLutはFEMの配置を利用し、組番号と左右から配列の位置を計算します。境界を越えない場合も2番目に0をORできるよう、配列の端に1ワード余白を持ちます。
+
+ここでのWordLutは全ヒットの登録後に左右を照合します。図07のWordLUTは登録のたびに相手を探しました。以下ではこの二つを入力条件で区別します。
+
+\par\smallskip\hrule\smallskip{\footnotesize\color{ink}verification/subtr/marq/indexed.h　｜　Trigger::MarkIndexed　｜　perf\_lut/marq/bench.cpp}\par
+\clearpage
+{\small\bfseries\color{teal}LogicFilter の実装を追う\quad / \quad 図13\qquad MARQ相当・CPU}\par
+{\Large\bfseries\color{ink}WordLut, WordLut8, WordExpr}\par
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ice,rounded corners=1.1pt] (0.000,0.000) rectangle (22.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (11.000,3.500) {初期化};
+\path[fill=ice,rounded corners=1.1pt] (23.000,0.000) rectangle (45.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (34.000,3.500) {行き先};
+\path[fill=ice,rounded corners=1.1pt] (46.000,0.000) rectangle (68.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (57.000,3.500) {窓を登録};
+\path[fill=teal,rounded corners=1.1pt] (69.000,0.000) rectangle (91.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (80.000,3.500) {親を作る};
+\path[fill=teal,rounded corners=1.1pt] (92.000,0.000) rectangle (114.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (103.000,3.500) {式を判定};
+\path[fill=ice,rounded corners=1.1pt] (115.000,0.000) rectangle (137.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (126.000,3.500) {時刻抽出};
+\path[fill=ice,rounded corners=1.1pt] (138.000,0.000) rectangle (160.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (149.000,3.500) {受信};
+\end{tikzpicture}%
+}\par\smallskip
+三つの実装で窓の登録は共通です。変える場所は、複数の組を親へまとめるところと、親から最終結果を作るところです。
+
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (32.000,8.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,4.000) {WordLut};
+\path[fill=ice,rounded corners=1.1pt] (33.000,0.000) rectangle (72.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,4.000) {128ビンを1本};
+\draw[->,color=teal,thick] (72.3,4) -- (76.7,4);
+\path[fill=ice,rounded corners=1.1pt] (77.000,0.000) rectangle (116.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,4.000) {親を集約};
+\draw[->,color=teal,thick] (116.3,4) -- (120.7,4);
+\path[fill=mint,rounded corners=1.1pt] (121.000,0.000) rectangle (160.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,4.000) {表から判定};
+\path[fill=ink,rounded corners=1.1pt] (0.000,9.000) rectangle (32.000,17.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,13.000) {WordLut8};
+\path[fill=ice,rounded corners=1.1pt] (33.000,9.000) rectangle (72.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,13.000) {128ビンを8本};
+\draw[->,color=teal,thick] (72.3,13) -- (76.7,13);
+\path[fill=ice,rounded corners=1.1pt] (77.000,9.000) rectangle (116.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,13.000) {親を集約};
+\draw[->,color=teal,thick] (116.3,13) -- (120.7,13);
+\path[fill=mint,rounded corners=1.1pt] (121.000,9.000) rectangle (160.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,13.000) {表から判定};
+\path[fill=ink,rounded corners=1.1pt] (0.000,18.000) rectangle (32.000,26.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,22.000) {WordExpr};
+\path[fill=ice,rounded corners=1.1pt] (33.000,18.000) rectangle (72.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,22.000) {128ビンを1本};
+\draw[->,color=teal,thick] (72.3,22) -- (76.7,22);
+\path[fill=ice,rounded corners=1.1pt] (77.000,18.000) rectangle (116.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,22.000) {親を集約};
+\draw[->,color=teal,thick] (116.3,22) -- (120.7,22);
+\path[fill=mint,rounded corners=1.1pt] (121.000,18.000) rectangle (160.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,22.000) {固定式を演算};
+\end{tikzpicture}%
+}\par\smallskip
+WordLut8の8は、組を順番に調べるループの中で、部分結果を同時にいくつ持つかです。各ベクトルには128ビン入ります。最終表はWordLutもWordLut8も3親を入力とする8要素です。
+
+\par\smallskip{\small\bfseries WordLut　128ビンを16バイトに分け、同じ位置を拾う}\par\nopagebreak
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (37.000,6.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,3.450) {バイト};
+\path[fill=ice,rounded corners=1.1pt] (38.000,0.000) rectangle (61.800,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (49.900,3.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,0.000) rectangle (86.200,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (74.300,3.450) {1};
+\path[fill=ice,rounded corners=1.1pt] (86.800,0.000) rectangle (110.600,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (98.700,3.450) {2};
+\path[fill=ice,rounded corners=1.1pt] (111.200,0.000) rectangle (135.000,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (123.100,3.450) {…};
+\path[fill=ice,rounded corners=1.1pt] (135.600,0.000) rectangle (159.400,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (147.500,3.450) {15};
+\path[fill=ink,rounded corners=1.1pt] (0.000,7.500) rectangle (37.000,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,10.950) {1回目};
+\path[fill=teal,rounded corners=1.1pt] (38.000,7.500) rectangle (61.800,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (49.900,10.950) {t0};
+\path[fill=teal,rounded corners=1.1pt] (62.400,7.500) rectangle (86.200,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (74.300,10.950) {t8};
+\path[fill=teal,rounded corners=1.1pt] (86.800,7.500) rectangle (110.600,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (98.700,10.950) {t16};
+\path[fill=ice,rounded corners=1.1pt] (111.200,7.500) rectangle (135.000,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (123.100,10.950) {…};
+\path[fill=teal,rounded corners=1.1pt] (135.600,7.500) rectangle (159.400,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (147.500,10.950) {t120};
+\path[fill=ink,rounded corners=1.1pt] (0.000,15.000) rectangle (37.000,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,18.450) {2回目};
+\path[fill=teal,rounded corners=1.1pt] (38.000,15.000) rectangle (61.800,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (49.900,18.450) {t1};
+\path[fill=teal,rounded corners=1.1pt] (62.400,15.000) rectangle (86.200,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (74.300,18.450) {t9};
+\path[fill=teal,rounded corners=1.1pt] (86.800,15.000) rectangle (110.600,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (98.700,18.450) {t17};
+\path[fill=ice,rounded corners=1.1pt] (111.200,15.000) rectangle (135.000,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (123.100,18.450) {…};
+\path[fill=teal,rounded corners=1.1pt] (135.600,15.000) rectangle (159.400,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (147.500,18.450) {t121};
+\path[fill=ink,rounded corners=1.1pt] (0.000,22.500) rectangle (37.000,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,25.950) {8回目};
+\path[fill=teal,rounded corners=1.1pt] (38.000,22.500) rectangle (61.800,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (49.900,25.950) {t7};
+\path[fill=teal,rounded corners=1.1pt] (62.400,22.500) rectangle (86.200,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (74.300,25.950) {t15};
+\path[fill=teal,rounded corners=1.1pt] (86.800,22.500) rectangle (110.600,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (98.700,25.950) {t23};
+\path[fill=ice,rounded corners=1.1pt] (111.200,22.500) rectangle (135.000,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (123.100,25.950) {…};
+\path[fill=teal,rounded corners=1.1pt] (135.600,22.500) rectangle (159.400,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (147.500,25.950) {t127};
+\end{tikzpicture}%
+}\par\smallskip
+例えば1回目は各バイトの最下位のビットを取ります。三つの親から1, 2, 4の重みで16個の番地を作り、NEONのTBL命令で16件を一緒に参照します。結果を元のビット位置に戻します。この操作を8回繰り返すと128ビン分の判定です。
+
+WordExprは、親のビット列に対してG0 AND (G1 OR G2)をそのまま計算します。比較相手は集約幅が同じWordLutです。時刻列を返すまでの中央値はWordLutが883.88、WordExprが853.52 $\mu\mathrm{s}$/TFでした。各入力で差を取った中央値は27.37 $\mu\mathrm{s}$/TFです。表の参照だけでなく番地の組み立てと結果を戻す時間も含みます。
+
+\par\smallskip\hrule\smallskip{\footnotesize\color{ink}perf\_lut/marq/bench.cpp　WordLut::collect, decide}\par
+\clearpage
+{\small\bfseries\color{teal}LogicFilter の実装を追う\quad / \quad 図14\qquad CUDA・登録と集約}\par
+{\Large\bfseries\color{ink}axisとtwo\_lut　1本の軸を選ぶ}\par
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ice,rounded corners=1.1pt] (0.000,0.000) rectangle (22.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (11.000,3.500) {初期化};
+\path[fill=ice,rounded corners=1.1pt] (23.000,0.000) rectangle (45.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (34.000,3.500) {行き先};
+\path[fill=teal,rounded corners=1.1pt] (46.000,0.000) rectangle (68.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (57.000,3.500) {窓を登録};
+\path[fill=teal,rounded corners=1.1pt] (69.000,0.000) rectangle (91.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (80.000,3.500) {親を作る};
+\path[fill=teal,rounded corners=1.1pt] (92.000,0.000) rectangle (114.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (103.000,3.500) {式を判定};
+\path[fill=ice,rounded corners=1.1pt] (115.000,0.000) rectangle (137.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (126.000,3.500) {時刻抽出};
+\path[fill=ice,rounded corners=1.1pt] (138.000,0.000) rectangle (160.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (149.000,3.500) {受信};
+\end{tikzpicture}%
+}\par\smallskip
+GPUでは1件のヒットを1本のスレッドが受け持ちます。ヒットが同じ場所に重なるとき、別のスレッドが書いたビットを消さないように、読んでORして戻す一連の処理をatomicOrで行います。1件のヒットが何回の更新を要するかを数えます。
+
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (32.000,8.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,4.000) {時間軸 axis};
+\path[fill=ice,rounded corners=1.1pt] (33.000,0.000) rectangle (72.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,4.000) {1本の32ビン};
+\draw[->,color=teal,thick] (72.3,4) -- (76.7,4);
+\path[fill=ice,rounded corners=1.1pt] (77.000,0.000) rectangle (116.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,4.000) {左右をワードAND};
+\draw[->,color=teal,thick] (116.3,4) -- (120.7,4);
+\path[fill=mint,rounded corners=1.1pt] (121.000,0.000) rectangle (160.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,4.000) {親を横に保持};
+\path[fill=ink,rounded corners=1.1pt] (0.000,9.000) rectangle (32.000,17.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,13.000) {2段 two\_lut};
+\path[fill=ice,rounded corners=1.1pt] (33.000,9.000) rectangle (72.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,13.000) {1ビンの32本};
+\draw[->,color=teal,thick] (72.3,13) -- (76.7,13);
+\path[fill=ice,rounded corners=1.1pt] (77.000,9.000) rectangle (116.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,13.000) {8ビットずつ表引き};
+\draw[->,color=teal,thick] (116.3,13) -- (120.7,13);
+\path[fill=mint,rounded corners=1.1pt] (121.000,9.000) rectangle (160.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,13.000) {寄与をOR};
+\path[fill=ink,rounded corners=1.1pt] (0.000,18.000) rectangle (32.000,26.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,22.000) {旧 packed};
+\path[fill=ice,rounded corners=1.1pt] (33.000,18.000) rectangle (72.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,22.000) {1ビンの32本};
+\draw[->,color=teal,thick] (72.3,22) -- (76.7,22);
+\path[fill=ice,rounded corners=1.1pt] (77.000,18.000) rectangle (116.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,22.000) {隣接ビットをAND};
+\draw[->,color=teal,thick] (116.3,22) -- (120.7,22);
+\path[fill=mint,rounded corners=1.1pt] (121.000,18.000) rectangle (160.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,22.000) {寄与をOR};
+\end{tikzpicture}%
+}\par\smallskip
+旧資料の16組共有は32ビットに16組を詰めるという意味です。packedでは1ビットずらして隣同士をANDします。two\_lutは同じ向きに詰めても、4組ずつ256要素の表を引きます。式Aでは40本を8本ずつ5回です。
+
+\par\smallskip{\small\bfseries 中心が31の窓。1マスは図に記した連続ビン}\par\nopagebreak
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (37.000,6.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,3.450) {範囲};
+\path[fill=ice,rounded corners=1.1pt] (38.000,0.000) rectangle (67.900,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.950,3.450) {0〜15};
+\path[fill=ice,rounded corners=1.1pt] (68.500,0.000) rectangle (98.400,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (83.450,3.450) {16〜31};
+\path[fill=ice,rounded corners=1.1pt] (99.000,0.000) rectangle (128.900,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (113.950,3.450) {32〜46};
+\path[fill=ice,rounded corners=1.1pt] (129.500,0.000) rectangle (159.400,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (144.450,3.450) {47〜63};
+\path[fill=ink,rounded corners=1.1pt] (0.000,7.500) rectangle (37.000,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,10.950) {ヒット};
+\path[fill=ice,rounded corners=1.1pt] (38.000,7.500) rectangle (67.900,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.950,10.950) {空};
+\path[fill=teal,rounded corners=1.1pt] (68.500,7.500) rectangle (98.400,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (83.450,10.950) {16ビン};
+\path[fill=teal,rounded corners=1.1pt] (99.000,7.500) rectangle (128.900,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (113.950,10.950) {15ビン};
+\path[fill=ice,rounded corners=1.1pt] (129.500,7.500) rectangle (159.400,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (144.450,10.950) {空};
+\path[fill=ink,rounded corners=1.1pt] (0.000,15.000) rectangle (37.000,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,18.450) {axis};
+\path[fill=ice,rounded corners=1.1pt] (38.000,15.000) rectangle (67.900,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.950,18.450) {空};
+\path[fill=teal,rounded corners=1.1pt] (68.500,15.000) rectangle (98.400,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (83.450,18.450) {ORを1回};
+\path[fill=teal,rounded corners=1.1pt] (99.000,15.000) rectangle (128.900,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (113.950,18.450) {ORを1回};
+\path[fill=ice,rounded corners=1.1pt] (129.500,15.000) rectangle (159.400,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (144.450,18.450) {空};
+\path[fill=ink,rounded corners=1.1pt] (0.000,22.500) rectangle (37.000,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,25.950) {two\_lut};
+\path[fill=ice,rounded corners=1.1pt] (38.000,22.500) rectangle (67.900,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.950,25.950) {空};
+\path[fill=teal,rounded corners=1.1pt] (68.500,22.500) rectangle (98.400,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (83.450,25.950) {ORを16回};
+\path[fill=teal,rounded corners=1.1pt] (99.000,22.500) rectangle (128.900,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (113.950,25.950) {ORを15回};
+\path[fill=ice,rounded corners=1.1pt] (129.500,22.500) rectangle (159.400,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (144.450,25.950) {空};
+\end{tikzpicture}%
+}\par\smallskip
+MARQ相当ではT0とFTOFの両端218本を、1ビンあたり7ワードに格納します。前段の表は各ワード4回、計28回引きます。組0〜38はT0、組39〜108はFTOFへORします。RPCは両方式とも時間方向に直接ORします。
+
+Graphを使わず、転送を除いて工程別に測ると、集約と判定はaxisが35.840、two\_lutが33.792 $\mu\mathrm{s}$/TFでした。ところがMarkは31.744と191.488 $\mu\mathrm{s}$/TFです。1件ずつ窓を書いたときの差が、判定で得た短縮を上回ります。これは表引き1回の所要時間の比較ではありません。
+
+\par\smallskip\hrule\smallskip{\footnotesize\color{ink}cuda/device.cu　mark, collect, pairs　｜　gpu/gpu.cu　votePacked　｜　marq\_gpu/compare.cu}\par
+\clearpage
+{\small\bfseries\color{teal}LogicFilter の実装を追う\quad / \quad 図15\qquad CUDA・発火時刻の抽出}\par
+{\Large\bfseries\color{ink}baselineとballot　時刻順に詰める}\par
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ice,rounded corners=1.1pt] (0.000,0.000) rectangle (22.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (11.000,3.500) {初期化};
+\path[fill=ice,rounded corners=1.1pt] (23.000,0.000) rectangle (45.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (34.000,3.500) {行き先};
+\path[fill=ice,rounded corners=1.1pt] (46.000,0.000) rectangle (68.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (57.000,3.500) {窓を登録};
+\path[fill=teal,rounded corners=1.1pt] (69.000,0.000) rectangle (91.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (80.000,3.500) {親を作る};
+\path[fill=teal,rounded corners=1.1pt] (92.000,0.000) rectangle (114.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (103.000,3.500) {式を判定};
+\path[fill=teal,rounded corners=1.1pt] (115.000,0.000) rectangle (137.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (126.000,3.500) {時刻抽出};
+\path[fill=ice,rounded corners=1.1pt] (138.000,0.000) rectangle (160.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (149.000,3.500) {受信};
+\end{tikzpicture}%
+}\par\smallskip
+親の値から最終表を引いても、まだ各ビンの答えがあるだけです。次の仕事は、0から1への変化だけを集め、短い時刻列を作ることです。
+
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (32.000,8.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,4.000) {baseline};
+\path[fill=ice,rounded corners=1.1pt] (33.000,0.000) rectangle (72.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,4.000) {親をビン別に展開};
+\draw[->,color=teal,thick] (72.3,4) -- (76.7,4);
+\path[fill=ice,rounded corners=1.1pt] (77.000,0.000) rectangle (116.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,4.000) {隣と比べ印を付ける};
+\draw[->,color=teal,thick] (116.3,4) -- (120.7,4);
+\path[fill=mint,rounded corners=1.1pt] (121.000,0.000) rectangle (160.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,4.000) {全ビンの累積和};
+\path[fill=ink,rounded corners=1.1pt] (0.000,9.000) rectangle (32.000,17.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,13.000) {ballot};
+\path[fill=ice,rounded corners=1.1pt] (33.000,9.000) rectangle (72.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,13.000) {各ビンで表引き};
+\draw[->,color=teal,thick] (72.3,13) -- (76.7,13);
+\path[fill=ice,rounded corners=1.1pt] (77.000,9.000) rectangle (116.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,13.000) {32回答を1ワードに};
+\draw[->,color=teal,thick] (116.3,13) -- (120.7,13);
+\path[fill=mint,rounded corners=1.1pt] (121.000,9.000) rectangle (160.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,13.000) {ワードで比較};
+\end{tikzpicture}%
+}\par\smallskip
+baselineは1ビンずつ立ち上がりの印を持ち、前に印がいくつあるかを全ビンで求めます。ballotを使う時間軸方式では、各親の同じ時刻にあるビットを一つずつ抜き、最終表の番地を作ります。ballotは一緒に実行する32スレッドの答えを1ビットずつ集める命令です。131,072ビンの判定が4,096ワードになります。
+
+\par\smallskip{\small\bfseries 図02の発火をビット列で取り出す}\par\nopagebreak
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (37.000,6.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,3.450) {ビン};
+\path[fill=mint,rounded corners=1.1pt] (38.000,0.000) rectangle (49.600,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,3.450) {0};
+\path[fill=mint,rounded corners=1.1pt] (50.200,0.000) rectangle (61.800,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,3.450) {1};
+\path[fill=mint,rounded corners=1.1pt] (62.400,0.000) rectangle (74.000,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,3.450) {2};
+\path[fill=mint,rounded corners=1.1pt] (74.600,0.000) rectangle (86.200,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,3.450) {3};
+\path[fill=mint,rounded corners=1.1pt] (86.800,0.000) rectangle (98.400,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,3.450) {4};
+\path[fill=mint,rounded corners=1.1pt] (99.000,0.000) rectangle (110.600,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,3.450) {5};
+\path[fill=mint,rounded corners=1.1pt] (111.200,0.000) rectangle (122.800,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,3.450) {6};
+\path[fill=mint,rounded corners=1.1pt] (123.400,0.000) rectangle (135.000,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,3.450) {7};
+\path[fill=mint,rounded corners=1.1pt] (135.600,0.000) rectangle (147.200,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,3.450) {8};
+\path[fill=mint,rounded corners=1.1pt] (147.800,0.000) rectangle (159.400,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,3.450) {9};
+\path[fill=ink,rounded corners=1.1pt] (0.000,7.500) rectangle (37.000,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,10.950) {今回 F};
+\path[fill=ice,rounded corners=1.1pt] (38.000,7.500) rectangle (49.600,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (50.200,7.500) rectangle (61.800,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,7.500) rectangle (74.000,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (74.600,7.500) rectangle (86.200,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,10.950) {0};
+\path[fill=teal,rounded corners=1.1pt] (86.800,7.500) rectangle (98.400,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,10.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (99.000,7.500) rectangle (110.600,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,10.950) {1};
+\path[fill=ice,rounded corners=1.1pt] (111.200,7.500) rectangle (122.800,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (123.400,7.500) rectangle (135.000,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (135.600,7.500) rectangle (147.200,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,10.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,7.500) rectangle (159.400,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,10.950) {0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,15.000) rectangle (37.000,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,18.450) {直前の F};
+\path[fill=teal,rounded corners=1.1pt] (38.000,15.000) rectangle (49.600,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,18.450) {1};
+\path[fill=ice,rounded corners=1.1pt] (50.200,15.000) rectangle (61.800,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,15.000) rectangle (74.000,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (74.600,15.000) rectangle (86.200,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (86.800,15.000) rectangle (98.400,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,18.450) {0};
+\path[fill=teal,rounded corners=1.1pt] (99.000,15.000) rectangle (110.600,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,18.450) {1};
+\path[fill=teal,rounded corners=1.1pt] (111.200,15.000) rectangle (122.800,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,18.450) {1};
+\path[fill=ice,rounded corners=1.1pt] (123.400,15.000) rectangle (135.000,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (135.600,15.000) rectangle (147.200,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,15.000) rectangle (159.400,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,18.450) {0};
+\path[fill=ink,rounded corners=1.1pt] (0.000,22.500) rectangle (37.000,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,25.950) {今回1かつ直前0};
+\path[fill=ice,rounded corners=1.1pt] (38.000,22.500) rectangle (49.600,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (43.800,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (50.200,22.500) rectangle (61.800,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (56.000,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (62.400,22.500) rectangle (74.000,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (68.200,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (74.600,22.500) rectangle (86.200,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (80.400,25.950) {0};
+\path[fill=teal,rounded corners=1.1pt] (86.800,22.500) rectangle (98.400,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (92.600,25.950) {1};
+\path[fill=ice,rounded corners=1.1pt] (99.000,22.500) rectangle (110.600,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (104.800,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (111.200,22.500) rectangle (122.800,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (117.000,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (123.400,22.500) rectangle (135.000,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (129.200,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (135.600,22.500) rectangle (147.200,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (141.400,25.950) {0};
+\path[fill=ice,rounded corners=1.1pt] (147.800,22.500) rectangle (159.400,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (153.600,25.950) {0};
+\end{tikzpicture}%
+}\par\smallskip
+直前の列の先頭は意図的に1です。HBFの先頭を発火に数えないためです。次のワードでは前のワードの最終ビットを引き継ぎます。境界を越えて1が続いても二重に数えません。
+
+\par\smallskip{\small\bfseries 別の例　各担当の書き込み開始位置を先に決める}\par\nopagebreak
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (37.000,6.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,3.450) {担当順};
+\path[fill=ice,rounded corners=1.1pt] (38.000,0.000) rectangle (67.900,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.950,3.450) {A};
+\path[fill=ice,rounded corners=1.1pt] (68.500,0.000) rectangle (98.400,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (83.450,3.450) {B};
+\path[fill=ice,rounded corners=1.1pt] (99.000,0.000) rectangle (128.900,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (113.950,3.450) {C};
+\path[fill=ice,rounded corners=1.1pt] (129.500,0.000) rectangle (159.400,6.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (144.450,3.450) {D};
+\path[fill=ink,rounded corners=1.1pt] (0.000,7.500) rectangle (37.000,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,10.950) {発火数};
+\path[fill=teal,rounded corners=1.1pt] (38.000,7.500) rectangle (67.900,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (52.950,10.950) {2};
+\path[fill=ice,rounded corners=1.1pt] (68.500,7.500) rectangle (98.400,14.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (83.450,10.950) {0};
+\path[fill=teal,rounded corners=1.1pt] (99.000,7.500) rectangle (128.900,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (113.950,10.950) {1};
+\path[fill=teal,rounded corners=1.1pt] (129.500,7.500) rectangle (159.400,14.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (144.450,10.950) {2};
+\path[fill=ink,rounded corners=1.1pt] (0.000,15.000) rectangle (37.000,21.900);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,18.450) {自分より前の合計};
+\path[fill=ice,rounded corners=1.1pt] (38.000,15.000) rectangle (67.900,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.950,18.450) {0};
+\path[fill=ice,rounded corners=1.1pt] (68.500,15.000) rectangle (98.400,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (83.450,18.450) {2};
+\path[fill=ice,rounded corners=1.1pt] (99.000,15.000) rectangle (128.900,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (113.950,18.450) {2};
+\path[fill=ice,rounded corners=1.1pt] (129.500,15.000) rectangle (159.400,21.900);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (144.450,18.450) {3};
+\path[fill=ink,rounded corners=1.1pt] (0.000,22.500) rectangle (37.000,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (18.500,25.950) {時刻列の添字};
+\path[fill=teal,rounded corners=1.1pt] (38.000,22.500) rectangle (67.900,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (52.950,25.950) {0と1};
+\path[fill=ice,rounded corners=1.1pt] (68.500,22.500) rectangle (98.400,29.400);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (83.450,25.950) {なし};
+\path[fill=teal,rounded corners=1.1pt] (99.000,22.500) rectangle (128.900,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (113.950,25.950) {2};
+\path[fill=teal,rounded corners=1.1pt] (129.500,22.500) rectangle (159.400,29.400);
+\node[text=white,font={\sffamily \footnotesize},inner sep=0pt] at (144.450,25.950) {3と4};
+\end{tikzpicture}%
+}\par\smallskip
+1スレッドの担当は連続する4ワード、つまり128ビンです。自分より前の件数だけを合計すると、例のCは添字2から書けます。各担当が早い時刻から書けば、どの担当が先に終了しても時刻順です。MARQ相当では4 HBFの列を最後に順につなぎます。
+
+\par\smallskip\hrule\smallskip{\footnotesize\color{ink}cuda/device.cu　scanGPU　｜　perf\_lut/gpu/gpu.cu　voteWords, compactWords}\par
+\clearpage
+{\small\bfseries\color{teal}LogicFilter の実装を追う\quad / \quad 図16\qquad CUDA・起動と転送}\par
+{\Large\bfseries\color{ink}packetとGraph　何をまとめるか}\par
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=teal,rounded corners=1.1pt] (0.000,0.000) rectangle (22.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (11.000,3.500) {初期化};
+\path[fill=ice,rounded corners=1.1pt] (23.000,0.000) rectangle (45.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (34.000,3.500) {行き先};
+\path[fill=ice,rounded corners=1.1pt] (46.000,0.000) rectangle (68.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (57.000,3.500) {窓を登録};
+\path[fill=ice,rounded corners=1.1pt] (69.000,0.000) rectangle (91.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (80.000,3.500) {親を作る};
+\path[fill=ice,rounded corners=1.1pt] (92.000,0.000) rectangle (114.000,7.000);
+\node[text=ink,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (103.000,3.500) {式を判定};
+\path[fill=teal,rounded corners=1.1pt] (115.000,0.000) rectangle (137.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (126.000,3.500) {時刻抽出};
+\path[fill=teal,rounded corners=1.1pt] (138.000,0.000) rectangle (160.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (149.000,3.500) {受信};
+\end{tikzpicture}%
+}\par\smallskip
+計算を終えたGPUから、CPUへ時刻列を戻します。時刻がいくつあるかは計算が終わるまで分かりません。ここで何回待つかが変わります。
+
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (32.000,8.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,4.000) {ballot};
+\path[fill=ice,rounded corners=1.1pt] (33.000,0.000) rectangle (72.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,4.000) {件数を受信};
+\draw[->,color=teal,thick] (72.3,4) -- (76.7,4);
+\path[fill=ice,rounded corners=1.1pt] (77.000,0.000) rectangle (116.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,4.000) {待って長さを決定};
+\draw[->,color=teal,thick] (116.3,4) -- (120.7,4);
+\path[fill=mint,rounded corners=1.1pt] (121.000,0.000) rectangle (160.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,4.000) {時刻列を受信};
+\path[fill=ink,rounded corners=1.1pt] (0.000,9.000) rectangle (32.000,17.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,13.000) {packet};
+\path[fill=ice,rounded corners=1.1pt] (33.000,9.000) rectangle (72.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,13.000) {件数と先頭15件分};
+\draw[->,color=teal,thick] (72.3,13) -- (76.7,13);
+\path[fill=ice,rounded corners=1.1pt] (77.000,9.000) rectangle (116.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,13.000) {64 Bを受信};
+\draw[->,color=teal,thick] (116.3,13) -- (120.7,13);
+\path[fill=mint,rounded corners=1.1pt] (121.000,9.000) rectangle (160.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,13.000) {不足時のみ追加};
+\path[fill=ink,rounded corners=1.1pt] (0.000,18.000) rectangle (32.000,26.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,22.000) {MARQの例};
+\path[fill=ice,rounded corners=1.1pt] (33.000,18.000) rectangle (72.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,22.000) {件数と8191件分};
+\draw[->,color=teal,thick] (72.3,22) -- (76.7,22);
+\path[fill=ice,rounded corners=1.1pt] (77.000,18.000) rectangle (116.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,22.000) {32 KiBを受信};
+\draw[->,color=teal,thick] (116.3,22) -- (120.7,22);
+\path[fill=mint,rounded corners=1.1pt] (121.000,18.000) rectangle (160.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,22.000) {不足時のみ追加};
+\end{tikzpicture}%
+}\par\smallskip
+件数も時刻も1個4バイトです。図02なら、件数1と時刻4を合わせて8バイトです。packetは64バイトを受け取り、使うのは先頭の8バイトだけです。多めに送る代わりに待ちを1回にします。16件以上なら続きも受け取ります。
+
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (32.000,8.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,4.000) {通常起動};
+\path[fill=ice,rounded corners=1.1pt] (33.000,0.000) rectangle (72.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,4.000) {初期化を指示};
+\draw[->,color=teal,thick] (72.3,4) -- (76.7,4);
+\path[fill=ice,rounded corners=1.1pt] (77.000,0.000) rectangle (116.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,4.000) {各計算を順に指示};
+\draw[->,color=teal,thick] (116.3,4) -- (120.7,4);
+\path[fill=mint,rounded corners=1.1pt] (121.000,0.000) rectangle (160.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,4.000) {結果を受信};
+\path[fill=ink,rounded corners=1.1pt] (0.000,9.000) rectangle (32.000,17.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,13.000) {Graph準備};
+\path[fill=ice,rounded corners=1.1pt] (33.000,9.000) rectangle (72.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,13.000) {一連の指示を記録};
+\draw[->,color=teal,thick] (72.3,13) -- (76.7,13);
+\path[fill=ice,rounded corners=1.1pt] (77.000,9.000) rectangle (116.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,13.000) {実行用に準備};
+\draw[->,color=teal,thick] (116.3,13) -- (120.7,13);
+\path[fill=mint,rounded corners=1.1pt] (121.000,9.000) rectangle (160.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,13.000) {計測の外};
+\path[fill=ink,rounded corners=1.1pt] (0.000,18.000) rectangle (32.000,26.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,22.000) {Graph使用時};
+\path[fill=ice,rounded corners=1.1pt] (33.000,18.000) rectangle (72.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,22.000) {新しい入力を転送};
+\draw[->,color=teal,thick] (72.3,22) -- (76.7,22);
+\path[fill=ice,rounded corners=1.1pt] (77.000,18.000) rectangle (116.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,22.000) {登録した手順を再生};
+\draw[->,color=teal,thick] (116.3,22) -- (120.7,22);
+\path[fill=mint,rounded corners=1.1pt] (121.000,18.000) rectangle (160.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,22.000) {結果を受信};
+\end{tikzpicture}%
+}\par\smallskip
+CUDA Graphが再利用するのは計算の手順です。ヒットも判定結果も毎回新しくなります。今回のGraphに含めたのは初期化から時刻抽出までで、入力と結果の転送はその外です。
+
+40チャンネルでの呼び名　　時間軸方式のpacketにGraphを付けるとgraphです。前段にも表を使うtwo\_lutに付けるとtwo\_lut\_graphです。各16ヒット、1発火での転送込み時間は18.795と18.865 $\mu\mathrm{s}$/HBFです。
+
+MARQ相当では4,763〜4,956発火です。初回32 KiBなら全例で1回です。Graphを使った転送込み時間は時間軸が167.04、2段LUTが328.59 $\mu\mathrm{s}$/TFでした。受信の工夫をそろえても、図14の窓の更新の差が残ります。
+
+\par\smallskip\hrule\smallskip{\footnotesize\color{ink}perf\_lut/gpu/gpu.cu　receive, runGPU　｜　marq\_gpu/compare.cu　execute, receive}\par
+\clearpage
+{\small\bfseries\color{teal}LogicFilter の実装を追う\quad / \quad 図17\qquad 引き比べる}\par
+{\Large\bfseries\color{ink}コードに戻るときの早見図}\par
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=teal,rounded corners=1.1pt] (0.000,0.000) rectangle (22.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (11.000,3.500) {初期化};
+\path[fill=teal,rounded corners=1.1pt] (23.000,0.000) rectangle (45.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (34.000,3.500) {行き先};
+\path[fill=teal,rounded corners=1.1pt] (46.000,0.000) rectangle (68.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (57.000,3.500) {窓を登録};
+\path[fill=teal,rounded corners=1.1pt] (69.000,0.000) rectangle (91.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (80.000,3.500) {親を作る};
+\path[fill=teal,rounded corners=1.1pt] (92.000,0.000) rectangle (114.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (103.000,3.500) {式を判定};
+\path[fill=teal,rounded corners=1.1pt] (115.000,0.000) rectangle (137.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (126.000,3.500) {時刻抽出};
+\path[fill=teal,rounded corners=1.1pt] (138.000,0.000) rectangle (160.000,7.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (149.000,3.500) {受信};
+\end{tikzpicture}%
+}\par\smallskip
+横に同じ仕事を並べました。『いつ親を作るか』『何を1ワードにするか』『最後に表を使うか』の三つに注目すると、似た名前でも区別できます。
+
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (32.000,8.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,4.000) {CPU 40本};
+\path[fill=ice,rounded corners=1.1pt] (33.000,0.000) rectangle (72.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,4.000) {登録する単位};
+\draw[->,color=teal,thick] (72.3,4) -- (76.7,4);
+\path[fill=ice,rounded corners=1.1pt] (77.000,0.000) rectangle (116.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,4.000) {親を作る時点};
+\draw[->,color=teal,thick] (116.3,4) -- (120.7,4);
+\path[fill=mint,rounded corners=1.1pt] (121.000,0.000) rectangle (160.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,4.000) {最終判定};
+\path[fill=ink,rounded corners=1.1pt] (0.000,9.000) rectangle (32.000,17.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,13.000) {Direct16};
+\path[fill=ice,rounded corners=1.1pt] (33.000,9.000) rectangle (72.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,13.000) {各ビンの各入力};
+\draw[->,color=teal,thick] (72.3,13) -- (76.7,13);
+\path[fill=ice,rounded corners=1.1pt] (77.000,9.000) rectangle (116.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,13.000) {登録後に前段LUT};
+\draw[->,color=teal,thick] (116.3,13) -- (120.7,13);
+\path[fill=mint,rounded corners=1.1pt] (121.000,9.000) rectangle (160.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,13.000) {LUT};
+\path[fill=ink,rounded corners=1.1pt] (0.000,18.000) rectangle (32.000,26.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,22.000) {ByteSkip};
+\path[fill=ice,rounded corners=1.1pt] (33.000,18.000) rectangle (72.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,22.000) {各ビンの1バイト};
+\draw[->,color=teal,thick] (72.3,22) -- (76.7,22);
+\path[fill=ice,rounded corners=1.1pt] (77.000,18.000) rectangle (116.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,22.000) {登録中に前段LUT};
+\draw[->,color=teal,thick] (116.3,22) -- (120.7,22);
+\path[fill=mint,rounded corners=1.1pt] (121.000,18.000) rectangle (160.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,22.000) {LUT};
+\path[fill=ink,rounded corners=1.1pt] (0.000,27.000) rectangle (32.000,35.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,31.000) {C\_onepass};
+\path[fill=ice,rounded corners=1.1pt] (33.000,27.000) rectangle (72.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,31.000) {64ビンのマスク};
+\draw[->,color=teal,thick] (72.3,31) -- (76.7,31);
+\path[fill=ice,rounded corners=1.1pt] (77.000,27.000) rectangle (116.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,31.000) {登録後にAND};
+\draw[->,color=teal,thick] (116.3,31) -- (120.7,31);
+\path[fill=mint,rounded corners=1.1pt] (121.000,27.000) rectangle (160.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,31.000) {ビット演算};
+\path[fill=ink,rounded corners=1.1pt] (0.000,36.000) rectangle (32.000,44.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,40.000) {WordLUT};
+\path[fill=ice,rounded corners=1.1pt] (33.000,36.000) rectangle (72.000,44.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,40.000) {64ビンのマスク};
+\draw[->,color=teal,thick] (72.3,40) -- (76.7,40);
+\path[fill=ice,rounded corners=1.1pt] (77.000,36.000) rectangle (116.000,44.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,40.000) {登録中にAND};
+\draw[->,color=teal,thick] (116.3,40) -- (120.7,40);
+\path[fill=mint,rounded corners=1.1pt] (121.000,36.000) rectangle (160.000,44.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,40.000) {LUT};
+\path[fill=ink,rounded corners=1.1pt] (0.000,45.000) rectangle (32.000,53.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,49.000) {RowLUT};
+\path[fill=ice,rounded corners=1.1pt] (33.000,45.000) rectangle (72.000,53.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,49.000) {64ビンのマスク};
+\draw[->,color=teal,thick] (72.3,49) -- (76.7,49);
+\path[fill=ice,rounded corners=1.1pt] (77.000,45.000) rectangle (116.000,53.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,49.000) {登録後にAND};
+\draw[->,color=teal,thick] (116.3,49) -- (120.7,49);
+\path[fill=mint,rounded corners=1.1pt] (121.000,45.000) rectangle (160.000,53.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,49.000) {LUT};
+\end{tikzpicture}%
+}\par\smallskip
+最初は図02のビン4だけを追ってください。Direct16は入力を全部積んだあと、空の組も含めて表を引きます。ByteSkipはch3が来た時点で、親の番地が3になります。WordLUTは同じタイミングで、重なった時刻を横方向に拾って3にします。
+
+\par\smallskip\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=-1mm]
+\path[fill=ink,rounded corners=1.1pt] (0.000,0.000) rectangle (32.000,8.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,4.000) {MARQ CPU};
+\path[fill=ice,rounded corners=1.1pt] (33.000,0.000) rectangle (72.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,4.000) {WordLut};
+\draw[->,color=teal,thick] (72.3,4) -- (76.7,4);
+\path[fill=ice,rounded corners=1.1pt] (77.000,0.000) rectangle (116.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,4.000) {親を作った後};
+\draw[->,color=teal,thick] (116.3,4) -- (120.7,4);
+\path[fill=mint,rounded corners=1.1pt] (121.000,0.000) rectangle (160.000,8.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,4.000) {表か固定式か};
+\path[fill=ink,rounded corners=1.1pt] (0.000,9.000) rectangle (32.000,17.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,13.000) {CUDA};
+\path[fill=ice,rounded corners=1.1pt] (33.000,9.000) rectangle (72.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,13.000) {axis と two\_lut};
+\draw[->,color=teal,thick] (72.3,13) -- (76.7,13);
+\path[fill=ice,rounded corners=1.1pt] (77.000,9.000) rectangle (116.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,13.000) {窓を登録する時点};
+\draw[->,color=teal,thick] (116.3,13) -- (120.7,13);
+\path[fill=mint,rounded corners=1.1pt] (121.000,9.000) rectangle (160.000,17.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,13.000) {横か縦か};
+\path[fill=ink,rounded corners=1.1pt] (0.000,18.000) rectangle (32.000,26.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,22.000) {GPUの出口};
+\path[fill=ice,rounded corners=1.1pt] (33.000,18.000) rectangle (72.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,22.000) {ballot と packet};
+\draw[->,color=teal,thick] (72.3,22) -- (76.7,22);
+\path[fill=ice,rounded corners=1.1pt] (77.000,18.000) rectangle (116.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,22.000) {時刻を返すとき};
+\draw[->,color=teal,thick] (116.3,22) -- (120.7,22);
+\path[fill=mint,rounded corners=1.1pt] (121.000,18.000) rectangle (160.000,26.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,22.000) {集約と受信};
+\path[fill=ink,rounded corners=1.1pt] (0.000,27.000) rectangle (32.000,35.000);
+\node[text=white,font={\sffamily \footnotesize\bfseries},inner sep=0pt] at (16.000,31.000) {起動};
+\path[fill=ice,rounded corners=1.1pt] (33.000,27.000) rectangle (72.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (52.500,31.000) {Graph};
+\draw[->,color=teal,thick] (72.3,31) -- (76.7,31);
+\path[fill=ice,rounded corners=1.1pt] (77.000,27.000) rectangle (116.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (96.500,31.000) {次の入力が来たら};
+\draw[->,color=teal,thick] (116.3,31) -- (120.7,31);
+\path[fill=mint,rounded corners=1.1pt] (121.000,27.000) rectangle (160.000,35.000);
+\node[text=ink,font={\sffamily \footnotesize},inner sep=0pt] at (140.500,31.000) {指示の再利用};
+\end{tikzpicture}%
+}\par\smallskip
+同じ最終LUTを残す場合でも、その前に行うANDやORは横方向に並列化できます。さらに、窓を登録するときにも同じ並べ方が効きます。ここがC方式の考え方をLUT方式にも持ち込める場所です。
+
+数字の読み方　　式Aは101入力、MARQ相当は50入力を各3回処理した中央値です。CPUはApple M1 Proの1スレッド、CUDAはRyzen 7 5800XとRTX 3070 Tiです。模擬入力であり、機種、処理単位、計時範囲の違う表どうしで倍率は求めていません。
+
+\par\smallskip\hrule\smallskip{\footnotesize\color{ink}計測記録　｜　logicfilter-metal 306991b 内の perf\_lut 以下。前冊の比較表と同じデータ}\par
+\end{document}
