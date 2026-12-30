@@ -25,7 +25,7 @@ int main() {
         return mask;
     };
     auto show = [](const char* name, const auto& mask) {
-        std::printf("%-11s", name);
+        std::printf("%-15s", name);
         for (unsigned t = 0; t < 10; ++t) {
             unsigned m = mask[t];
             unsigned expected = (3 <= t && t <= 5) + 2 * (4 <= t && t <= 6);
@@ -34,8 +34,10 @@ int main() {
         }
         std::puts("");
     };
-    std::puts("bin         0 1 2 3 4 5 6 7 8 9");
-    show("Direct16",  test->direct.trigger.GetTimeRegion());
+    std::printf("%-15s 0 1 2 3 4 5 6 7 8 9\n", "bin");
+    show("Direct16",       test->direct.trigger.GetTimeRegion());
+    show("D16_index",      test->indexed.trigger.GetTimeRegion());
+    show("Sparse16_index", test->sparse.trigger.GetTimeRegion());
     show("ByteSkip",  test->skip.mask);
     std::array<unsigned, 10> view{};
     for (unsigned t = 0; t < view.size(); ++t) view[t] = timeMask(t);

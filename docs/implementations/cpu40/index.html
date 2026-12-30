@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LogicFilter の CPU 5方式を読む | 40チャンネル・式A</title><style>
+<title>LogicFilter の CPU 7方式を読む | 40チャンネル・式A</title><style>
 *{box-sizing:border-box}html{scroll-padding-top:4.7rem}body{margin:0;background:#fafaf7;color:#182e3b;font:16px/1.8 system-ui,sans-serif}
 main,nav{width:min(94%,960px);margin:auto}header{position:sticky;top:0;background:#123849;z-index:1}nav{display:flex;white-space:nowrap;overflow:auto;gap:1.3rem;padding:12px 0}
 nav a{color:white;text-decoration:none}nav a:hover{text-decoration:underline}a{color:#006960;text-underline-offset:3px}
@@ -14,12 +14,14 @@ pre{padding:14px;margin:0}pre span:before,pre i{content:attr(data-n);display:inl
 pre span:hover{background:#e7f5ed}code{background:#e5eeec;padding:2px 4px;border-radius:4px}aside{padding:14px 18px;border-left:4px solid #d19b3b;background:#fff6de}
 @media print{header{display:none}pre{white-space:pre-wrap}figure{break-inside:avoid}}
 </style>
-<header><nav><a href="#top">一覧</a><a href="#Direct16">Direct16</a><a href="#ByteSkip">ByteSkip</a><a href="#C_onepass">C_onepass</a><a href="#WordLUT">WordLUT</a><a href="#RowLUT">RowLUT</a><a href="#共通処理">共通処理</a><a href="#実行">実行</a></nav></header>
+<header><nav><a href="#top">一覧</a><a href="#Direct16">Direct16</a><a href="#D16_index">D16_index</a><a href="#Sparse16_index">Sparse16_index</a><a href="#ByteSkip">ByteSkip</a><a href="#C_onepass">C_onepass</a><a href="#WordLUT">WordLUT</a><a href="#RowLUT">RowLUT</a><a href="#共通処理">共通処理</a><a href="#実行">実行</a></nav></header>
 <main id="top"><small>LOGICFILTER　 /　 CPU　 /　 40 ch　 /　 式A</small>
-<h1>同じ4ヒットを、5通りのコードで追う</h1>
-<p>まず、ビン4でチャンネル0〜3がすべてヒットしている場面を追う。5方式とも組0と組1が成立し、親マスクは <code>0011₂ = 3</code> になる。方式名を選ぶと、その値を作るC++の行に進める。各抜粋のファイル名から全文を開ける。</p>
+<h1>同じ4ヒットを、7通りのコードで追う</h1>
+<p>まず、ビン4でチャンネル0〜3がすべてヒットしている場面を追う。7方式とも組0と組1が成立し、親マスクは <code>0011₂ = 3</code> になる。方式名を選ぶと、その値を作るC++の行に進める。各抜粋のファイル名から全文を開ける。</p>
 <div class="wrap"><table><thead><tr><th>方式</th><th>入力のビット方向</th><th>SubTimeRegion → TimeRegion</th><th>最終式</th><th>mode</th></tr></thead><tbody>
-<tr><td><a href="#Direct16">Direct16</a></td><td>信号</td><td>登録後、16ビットLUTの結果をOR</td><td>LUT</td><td>0</td></tr>
+<tr><td><a href="#Direct16">Direct16</a></td><td>信号</td><td>登録後、全ビンで16ビットLUTの結果をOR</td><td>LUT</td><td>0</td></tr>
+<tr><td><a href="#D16_index">D16_index</a></td><td>信号</td><td>索引で登録後、全ビンで16ビットLUTの結果をOR</td><td>LUT</td><td>1</td></tr>
+<tr><td><a href="#Sparse16_index">Sparse16_index</a></td><td>信号</td><td>入力窓のビンだけで16ビットLUTの結果をOR</td><td>LUT</td><td>2</td></tr>
 <tr><td><a href="#ByteSkip">ByteSkip</a></td><td>信号</td><td>登録中、8ビットLUTの結果をOR</td><td>LUT</td><td>7</td></tr>
 <tr><td><a href="#C_onepass">C_onepass</a></td><td>時間</td><td>登録後、64ビンずつANDとOR</td><td>ビット演算</td><td>4</td></tr>
 <tr><td><a href="#WordLUT">WordLUT</a></td><td>時間 → 信号</td><td>登録中、相手とのANDを親にOR</td><td>LUT</td><td>6</td></tr>
@@ -38,7 +40,7 @@ G1 = ch2 &amp; ch3   0 0 0 0 1 1 1 0 0 0
 親マスク m(t)    0 0 0 1 3 3 2 0 0 0
 式A              0 0 0 0 1 1 0 0 0 0
 立ち上がり       0 0 0 0 1 0 0 0 0 0</pre></figure>
-<p>測定コードの入口は <a href="source/perf_lut/cpu/main.cpp">main.cpp</a> の <code>Test::run</code>。Direct16以外の4方式は次の <code>decode</code> で生の時刻 4, 5, 3, 7 を補正し、両端を含む窓を各方式に渡す。</p>
+<p>測定コードの入口は <a href="source/perf_lut/cpu/main.cpp">main.cpp</a> の <code>Test::run</code>。最初の3方式は <code>Trigger::Mark</code> で入力を処理する。ByteSkip, C_onepass, WordLUT, RowLUT は次の <code>decode</code> で生の時刻 4, 5, 3, 7 を補正し、両端を含む窓を各方式に渡す。</p>
 <figure><figcaption><a href="source/perf_lut/cpu/main.cpp">main.cpp</a>　14–22 行</figcaption><pre><span data-n="14">template&lt;class F&gt; void decode(const Data&amp; data,F deposit) {</span>
 <span data-n="15">    for (auto raw:data) {</span>
 <span data-n="16">        TDC64H_V3::tdc64 d;</span>
@@ -112,7 +114,140 @@ G1 = ch2 &amp; ch3   0 0 0 0 1 1 1 0 0 0
 <span data-n="765">}</span>
 </pre></figure>
 </section>
-<section id="ByteSkip"><small>02　信号方向　 /　 mode 7</small><h2>ByteSkip　1件書くたびに親を更新する</h2>
+<section id="D16_index"><small>02　信号方向　 /　 mode 1</small><h2>D16_index　入力から書き込み先を引く</h2>
+<p>Direct16の外側にあったチャンネルのループを、索引を作る初期設定に移す。4ヒットの例では、Markで調べる入力は40 × 4件から4件になる。各ヒットの窓に書き込む回数は変わらず、4件 × 5ビンで20回である。</p>
+<h3>同じDirect16に索引を付ける</h3>
+<figure><figcaption><a href="source/perf_lut/cpu/main.cpp">main.cpp</a>　48–49 / 57–58 / 71 行</figcaption><pre><span data-n="48">Trial ref{Mode::Legacy,sizes,false}, direct{Mode::Direct16,sizes,false},</span>
+<span data-n="49">      indexed{Mode::Direct16,sizes,false}, sparse{Mode::Sparse16,sizes,false};</span>
+<i>…</i>
+<span data-n="57">indexed.trigger.EnableIndexedMark();</span>
+<span data-n="58">sparse.trigger.EnableIndexedMark();</span>
+<i>…</i>
+<span data-n="71">auto&amp; d=mode==0?direct:mode==1?indexed:sparse;</span>
+</pre></figure>
+<p><code>direct</code> と <code>indexed</code> はどちらも <code>Mode::Direct16</code>。後者と次節の <code>sparse</code> には <code>EnableIndexedMark()</code> を呼ぶ。ここでFEMごとにチャンネル番号を添字にした配列を用意し、書き込み先のビットと領域、窓の左右幅、時刻補正量を登録する。</p>
+<figure><figcaption><a href="source/nestdaq-user-impl/LogicFilter/Trigger.cxx">Trigger.cxx</a>　391–406 行</figcaption><pre><span data-n="391">void Trigger::EnableIndexedMark(bool pairTicks)</span>
+<span data-n="392">{</span>
+<span data-n="393">    fPairTicks = pairTicks;</span>
+<span data-n="394">    MarkIndex&lt;Destination&gt; index;</span>
+<span data-n="395">    for (const auto&amp; [fem, channels] : fEntryCh) {</span>
+<span data-n="396">        auto&amp; row = index.rows[fem];</span>
+<span data-n="397">        for (size_t i=0; i&lt;channels.size(); ++i) {</span>
+<span data-n="398">            unsigned ch=channels[i];</span>
+<span data-n="399">            if (ch&gt;=row.size()) continue; // unreachable in all supported formats</span>
+<span data-n="400">            row[ch].push_back({fEntryChBit.at(fem).at(i), fEntryChiSubTimeRegion.at(fem).at(i),</span>
+<span data-n="401">                               fEntryChLeftWidth.at(fem).at(i), fEntryChRightWidth.at(fem).at(i),</span>
+<span data-n="402">                               fEntryChDelay.at(fem).at(i)});</span>
+<span data-n="403">        }</span>
+<span data-n="404">    }</span>
+<span data-n="405">    fMarkIndex=std::move(index);</span>
+<span data-n="406">}</span>
+</pre></figure>
+<h3>1件の入力をどこに書くか</h3>
+<p><code>Trigger::Mark</code> は索引があると <code>MarkIndexed</code> に進む。そこで呼ぶ <code>visit</code> の21行目が入力のループである。FEMの行を一度選び、入力を復号して <code>row[ch]</code> に登録された宛先だけを回る。</p>
+<figure><figcaption><a href="source/nestdaq-user-impl/LogicFilter/MarkIndex.h">MarkIndex.h</a>　15–26 行</figcaption><pre><span data-n="15">template&lt;class Decode, class Apply&gt;</span>
+<span data-n="16">void visit(uint32_t fem, const uint64_t* words, std::size_t count,</span>
+<span data-n="17">           Decode decode, Apply apply) const {</span>
+<span data-n="18">    auto it = rows.find(fem);</span>
+<span data-n="19">    if (it == rows.end()) return;</span>
+<span data-n="20">    const auto&amp; row = it-&gt;second;</span>
+<span data-n="21">    for (std::size_t i = 0; i &lt; count; ++i) {</span>
+<span data-n="22">        unsigned ch, tick;</span>
+<span data-n="23">        if (!decode(words[i], ch, tick) || ch &gt;= row.size()) continue;</span>
+<span data-n="24">        for (const auto&amp; dest : row[ch]) apply(dest, tick);</span>
+<span data-n="25">    }</span>
+<span data-n="26">}</span>
+</pre></figure>
+<p>例えばch1の入力時刻5に対しては、補正量0、左右幅2の宛先を得る。<code>apply</code> がビン3〜7のch1のビットを下ろす。ここでは <code>fMode</code> がDirect16なので、433行目の足跡は記録しない。</p>
+<figure><figcaption><a href="source/nestdaq-user-impl/LogicFilter/Trigger.cxx">Trigger.cxx</a>　410–418 / 432–437 行</figcaption><pre><span data-n="410">auto apply=[&amp;](const Destination&amp; d, uint32_t tick) {</span>
+<span data-n="411">    uint32_t hit=tick+d.delay;</span>
+<span data-n="412">    // Preserve the existing format-specific end-of-HBF test.</span>
+<span data-n="413">    auto margin=type==SubTimeFrame::TDC64H_V3 ? d.right : d.left;</span>
+<span data-n="414">    if (hit&gt;=fTimeRegionSize-margin || hit&gt;=fTimeRegionSize) return;</span>
+<span data-n="415">    uint32_t first=hit-std::min(hit,d.left);</span>
+<span data-n="416">    uint32_t last=hit+std::min(d.right,fTimeRegionSize-1-hit);</span>
+<span data-n="417">    bool sub=d.region!=UINT32_MAX;</span>
+<span data-n="418">    auto* dst=sub ? fSubTimeRegions[d.region].get() : fTimeRegion;</span>
+<i>…</i>
+<span data-n="432">    for (uint32_t t=first; t&lt;=last; ++t) {</span>
+<span data-n="433">        if (fMode==subtr::Mode::Sparse16) fTouched[t/64] |= uint64_t{1}&lt;&lt;(t%64);</span>
+<span data-n="434">        if (sub) dst[t] &amp;= ~d.bit;</span>
+<span data-n="435">        else dst[t] |= d.bit;</span>
+<span data-n="436">    }</span>
+<span data-n="437">};</span>
+</pre></figure>
+<aside>Markの後はDirect16と同じ経路に戻る。全131,072ビンの前段LUTを引き、親マスクを作ってから最終判定を行う。次のHBFの初期化も全域が対象になる。</aside>
+</section>
+<section id="Sparse16_index"><small>03　信号方向　 /　 mode 2</small><h2>Sparse16_index　入力窓の足跡をScanとResetで使う</h2>
+<p>索引を使ったMarkは前節と共通で、今回は433行目も実行する。<code>fTouched</code> の1ビットは1ビンに対応する。ch0でビン1〜5、ch1でビン3〜7に印を付けると、重複するビン3〜5も1回だけ数えるので、印はビン1〜7に残る。4件の登録後に印が付くのはビン1〜8である。</p>
+<figure><figcaption><a href="source/nestdaq-user-impl/LogicFilter/Trigger.cxx">Trigger.cxx</a>　433 / 79–87 行</figcaption><pre><span data-n="433">if (fMode==subtr::Mode::Sparse16) fTouched[t/64] |= uint64_t{1}&lt;&lt;(t%64);</span>
+<i>…</i>
+<span data-n="79">template&lt;class F&gt; void ForTouched(F fn) const {</span>
+<span data-n="80">    for (size_t i=0; i&lt;fTouched.size(); ++i) {</span>
+<span data-n="81">        uint64_t bits=fTouched[i];</span>
+<span data-n="82">        while (bits) {</span>
+<span data-n="83">            fn(uint32_t(64*i+__builtin_ctzll(bits)));</span>
+<span data-n="84">            bits &amp;= bits-1;</span>
+<span data-n="85">        }</span>
+<span data-n="86">    }</span>
+<span data-n="87">}</span>
+</pre></figure>
+<p><code>ForTouched</code> は足跡の2,048語を順に読み、各語の立っているビットを下位から取り出す。全ビンの足跡を調べても、実際に <code>SubTimeRegion</code> を読むのは印のある8ビンだけで済む。</p>
+<h3>親を求めたその場で立ち上がりを調べる</h3>
+<p><code>Scan()</code> は <code>DirectPass&lt;true,true,true&gt;()</code> に進む。702行目で足跡ごとに <code>visit</code> を呼び、688行目の <code>lookup(t)</code> が40チャンネル分の3表を引く。ビン1では片側しかヒットせず、親マスクが0なのでそこで戻る。ビン4では親マスク3を書き込み、続けて最終LUTを引く。</p>
+<figure><figcaption><a href="source/nestdaq-user-impl/LogicFilter/Trigger.cxx">Trigger.cxx</a>　737–741 / 687–697 / 702–703 / 709–713 行</figcaption><pre><span data-n="737">if (fMode==subtr::Mode::Skip16 || fMode==subtr::Mode::Sparse16) {</span>
+<span data-n="738">    fHits.clear();</span>
+<span data-n="739">    if (fMode==subtr::Mode::Skip16) DirectPass&lt;true,true,false&gt;();</span>
+<span data-n="740">    else DirectPass&lt;true,true,true&gt;();</span>
+<span data-n="741">    return &amp;fHits;</span>
+<i>…</i>
+<span data-n="687">auto visit=[&amp;](uint32_t t) {</span>
+<span data-n="688">    uint32_t mask=lookup(t);</span>
+<span data-n="689">    if constexpr (ScanEdges) {</span>
+<span data-n="690">        if (!mask &amp;&amp; !hasDirect) return;</span>
+<span data-n="691">        if (mask) fTimeRegion[t] |= mask;</span>
+<span data-n="692">        // Even touched ticks often have no completed AND. Treat a</span>
+<span data-n="693">        // run of zeros as one transition, including negated formulas.</span>
+<span data-n="694">        if (!fTimeRegion[t]) return;</span>
+<span data-n="695">        if (next&lt;t) edge(next,blank);</span>
+<span data-n="696">        next=t+1;</span>
+<span data-n="697">        edge(t,fTMap.LookUp(fTimeRegion[t]));</span>
+<i>…</i>
+<span data-n="702">if constexpr (Sparse) ForTouched(visit);</span>
+<span data-n="703">else for (uint32_t t=0;t&lt;fTimeRegionSize;++t) visit(t);</span>
+<i>…</i>
+<span data-n="709">walk([&amp;](uint32_t t) {</span>
+<span data-n="710">    const auto x=a[t], y=b[t];</span>
+<span data-n="711">    if constexpr (Skip) if ((x &amp; y)==UINT32_MAX) return 0u;</span>
+<span data-n="712">    return lo[x&amp;65535] | lo[65536+(x&gt;&gt;16)] | tail[y&amp;65535];</span>
+<span data-n="713">});</span>
+</pre></figure>
+<p>この構成では各チャンネルが組に属するので <code>hasDirect</code> は偽になる。親が0の区間は先頭で一度だけ <code>blank</code> を使う。親マスク生成と立ち上がり検出を一つの走査で行うため、最後に全ビンを読み直す処理も省ける。</p>
+<h3>次のHBFの前に、前回書いたビンを戻す</h3>
+<figure><figcaption><a href="source/nestdaq-user-impl/LogicFilter/Trigger.cxx">Trigger.cxx</a>　221–231 行</figcaption><pre><span data-n="221">if (fMode==subtr::Mode::Sparse16) {</span>
+<span data-n="222">    ForTouched([&amp;](uint32_t t) {</span>
+<span data-n="223">        fTimeRegion[t]=0;</span>
+<span data-n="224">        for (size_t i=0; i&lt;fPlans.size(); ++i)</span>
+<span data-n="225">            fSubTimeRegions[i][t]=fPlans[i].initial;</span>
+<span data-n="226">    });</span>
+<span data-n="227">    std::fill(fTouched.begin(),fTouched.end(),0);</span>
+<span data-n="228">} else {</span>
+<span data-n="229">    CleanUpTimeRegion();</span>
+<span data-n="230">    CleanUpSubTimeRegion(counts);</span>
+<span data-n="231">}</span>
+</pre></figure>
+<p>同じ足跡を使い、ビン1〜8の親マスクを0、組の入力を初期値に戻す。最後に足跡の配列全体を0にする。入力窓が広く分布して印が増えると、読み飛ばせる範囲は小さくなる。</p>
+<h3 id="footprints">同じ4ヒットで、どこに足跡が残るか</h3>
+<figure><figcaption>先頭10ビンの比較。1 はScanで値を読むビン、点は読み飛ばすビンを表す。</figcaption><pre>bin                     0 1 2 3 4 5 6 7 8 9
+Direct16       input    1 1 1 1 1 1 1 1 1 1
+D16_index      input    1 1 1 1 1 1 1 1 1 1
+Sparse16_index input    . 1 1 1 1 1 1 1 1 .
+ByteSkip       parent   . . . 1 1 1 1 . . .
+                        -------------------
+m(t)                    0 0 0 1 3 3 2 0 0 0</pre></figure>
+<aside>ビン1に注目すると、Sparse16_indexはch0が書かれたので前段LUTを引く。ByteSkipはMark中に親が成立したビンだけを <code>active</code> に残すので、Scanでビン1の親マスクを読まない。入力を消すための窓の先頭位置は別の <code>dirty</code> に残す。図はScanで読む配列要素を示し、足跡自体の読み出しと空白区間の境界処理は除いた。</aside>
+</section>
+<section id="ByteSkip"><small>04　信号方向　 /　 mode 7</small><h2>ByteSkip　1件書くたびに親を更新する</h2>
 <p><code>skip</code> の型は <code>ByteLUT</code>。引数の <code>true</code> が、空の窓で表引きを省く指定になる。8入力には4組がちょうど収まり、5区画で同じ256要素の表を共有できる。</p>
 <figure><figcaption><a href="source/perf_lut/cpu/main.cpp">main.cpp</a>　95 行</figcaption><pre><span data-n="95">else if(mode==7) decode(data,[&amp;](auto... args){skip.mark&lt;true&gt;(args...);});</span>
 </pre></figure><figure><figcaption><a href="source/perf_lut/cpu/trigger.hpp">trigger.hpp</a>　59–69 / 76–94 行</figcaption><pre><span data-n="59">struct ByteLUT : Parents {</span>
@@ -149,7 +284,7 @@ G1 = ch2 &amp; ch3   0 0 0 0 1 1 1 0 0 0
 </pre></figure>
 <aside>ビン4のバイトは <code>00 → 01 → 03 → 07 → 0F</code> と変わる。最初は5ビンすべてが空なので書き込んで戻る。ch1の窓はch0と重なるため、今度は表を引く。<code>first[3] = 1</code>、最終的に <code>first[15] = 3</code> となる。</aside>
 <p>窓が重なるほど早期に戻れる機会は減る。先頭で5ビン未満に切り詰めた窓にも通常のループを使う。親の記録と発火の抽出は<a href="#共通処理">共通処理</a>へ進む。</p></section>
-<section id="C_onepass"><small>03　時間方向　 /　 mode 4</small><h2>C_onepass　式の評価まで64ビンを束ねる</h2>
+<section id="C_onepass"><small>05　時間方向　 /　 mode 4</small><h2>C_onepass　式の評価まで64ビンを束ねる</h2>
 <p>一度だけ走査する対象は生の入力列。<code>fast</code> は <a href="source/verification/subtr/candidates.h">Candidate::Dense</a> で、チャンネルごとの時間ビット列に窓を書き込む。64ビンの境界をまたぐときは2語に分ける。</p>
 <figure><figcaption><a href="source/perf_lut/cpu/main.cpp">main.cpp</a>　87–92 / 100 行</figcaption><pre><span data-n="87">else if (mode==4) decode(data,[&amp;](unsigned ch,unsigned lo,unsigned hi){</span>
 <span data-n="88">    auto&amp; x=axis.inputs[ch];</span>
@@ -204,7 +339,7 @@ G1 = ch2 &amp; ch3   0 0 0 0 1 1 1 0 0 0
 <span data-n="132">    return &amp;edges;</span>
 </pre></figure>
 <p>1ビン前の値を左シフトで揃え、直前の語の最上位ビットを <code>previous</code> で補う。ビット5は直前も1なので消え、ビット4だけが残る。ヒット数が増えても登録後の全語走査の回数は変わらない。</p></section>
-<section id="WordLUT"><small>04　時間方向 → 信号方向　 /　 mode 6</small><h2>WordLUT　相手が来た時点でANDする</h2>
+<section id="WordLUT"><small>06　時間方向 → 信号方向　 /　 mode 6</small><h2>WordLUT　相手が来た時点でANDする</h2>
 <p><code>mark</code> は窓を1語か2語に分けて <code>update</code> に渡す。<code>present[w]</code> は今回のHBFで有効なチャンネルを示す。これにより全チャンネルの時間列を毎回消去せずに済む。</p>
 <figure><figcaption><a href="source/perf_lut/cpu/trigger.hpp">trigger.hpp</a>　99–124 行</figcaption><pre><span data-n="99">struct WordLUT : Parents {</span>
 <span data-n="100">    std::array&lt;uint64_t,bins/64&gt; present{};</span>
@@ -234,7 +369,7 @@ G1 = ch2 &amp; ch3   0 0 0 0 1 1 1 0 0 0
 <span data-n="124">};</span>
 </pre></figure>
 <p><code>ch ^ 1</code> でペアの相手を選ぶ。ch1が来ると、今回のビット3〜7とch0のビット1〜5が重なり、<code>both</code> のビット3〜5が立つ。下位の1の位置を順に取り出して各時刻にG0を記録する。ch3が来るとビン4の親にG1も加わる。ここからは<a href="#共通処理">共通処理</a>へ進む。</p></section>
-<section id="RowLUT"><small>05　時間方向 → 信号方向　 /　 mode 9</small><h2>RowLUT　40チャンネルを同じ行でまとめて読む</h2>
+<section id="RowLUT"><small>07　時間方向 → 信号方向　 /　 mode 9</small><h2>RowLUT　40チャンネルを同じ行でまとめて読む</h2>
 <p>WordLUTの <code>planes[ch][w]</code> と添字を見比べる。<code>rows[w][ch]</code> では、同じ64ビンに対応する40本の語が連続する。登録中は時間窓だけを書き、全件を読み終えてから <code>collect</code> で各行を処理する。</p>
 <figure><figcaption><a href="source/perf_lut/cpu/trigger.hpp">trigger.hpp</a>　160–184 行</figcaption><pre><span data-n="160">struct RowLUT : Parents {</span>
 <span data-n="161">    std::array&lt;std::array&lt;uint64_t,40&gt;,bins/64&gt; rows{};</span>
@@ -304,6 +439,6 @@ G1 = ch2 &amp; ch3   0 0 0 0 1 1 1 0 0 0
 </pre></figure>
 <p>ビン3〜6の親マスクは 1, 3, 3, 2 で、最終LUTの出力は 0, 1, 1, 0。<code>!prev &amp;&amp; value</code> が真になるビン4だけを返す。空白区間では先頭で一度 <code>lut[0]</code> を評価する。これで、否定を含み親がすべて0でも真になる式にも対応できる。<code>prev=true</code> はビン0での発火を抑える。</p></section>
 <section id="実行"><small>実行　 /　 Apple Silicon・Clang・C++17</small><h2>付録の4ヒットで確かめる</h2>
-<p>このフォルダで <code>sh run.sh</code> を実行する。<a href="demo.cpp">demo.cpp</a> が元の <code>Test::run</code> を呼び、参照実装と照合する。時間方向のC_onepassを信号方向に変換するのは比較・表示のためである。次の空の入力でも発火が残らないことを確認する。</p>
+<p>このフォルダで <code>sh run.sh</code> を実行する。<a href="demo.cpp">demo.cpp</a> が元の <code>Test::run</code> を呼び、参照実装と照合する。7方式の親マスクを上の一覧と同じ順に表示する。時間方向のC_onepassを信号方向に変換するのは比較・表示のためである。次の空の入力でも発火が残らないことを確認する。</p>
 <p><a href="README.md">出典とファイル構成</a>　 /　 <a href="run.sh">実行スクリプト</a>　 /　 <a href="#top">一覧に戻る</a></p></section>
 </main></html>
