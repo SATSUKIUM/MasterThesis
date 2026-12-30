@@ -1,0 +1,40 @@
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,
+  gate/.style={draw,minimum width=1.36cm,minimum height=.79cm,inner sep=1pt},
+  cut/.style={draw,dashed,rounded corners=2pt},
+  box/.style={draw,rounded corners=2pt,minimum height=.78cm,inner sep=2pt}]
+  \node[anchor=west] at (-.55,3.05) {(a) 論理回路};
+  \draw[cut] (.35,.2) rectangle (4.05,2.55);
+  \draw[cut] (.35,-1.74) rectangle (4.05,-.36);
+  \draw[cut] (8.6,-.48) rectangle (11.4,2.55);
+  \node at (2.2,2.87) {$T_1$};
+  \node at (2.2,-2.06) {$T_2$};
+  \node at (10,2.87) {$H$};
+  \node[gate] (one) at (2.22,.94) {AND};
+  \node[gate] (two) at (2.22,-1.05) {AND};
+  \node[gate] (join) at (6.35,0) {OR};
+  \node[gate] (both) at (10,1) {AND};
+  \draw[->] (-.05,1.96) node[left] {$A$} -- (7.95,1.96) |- ([yshift=2mm]both.west);
+  \node at (7.26,2.23) {$G_1$};
+  \draw[->] (-.05,1.14) node[left] {$L_1$} -- ([yshift=2mm]one.west);
+  \draw[->] (-.05,.74) node[left] {$R_1$} -- ([yshift=-2mm]one.west);
+  \draw[->] (-.05,-.85) node[left] {$L_2$} -- ([yshift=2mm]two.west);
+  \draw[->] (-.05,-1.25) node[left] {$R_2$} -- ([yshift=-2mm]two.west);
+  \draw[->] (one.east) -- (5,.94) |- ([yshift=2mm]join.west);
+  \draw[->] (two.east) -- (5,-1.05) |- ([yshift=-2mm]join.west);
+  \node at (4.57,1.24) {$S_1$};
+  \node at (4.57,-.76) {$S_2$};
+  \draw[->] (join.east) -- (7.95,0) |- ([yshift=-2mm]both.west);
+  \node at (7.47,.34) {$G_2$};
+  \draw[->] (both.east) -- (12,1) node[right] {$F$};
+  \node[anchor=west] at (-.55,-2.71) {(b) 表の参照とビットごとのOR};
+  \node[box,minimum width=3.25cm] (t1) at (2.2,-3.61) {$T_1[q_1]=(S_1,A)_2$};
+  \node[box,minimum width=3.25cm] (t2) at (2.2,-4.81) {$T_2[q_2]=(S_2,0)_2$};
+  \draw[->] (-.05,-3.61) node[left] {$q_1$} -- (t1.west);
+  \draw[->] (-.05,-4.81) node[left] {$q_2$} -- (t2.west);
+  \node[gate] (merge) at (5.75,-4.21) {OR};
+  \draw[->] (t1.east) -- (4.48,-3.61) |- ([yshift=2mm]merge.west);
+  \draw[->] (t2.east) -- (4.48,-4.81) |- ([yshift=-2mm]merge.west);
+  \node[box,minimum width=1.9cm] (out) at (10,-4.21) {$H[m]$};
+  \draw[->] (merge.east) -- node[above] {$m$} node[below] {$(G_2,G_1)_2$} (out.west);
+  \draw[->] (out.east) -- (12,-4.21) node[right] {$F$};
+\end{tikzpicture}

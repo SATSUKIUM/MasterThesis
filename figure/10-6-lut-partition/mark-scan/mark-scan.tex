@@ -1,0 +1,22 @@
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,
+  task/.style={draw,rounded corners=2pt,minimum height=1.06cm,align=center,inner sep=2pt}]
+  \node[anchor=west] at (0,2.78) {(a) 分離};
+  \node at (2.65,2.78) {ヒットごと};
+  \node at (8.5,2.78) {全入力確定後};
+  \draw[dashed] (4.45,1.12) -- (4.45,3.07);
+  \node[task,minimum width=3.05cm] (old) at (2.65,1.87) {Mark\\SubTRを更新};
+  \node[task,minimum width=3.95cm] (sub) at (6.9,1.87) {Scan SubTR\\前段LUTでTRを生成};
+  \node[task,minimum width=3.38cm] (scan) at (11.25,1.87) {Scan TR\\親LUTと立ち上がり};
+  \draw[->] (old.east) -- (sub.west);
+  \draw[->] (sub.east) -- (scan.west);
+  \node[anchor=west] at (0,.75) {(b) 融合};
+  \node at (5.2,.75) {ヒットごと};
+  \node at (11.25,.75) {全入力確定後};
+  \draw[dashed] (9.21,-1.12) -- (9.21,1.02);
+  \node[task,minimum width=3.05cm] (new) at (2.65,-.37) {Mark\\SubTRを更新};
+  \node[task,minimum width=3.95cm] (lookup) at (6.9,-.37) {更新箇所の前段LUT\\出力をTRにOR};
+  \node[task,minimum width=3.38cm] (endtr) at (11.25,-.37) {Scan TR\\親LUTと立ち上がり};
+  \draw[->] (new.east) -- (lookup.west);
+  \draw[->] (lookup.east) -- (endtr.west);
+  \draw[rounded corners=3pt] (.89,-1.08) rectangle (9.06,.34);
+\end{tikzpicture}

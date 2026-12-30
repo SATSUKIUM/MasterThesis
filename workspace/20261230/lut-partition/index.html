@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><title>付録10-6　トリガー回路のLUT分割とMark処理への統合</title>
+<main>
+<h1>2026年12月30日　付録10-6の追加</h1>
+<p><a href="../../../src/subfiles/10-6-appendix-lut-partition.tex">付録の入口</a>をmain.texに追加した。10-5の原稿は変更していない。本文の両端読み出しを2セグメントに簡略化し、単独入力1本を含む5入力から前段表と親の表を構成した。32親を想定した運用条件や性能測定は扱っていない。</p>
+<ul>
+<li><a href="../../../src/subfiles/10-6-lut-1-conditions.tex">分割の条件</a>と<a href="../../../figure/10-6-lut-partition/parent-cut/parent-cut.tex">回路図</a>。指定された親の区画ごとのOR分解と、親のみで元の判定を復元する条件を区別した。自由な符号化の議論には既存文献の<a href="https://arxiv.org/abs/2406.06241">Tempia Calvinoらの論文</a>を参照した。</li>
+<li><a href="../../../src/subfiles/10-6-lut-2-fusion.tex">融合の条件</a>と<a href="../../../figure/10-6-lut-partition/mark-scan/mark-scan.tex">処理順の図</a>。logicfilter-metal の 8a69c71 にある perf_lut/configurable/byte_lut.hpp を参照した。入力のない場合と、途中経過をORする場合の条件を導いた。NOTは信号の論理否定として記述した。</li>
+</ul>
+<p><a href="../../../misc/check-lut-partition.py">例の検算</a>はリポジトリ直下から python3 misc/check-lut-partition.py で実行できる。5入力の全32通りと重複なしの全326登録順、左右とセグメントの分割表、9親の512通り、3入力1出力の全256関数について確認した。図はTikZの原稿を直接読み込む。入力ファイル、参照、文献キー、環境と括弧の対応を静的に点検し、論文のビルドとPDF生成は行っていない。</p>
+</main></html>
