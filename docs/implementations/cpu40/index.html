@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LogicFilter の CPU 5方式を読む | 40チャンネル・式A</title><style>
+*{box-sizing:border-box}html{scroll-padding-top:4.7rem}body{margin:0;background:#fafaf7;color:#182e3b;font:16px/1.8 system-ui,sans-serif}
+main,nav{width:min(94%,960px);margin:auto}header{position:sticky;top:0;background:#123849;z-index:1}nav{display:flex;white-space:nowrap;overflow:auto;gap:1.3rem;padding:12px 0}
+nav a{color:white;text-decoration:none}nav a:hover{text-decoration:underline}a{color:#006960;text-underline-offset:3px}
+h1,h2,h3{line-height:1.45;letter-spacing:.018em}h1{font-size:clamp(1.6rem,4vw,2.4rem);margin:12px 0}
+h2{margin:0 0 12px}h3{margin:28px 0 6px;font-size:1.12rem}p{margin:.4em 0 1em}section{margin:40px 0;padding-top:24px;border-top:1px solid #b5c7c8}
+small,b{color:#006960;font-weight:650}small{display:block;margin:0 0 6px;letter-spacing:.08em}main{padding:32px 0 50px}
+.wrap,pre{overflow:auto}table{border-collapse:collapse;min-width:100%;white-space:nowrap;font-size:.94rem}th,td{text-align:left;padding:8px 12px;border-bottom:1px solid #cedbd8}th{background:#e1eeeb}
+figure{margin:12px 0 22px;border:1px solid #cfdbdb;background:white;border-radius:7px;overflow:hidden}
+figcaption{padding:6px 14px;background:#edf2f1;font-size:.87rem}pre,code{font:14px/1.65 Menlo,Consolas,monospace}
+pre{padding:14px;margin:0}pre span:before,pre i{content:attr(data-n);display:inline-block;min-width:3em;color:#687c88;text-align:right;margin-right:1.5em;user-select:none}
+pre span:hover{background:#e7f5ed}code{background:#e5eeec;padding:2px 4px;border-radius:4px}aside{padding:14px 18px;border-left:4px solid #d19b3b;background:#fff6de}
+@media print{header{display:none}pre{white-space:pre-wrap}figure{break-inside:avoid}}
+</style>
+<header><nav><a href="#top">一覧</a><a href="#Direct16">Direct16</a><a href="#ByteSkip">ByteSkip</a><a href="#C_onepass">C_onepass</a><a href="#WordLUT">WordLUT</a><a href="#RowLUT">RowLUT</a><a href="#共通処理">共通処理</a><a href="#実行">実行</a></nav></header>
+<main id="top"><small>LOGICFILTER　 /　 CPU　 /　 40 ch　 /　 式A</small>
+<h1>同じ4ヒットを、5通りのコードで追う</h1>
+<p>まず、ビン4でチャンネル0〜3がすべてヒットしている場面を追う。5方式とも組0と組1が成立し、親マスクは <code>0011₂ = 3</code> になる。方式名を選ぶと、その値を作るC++の行に進める。各抜粋のファイル名から全文を開ける。</p>
+<div class="wrap"><table><thead><tr><th>方式</th><th>入力のビット方向</th><th>SubTimeRegion → TimeRegion</th><th>最終式</th><th>mode</th></tr></thead><tbody>
+<tr><td><a href="#Direct16">Direct16</a></td><td>信号</td><td>登録後、16ビットLUTの結果をOR</td><td>LUT</td><td>0</td></tr>
+<tr><td><a href="#ByteSkip">ByteSkip</a></td><td>信号</td><td>登録中、8ビットLUTの結果をOR</td><td>LUT</td><td>7</td></tr>
+<tr><td><a href="#C_onepass">C_onepass</a></td><td>時間</td><td>登録後、64ビンずつANDとOR</td><td>ビット演算</td><td>4</td></tr>
+<tr><td><a href="#WordLUT">WordLUT</a></td><td>時間 → 信号</td><td>登録中、相手とのANDを親にOR</td><td>LUT</td><td>6</td></tr>
+<tr><td><a href="#RowLUT">RowLUT</a></td><td>時間 → 信号</td><td>登録後、行ごとにANDとOR</td><td>LUT</td><td>9</td></tr>
+</tbody></table></div>
+<p>表の中央列は、組の入力から親を作る処理を指す。配列名は方式によって異なる。信号方向では1ビットが同じ時刻の1信号を、時間方向では1ビットが同じ信号の1時刻を表す。後ろの2方式は、親が成立した時刻だけを信号方向のマスクに変換する。</p>
+<h3>4件の入力から発火まで</h3>
+<p>隣り合うチャンネル <code>2j</code> と <code>2j+1</code> をANDし、組番号を4で割った余り <code>j % 4</code> が同じ5組をORして親を作る。式Aは <code>(G0 &amp; G1) | (G2 &amp; G3)</code>。今回は残り36チャンネルに入力がない。</p>
+<figure><pre>ビン t           0 1 2 3 4 5 6 7 8 9
+ch0  中心 3      · 1 1 1 1 1 · · · ·
+ch1  中心 5      · · · 1 1 1 1 1 · ·
+ch2  中心 4      · · 1 1 1 1 1 · · ·
+ch3  中心 6      · · · · 1 1 1 1 1 ·
+G0 = ch0 &amp; ch1   0 0 0 1 1 1 0 0 0 0
+G1 = ch2 &amp; ch3   0 0 0 0 1 1 1 0 0 0
+親マスク m(t)    0 0 0 1 3 3 2 0 0 0
+式A              0 0 0 0 1 1 0 0 0 0
+立ち上がり       0 0 0 0 1 0 0 0 0 0</pre></figure>
+<p>測定コードの入口は <a href="source/perf_lut/cpu/main.cpp">main.cpp</a> の <code>Test::run</code>。Direct16以外の4方式は次の <code>decode</code> で生の時刻 4, 5, 3, 7 を補正し、両端を含む窓を各方式に渡す。</p>
+<figure><figcaption><a href="source/perf_lut/cpu/main.cpp">main.cpp</a>　14–22 行</figcaption><pre><span data-n="14">template&lt;class F&gt; void decode(const Data&amp; data,F deposit) {</span>
+<span data-n="15">    for (auto raw:data) {</span>
+<span data-n="16">        TDC64H_V3::tdc64 d;</span>
+<span data-n="17">        if (TDC64H_V3::Unpack(raw,&amp;d)!=TDC64H_V3::T_TDC || unsigned(d.ch)&gt;=40) continue;</span>
+<span data-n="18">        int hit=d.tdc4n+d.ch%3-1;</span>
+<span data-n="19">        if (hit&lt;0 || hit&gt;=int(ticks)-2) continue;</span>
+<span data-n="20">        deposit(d.ch,std::max(0,hit-2),hit+2);</span>
+<span data-n="21">    }</span>
+<span data-n="22">}</span>
+</pre></figure>
+<section id="Direct16"><small>01　信号方向　 /　 mode 0</small><h2>Direct16　入力をすべて書いてから表を引く</h2>
+<p><a href="source/verification/subtr/bench.cxx">Trial::mark</a> から <code>Trigger::MarkImpl&lt;false&gt;</code> を読む。外側のループは登録チャンネル、内側は同じFEMの入力列。4件の例では40 × 4件分を調べる。索引付きの <code>D16_index</code> は別の分岐にある。</p>
+<figure><figcaption><a href="source/nestdaq-user-impl/LogicFilter/Trigger.cxx">Trigger.cxx</a>　498–500 / 514 / 586–590 / 600–606 行</figcaption><pre><span data-n="498">for (unsigned int i = 0 ; i &lt; fEntryCh[fem].size() ; i++) {</span>
+<span data-n="499">    int ch = fEntryCh[fem][i];</span>
+<span data-n="500">    int delay = fEntryChDelay[fem][i];</span>
+<i>…</i>
+<span data-n="514">for (unsigned int j = 0 ; j &lt; (len / sizeof(uint64_t)) ; j++) {</span>
+<i>…</i>
+<span data-n="586">if (type == SubTimeFrame::TDC64H_V3) {</span>
+<span data-n="587">    struct TDC64H_V3::tdc64 tdc;</span>
+<span data-n="588">    if (TDC64H_V3::Unpack(tdcval[j], &amp;tdc) == TDC64H_V3::T_TDC) {</span>
+<span data-n="589">        if (tdc.ch == ch) {</span>
+<span data-n="590">            uint32_t hit = tdc.tdc4n + delay;</span>
+<i>…</i>
+<span data-n="600">if (hit &lt; fTimeRegionSize - rightwidth) {</span>
+<span data-n="601">    for (int k = -static_cast&lt;int&gt;(leftwidth) ; k &lt; static_cast&lt;int&gt;(rightwidth) + 1 ; k++) {</span>
+<span data-n="602">        if ((hit + k) &lt; fTimeRegionSize) {</span>
+<span data-n="603">            if constexpr (Track)</span>
+<span data-n="604">                fTouched[(hit+k)/64] |= uint64_t{1} &lt;&lt; ((hit+k)%64);</span>
+<span data-n="605">            if(isMemberOfSubGroup){</span>
+<span data-n="606">                fSubTimeRegions[iSubTimeRegion][hit + k] &amp;= ~markbit; // サブTimeRegionのビットを降ろす</span>
+</pre></figure>
+<p><code>&amp;= ~markbit</code> に注目する。未ヒットが1なので、ビン4の下位16ビットは <code>FFFF → FFFE → FFFC → FFF8 → FFF0</code> と変わる。</p>
+<h3>FFF0 を親マスク3に変換する</h3>
+<p><code>directBuild</code> は、ある組のビットがすべて0なら、その親のビットを表に立てる。40入力は16, 16, 8本に分かれ、最後も16ビット幅の表を使う。</p>
+<figure><figcaption><a href="source/nestdaq-user-impl/LogicFilter/PackedSubTR.h">PackedSubTR.h</a>　90–104 / 116 行</figcaption><pre><span data-n="90">template&lt;unsigned Bits, unsigned N = 32/Bits&gt;</span>
+<span data-n="91">void directBuild() {</span>
+<span data-n="92">    if constexpr (N &gt; 1) {</span>
+<span data-n="93">        if (used &lt;= (N-1)*Bits) return directBuild&lt;Bits,N-1&gt;();</span>
+<span data-n="94">    }</span>
+<span data-n="95">    scan = directRun&lt;Bits,N&gt;;</span>
+<span data-n="96">    constexpr unsigned entries = 1u &lt;&lt; Bits;</span>
+<span data-n="97">    directTables.resize(N*entries);</span>
+<span data-n="98">    for (auto r : rules) {</span>
+<span data-n="99">        Word mask = ((1u &lt;&lt; r.width)-1) &lt;&lt; (r.start%Bits);</span>
+<span data-n="100">        auto* table = directTables.data() + (r.start/Bits)*entries;</span>
+<span data-n="101">        for (unsigned x = 0; x &lt; entries; ++x)</span>
+<span data-n="102">            if (!(x &amp; mask)) table[x] |= r.parent;</span>
+<span data-n="103">    }</span>
+<span data-n="104">}</span>
+<i>…</i>
+<span data-n="116">if (partition(mode)==16) return directBuild&lt;16&gt;();</span>
+</pre></figure>
+<p><code>Trial::scan</code> から <code>Trigger::ScanSubTRandMarkMainTR</code> を経て、下の関数が各ビンの表の出力をORする。ビン4は <code>3 | 0 | 0 = 3</code>。最後は隣り合うビンで式の値が0から1になる箇所を探す。</p>
+<figure><figcaption><a href="source/nestdaq-user-impl/LogicFilter/PackedSubTR.h">PackedSubTR.h</a>　76–88 行</figcaption><pre><span data-n="76">template&lt;unsigned Bits, unsigned N&gt;</span>
+<span data-n="77">static Word directLookup(const Word* table, Word x) {</span>
+<span data-n="78">    constexpr unsigned entries = 1u &lt;&lt; Bits;</span>
+<span data-n="79">    if constexpr (N == 0) return 0;</span>
+<span data-n="80">    else return table[(N-1)*entries + ((x &gt;&gt; ((N-1)*Bits)) &amp; (entries-1))]</span>
+<span data-n="81">                | directLookup&lt;Bits,N-1&gt;(table,x);</span>
+<span data-n="82">}</span>
+<span data-n="83"></span>
+<span data-n="84">template&lt;unsigned Bits, unsigned N&gt;</span>
+<span data-n="85">static void directRun(const Plan&amp; p, const Word* src, Word* dst, unsigned size) {</span>
+<span data-n="86">    for (unsigned t = 0; t &lt; size; ++t)</span>
+<span data-n="87">        dst[t] |= directLookup&lt;Bits,N&gt;(p.directTables.data(), src[t]);</span>
+<span data-n="88">}</span>
+</pre></figure><figure><figcaption><a href="source/nestdaq-user-impl/LogicFilter/Trigger.cxx">Trigger.cxx</a>　762–765 行</figcaption><pre><span data-n="762">if ((! fTMap.LookUp(fTimeRegion[i]))</span>
+<span data-n="763"> &amp;&amp; (fTMap.LookUp(fTimeRegion[i + 1]))) {</span>
+<span data-n="764">    fHits.emplace_back(i + 1);</span>
+<span data-n="765">}</span>
+</pre></figure>
+</section>
+<section id="ByteSkip"><small>02　信号方向　 /　 mode 7</small><h2>ByteSkip　1件書くたびに親を更新する</h2>
+<p><code>skip</code> の型は <code>ByteLUT</code>。引数の <code>true</code> が、空の窓で表引きを省く指定になる。8入力には4組がちょうど収まり、5区画で同じ256要素の表を共有できる。</p>
+<figure><figcaption><a href="source/perf_lut/cpu/main.cpp">main.cpp</a>　95 行</figcaption><pre><span data-n="95">else if(mode==7) decode(data,[&amp;](auto... args){skip.mark&lt;true&gt;(args...);});</span>
+</pre></figure><figure><figcaption><a href="source/perf_lut/cpu/trigger.hpp">trigger.hpp</a>　59–69 / 76–94 行</figcaption><pre><span data-n="59">struct ByteLUT : Parents {</span>
+<span data-n="60">    static constexpr unsigned stride=bins+8;</span>
+<span data-n="61">    std::array&lt;uint8_t,5*stride&gt; input{};</span>
+<span data-n="62">    std::array&lt;uint8_t,256&gt; first{};</span>
+<span data-n="63">    std::vector&lt;unsigned&gt; dirty;</span>
+<span data-n="64">    ByteLUT() {</span>
+<span data-n="65">        dirty.reserve(40*512);</span>
+<span data-n="66">        for (unsigned i=0;i&lt;256;++i)</span>
+<span data-n="67">            for (unsigned g=0;g&lt;4;++g)</span>
+<span data-n="68">                if (((i&gt;&gt;(2*g))&amp;3)==3) first[i]|=1u&lt;&lt;g;</span>
+<span data-n="69">    }</span>
+<i>…</i>
+<span data-n="76">template&lt;bool SkipEmpty&gt; void mark(unsigned ch,unsigned lo,unsigned hi) {</span>
+<span data-n="77">    unsigned offset=(ch/8)*stride+lo;</span>
+<span data-n="78">    dirty.push_back(offset);</span>
+<span data-n="79">    auto* p=input.data()+offset;</span>
+<span data-n="80">    uint8_t bit=1u&lt;&lt;(ch%8);</span>
+<span data-n="81">    if constexpr (SkipEmpty) {</span>
+<span data-n="82">        // On a completely blank window one channel cannot complete a pair.</span>
+<span data-n="83">        // Byte-wise access keeps the shortcut endian- and alignment-safe.</span>
+<span data-n="84">        if (hi-lo==4 &amp;&amp; !(p[0]|p[1]|p[2]|p[3]|p[4])) {</span>
+<span data-n="85">            std::memset(p,bit,5);</span>
+<span data-n="86">            return;</span>
+<span data-n="87">        }</span>
+<span data-n="88">    }</span>
+<span data-n="89">    for (unsigned i=0;i&lt;=hi-lo;i++) {</span>
+<span data-n="90">        p[i]|=bit;</span>
+<span data-n="91">        auto m=first[p[i]];</span>
+<span data-n="92">        if (m) add(lo+i,m);</span>
+<span data-n="93">    }</span>
+<span data-n="94">}</span>
+</pre></figure>
+<aside>ビン4のバイトは <code>00 → 01 → 03 → 07 → 0F</code> と変わる。最初は5ビンすべてが空なので書き込んで戻る。ch1の窓はch0と重なるため、今度は表を引く。<code>first[3] = 1</code>、最終的に <code>first[15] = 3</code> となる。</aside>
+<p>窓が重なるほど早期に戻れる機会は減る。先頭で5ビン未満に切り詰めた窓にも通常のループを使う。親の記録と発火の抽出は<a href="#共通処理">共通処理</a>へ進む。</p></section>
+<section id="C_onepass"><small>03　時間方向　 /　 mode 4</small><h2>C_onepass　式の評価まで64ビンを束ねる</h2>
+<p>一度だけ走査する対象は生の入力列。<code>fast</code> は <a href="source/verification/subtr/candidates.h">Candidate::Dense</a> で、チャンネルごとの時間ビット列に窓を書き込む。64ビンの境界をまたぐときは2語に分ける。</p>
+<figure><figcaption><a href="source/perf_lut/cpu/main.cpp">main.cpp</a>　87–92 / 100 行</figcaption><pre><span data-n="87">else if (mode==4) decode(data,[&amp;](unsigned ch,unsigned lo,unsigned hi){</span>
+<span data-n="88">    auto&amp; x=axis.inputs[ch];</span>
+<span data-n="89">    uint64_t a=~uint64_t(0)&lt;&lt;(lo%64),b=~uint64_t(0)&gt;&gt;(63-hi%64);</span>
+<span data-n="90">    if(lo/64==hi/64) x[lo/64]|=a&amp;b;</span>
+<span data-n="91">    else {x[lo/64]|=a;x[hi/64]|=b;}</span>
+<span data-n="92">});</span>
+<i>…</i>
+<span data-n="100">else if (mode&lt;5) {axis.collect();edges=axis.finish();}</span>
+</pre></figure>
+<p><code>collect()</code> は <code>Dense</code> で <code>merge&lt;false&gt;()</code> を呼ぶ。各組について <code>combine</code> が下のループを実行する。ここでの <code>t</code> は64ビンを格納した語の番号。先頭語でG0のビット3〜5、G1のビット4〜6が立つ。</p>
+<figure><figcaption><a href="source/verification/subtr/time-axis.h">time-axis.h</a>　77–82 / 86–91 行</figcaption><pre><span data-n="77">            for (unsigned t=0; t&lt;words; ++t) {</span>
+<span data-n="78">                auto x=in[0][t];</span>
+<span data-n="79">#pragma clang loop vectorize(disable) interleave(disable)</span>
+<span data-n="80">                for (unsigned i=1; i&lt;count; ++i) x &amp;= in[i][t];</span>
+<span data-n="81">                out[t] |= x;</span>
+<span data-n="82">            }</span>
+<i>…</i>
+<span data-n="86">__attribute__((noinline)) void merge() {</span>
+<span data-n="87">    for (auto g : groups) {</span>
+<span data-n="88">        auto* in=inputs.data()+g.first;</span>
+<span data-n="89">        auto&amp; out=parents[g.parent];</span>
+<span data-n="90">        switch (g.width) {</span>
+<span data-n="91">            case 2: combine&lt;SIMD,2&gt;(in,out,2); break;</span>
+</pre></figure>
+<p><code>finish()</code> は設定時に式を演算列に変換した <code>expression.run</code> を使う。<a href="source/verification/subtr/expression.h">TimeExpression</a> の各命令は、配列の1語ごとに次の演算を行う。式Aの結果ではビット4と5が立つ。</p>
+<figure><figcaption><a href="source/verification/subtr/expression.h">expression.h</a>　25–29 / 83–87 行</figcaption><pre><span data-n="25">for (unsigned i=0; i&lt;words; ++i) {</span>
+<span data-n="26">    if constexpr (Op==&#x27;&amp;&#x27;) dst[i]=a[i]&amp;b[i];</span>
+<span data-n="27">    if constexpr (Op==&#x27;|&#x27;) dst[i]=a[i]|b[i];</span>
+<span data-n="28">    if constexpr (Op==&#x27;!&#x27;) dst[i]=~a[i];</span>
+<span data-n="29">}</span>
+<i>…</i>
+<span data-n="83">for (size_t i=0; i&lt;steps.size(); ++i) {</span>
+<span data-n="84">    const auto&amp; s=steps[i];</span>
+<span data-n="85">    s.apply(scratch[i],plane(s.a),plane(s.b));</span>
+<span data-n="86">}</span>
+<span data-n="87">return plane(output);</span>
+</pre></figure><figure><figcaption><a href="source/verification/subtr/time-axis.h">time-axis.h</a>　118–132 行</figcaption><pre><span data-n="118">std::vector&lt;Word&gt;* finish() {</span>
+<span data-n="119">    const Plane* bits=&amp;result;</span>
+<span data-n="120">    if (expression.enabled) bits=&amp;expression.run(parents);</span>
+<span data-n="121">    else if (neon) evaluate&lt;true&gt;(); else evaluate&lt;false&gt;();</span>
+<span data-n="122">    edges.clear();</span>
+<span data-n="123">    uint64_t previous=1; // Trigger::Scan never emits tick 0.</span>
+<span data-n="124">    for (unsigned t=0; t&lt;words; ++t) {</span>
+<span data-n="125">        uint64_t x=(*bits)[t], rising=x &amp; ~((x&lt;&lt;1)|previous);</span>
+<span data-n="126">        previous=x&gt;&gt;63;</span>
+<span data-n="127">        while (rising) {</span>
+<span data-n="128">            edges.push_back(64*t+__builtin_ctzll(rising));</span>
+<span data-n="129">            rising &amp;= rising-1;</span>
+<span data-n="130">        }</span>
+<span data-n="131">    }</span>
+<span data-n="132">    return &amp;edges;</span>
+</pre></figure>
+<p>1ビン前の値を左シフトで揃え、直前の語の最上位ビットを <code>previous</code> で補う。ビット5は直前も1なので消え、ビット4だけが残る。ヒット数が増えても登録後の全語走査の回数は変わらない。</p></section>
+<section id="WordLUT"><small>04　時間方向 → 信号方向　 /　 mode 6</small><h2>WordLUT　相手が来た時点でANDする</h2>
+<p><code>mark</code> は窓を1語か2語に分けて <code>update</code> に渡す。<code>present[w]</code> は今回のHBFで有効なチャンネルを示す。これにより全チャンネルの時間列を毎回消去せずに済む。</p>
+<figure><figcaption><a href="source/perf_lut/cpu/trigger.hpp">trigger.hpp</a>　99–124 行</figcaption><pre><span data-n="99">struct WordLUT : Parents {</span>
+<span data-n="100">    std::array&lt;uint64_t,bins/64&gt; present{};</span>
+<span data-n="101">    std::array&lt;std::array&lt;uint64_t,bins/64&gt;,40&gt; planes{};</span>
+<span data-n="102">    void reset() {</span>
+<span data-n="103">        present.fill(0);</span>
+<span data-n="104">        Parents::reset();</span>
+<span data-n="105">    }</span>
+<span data-n="106">    void update(unsigned ch,unsigned w,uint64_t bits) {</span>
+<span data-n="107">        const auto valid=present[w];</span>
+<span data-n="108">        present[w]=valid|(uint64_t(1)&lt;&lt;ch);</span>
+<span data-n="109">        auto &amp;v=planes[ch][w];</span>
+<span data-n="110">        v=(valid&gt;&gt;ch &amp; 1) ? v|bits : bits;</span>
+<span data-n="111">        if (!(valid&gt;&gt;(ch^1) &amp; 1)) return;</span>
+<span data-n="112">        auto both=planes[ch^1][w]&amp;bits;</span>
+<span data-n="113">        for (;both;both&amp;=both-1)</span>
+<span data-n="114">            add(64*w+__builtin_ctzll(both),1u&lt;&lt;((ch/2)%4));</span>
+<span data-n="115">    }</span>
+<span data-n="116">    void mark(unsigned ch,unsigned lo,unsigned hi) {</span>
+<span data-n="117">        uint64_t left=~uint64_t(0)&lt;&lt;(lo%64), right=~uint64_t(0)&gt;&gt;(63-hi%64);</span>
+<span data-n="118">        if (lo/64==hi/64) update(ch,lo/64,left&amp;right);</span>
+<span data-n="119">        else {</span>
+<span data-n="120">            update(ch,lo/64,left);</span>
+<span data-n="121">            update(ch,hi/64,right);</span>
+<span data-n="122">        }</span>
+<span data-n="123">    }</span>
+<span data-n="124">};</span>
+</pre></figure>
+<p><code>ch ^ 1</code> でペアの相手を選ぶ。ch1が来ると、今回のビット3〜7とch0のビット1〜5が重なり、<code>both</code> のビット3〜5が立つ。下位の1の位置を順に取り出して各時刻にG0を記録する。ch3が来るとビン4の親にG1も加わる。ここからは<a href="#共通処理">共通処理</a>へ進む。</p></section>
+<section id="RowLUT"><small>05　時間方向 → 信号方向　 /　 mode 9</small><h2>RowLUT　40チャンネルを同じ行でまとめて読む</h2>
+<p>WordLUTの <code>planes[ch][w]</code> と添字を見比べる。<code>rows[w][ch]</code> では、同じ64ビンに対応する40本の語が連続する。登録中は時間窓だけを書き、全件を読み終えてから <code>collect</code> で各行を処理する。</p>
+<figure><figcaption><a href="source/perf_lut/cpu/trigger.hpp">trigger.hpp</a>　160–184 行</figcaption><pre><span data-n="160">struct RowLUT : Parents {</span>
+<span data-n="161">    std::array&lt;std::array&lt;uint64_t,40&gt;,bins/64&gt; rows{};</span>
+<span data-n="162">    void reset() {</span>
+<span data-n="163">        std::memset(rows.data(),0,sizeof(rows));</span>
+<span data-n="164">        Parents::reset();</span>
+<span data-n="165">    }</span>
+<span data-n="166">    void mark(unsigned ch,unsigned lo,unsigned hi) {</span>
+<span data-n="167">        uint64_t a=~uint64_t(0)&lt;&lt;(lo%64),b=~uint64_t(0)&gt;&gt;(63-hi%64);</span>
+<span data-n="168">        if(lo/64==hi/64) rows[lo/64][ch]|=a&amp;b;</span>
+<span data-n="169">        else {rows[lo/64][ch]|=a;rows[hi/64][ch]|=b;}</span>
+<span data-n="170">    }</span>
+<span data-n="171">    void collect() {</span>
+<span data-n="172">        for (unsigned w=0;w&lt;bins/64;++w) {</span>
+<span data-n="173">            auto&amp; x=rows[w];</span>
+<span data-n="174">            uint64_t p[4]{};</span>
+<span data-n="175">            #pragma clang loop unroll(full)</span>
+<span data-n="176">            for(unsigned j=0;j&lt;20;++j) p[j%4]|=x[2*j]&amp;x[2*j+1];</span>
+<span data-n="177">            for(auto bits=p[0]|p[1]|p[2]|p[3];bits;bits&amp;=bits-1) {</span>
+<span data-n="178">                unsigned b=__builtin_ctzll(bits),v=0;</span>
+<span data-n="179">                for(unsigned g=0;g&lt;4;++g) v|=((p[g]&gt;&gt;b)&amp;1)&lt;&lt;g;</span>
+<span data-n="180">                add(w*64+b,v);</span>
+<span data-n="181">            }</span>
+<span data-n="182">        }</span>
+<span data-n="183">    }</span>
+<span data-n="184">};</span>
+</pre></figure>
+<p>176行目で4本の親の時間列ができる。177行目でいずれかの親が成立したビン3〜6を選ぶ。ビン4では <code>b = 4</code> なので、4本の語からビット4を一つずつ取り出して <code>v = 3</code> を作る。ここが信号方向に戻る箇所である。</p></section>
+<section id="共通処理"><small>共通処理　 /　 ByteSkip, WordLUT, RowLUT</small><h2>Parents　親が成立したビンから発火を取り出す</h2>
+<p><code>add</code> は同じ時刻への寄与をORする。<code>active</code> は対象ビン、<code>blocks</code> は対象のある64ビンの語を記録する。<code>visit</code> は両者の立っているビットだけを時刻順にたどる。</p>
+<figure><figcaption><a href="source/perf_lut/cpu/trigger.hpp">trigger.hpp</a>　14–32 / 39–54 行</figcaption><pre><span data-n="14">struct Parents {</span>
+<span data-n="15">    std::array&lt;uint8_t,bins&gt; mask{};</span>
+<span data-n="16">    std::array&lt;uint64_t,bins/64&gt; active{};</span>
+<span data-n="17">    std::array&lt;uint64_t,bins/4096&gt; blocks{};</span>
+<span data-n="18">    Times times;</span>
+<span data-n="19">    Parents() { times.reserve(bins/2); }</span>
+<span data-n="20">    void add(unsigned t,unsigned m) {</span>
+<span data-n="21">        mask[t]|=m;</span>
+<span data-n="22">        active[t/64]|=uint64_t(1)&lt;&lt;(t%64);</span>
+<span data-n="23">        blocks[t/4096]|=uint64_t(1)&lt;&lt;((t/64)%64);</span>
+<span data-n="24">    }</span>
+<span data-n="25">    template&lt;class F&gt; void visit(F apply) {</span>
+<span data-n="26">        for (unsigned b=0;b&lt;blocks.size();++b)</span>
+<span data-n="27">            for (uint64_t w=blocks[b];w;w&amp;=w-1) {</span>
+<span data-n="28">                unsigned i=64*b+__builtin_ctzll(w);</span>
+<span data-n="29">                for (uint64_t a=active[i];a;a&amp;=a-1)</span>
+<span data-n="30">                    apply(64*i+__builtin_ctzll(a));</span>
+<span data-n="31">            }</span>
+<span data-n="32">    }</span>
+<i>…</i>
+<span data-n="39">void finish(const Table&amp; lut) {</span>
+<span data-n="40">    // A whole gap, including a trailing gap, contributes at most</span>
+<span data-n="41">    // one transition to lut[0]. A virtual high suppresses bin zero.</span>
+<span data-n="42">    unsigned next=0;</span>
+<span data-n="43">    bool prev=true;</span>
+<span data-n="44">    auto emit=[&amp;](unsigned t,bool value) {</span>
+<span data-n="45">        if (!prev &amp;&amp; value) times.push_back(t);</span>
+<span data-n="46">        prev=value;</span>
+<span data-n="47">    };</span>
+<span data-n="48">    visit([&amp;](unsigned t){</span>
+<span data-n="49">        if (next&lt;t) emit(next,lut[0]);</span>
+<span data-n="50">        emit(t,lut[mask[t]]);</span>
+<span data-n="51">        next=t+1;</span>
+<span data-n="52">    });</span>
+<span data-n="53">    if (next&lt;bins) emit(next,lut[0]);</span>
+<span data-n="54">}</span>
+</pre></figure>
+<p>ビン3〜6の親マスクは 1, 3, 3, 2 で、最終LUTの出力は 0, 1, 1, 0。<code>!prev &amp;&amp; value</code> が真になるビン4だけを返す。空白区間では先頭で一度 <code>lut[0]</code> を評価する。これで、否定を含み親がすべて0でも真になる式にも対応できる。<code>prev=true</code> はビン0での発火を抑える。</p></section>
+<section id="実行"><small>実行　 /　 Apple Silicon・Clang・C++17</small><h2>付録の4ヒットで確かめる</h2>
+<p>このフォルダで <code>sh run.sh</code> を実行する。<a href="demo.cpp">demo.cpp</a> が元の <code>Test::run</code> を呼び、参照実装と照合する。時間方向のC_onepassを信号方向に変換するのは比較・表示のためである。次の空の入力でも発火が残らないことを確認する。</p>
+<p><a href="README.md">出典とファイル構成</a>　 /　 <a href="run.sh">実行スクリプト</a>　 /　 <a href="#top">一覧に戻る</a></p></section>
+</main></html>
