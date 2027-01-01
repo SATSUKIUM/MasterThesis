@@ -298,18 +298,22 @@ ORのグループ化は多数のセグメントをもつホドスコープにお
   \centering
   \caption{TimeRegionとSubTimeRegionにおけるLUTの入力と判定結果の比較}
   \label{tab:logicfilter-region-lut}
-  \small
-  \renewcommand{\arraystretch}{1.2}
-  \begin{tabular}{@{}l p{0.32\linewidth} p{0.38\linewidth}@{}}
+  \footnotesize
+  \setlength{\tabcolsep}{2pt}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l l l p{0.23\linewidth} l p{0.25\linewidth}@{}}
     \hline
-    配列 & LUTのインデックス & 判定結果とその用途 \\
+    配列 & 要素の型 & 要素の用途 & 各ビットの解釈 & LUTの中身 & LUTの出力の用途 \\
     \hline
-    TimeRegion & 各グループのhigh/lowを各ビットに記録した\texttt{uint32\_t}
-      & トリガーの論理式が成立するかどうか（fireの有無） \\
-    SubTimeRegion & 1つ以上のANDサブグループに属する各入力信号のhigh/lowを各ビットに記録した\texttt{uint8\_t}
-      & 各ANDサブグループの成立を示す\texttt{uint32\_t}。成立したサブグループに対応する親グループのビットを立てた\texttt{uint32\_t}と、同じ時間ビンのTimeRegionの要素とのビット論理和を取る \\
+    TimeRegion & \texttt{uint32\_t} & \shortstack[l]{LUTの\\インデックス}
+      & 各ORグループのhigh/low & \texttt{bool}
+      & トリガーがfireするかどうかを判定する \\
     \hline
-  \end{tabular}
+    SubTimeRegion & \texttt{uint8\_t} & \shortstack[l]{LUTの\\インデックス}
+      & 1つ以上のANDサブグループに属する2つ以上8つ以下の入力信号のhigh/low & \texttt{uint32\_t}
+      & 成立したANDサブグループに対応するORグループのビットマスクを求め、TimeRegionの同じ時間ビンの値とビット論理和を取る \\
+    \hline
+  \end{tabular*}
 \end{table}
 
 この処理を終えた後に、ORのグループ化の節で述べたLUTを用いたコインシデンス判定を行うことで、ストリップ両端のAND条件を課したうえでOR条件を課すトリガーロジックを実現できる。
