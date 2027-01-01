@@ -292,6 +292,26 @@ ORのグループ化は多数のセグメントをもつホドスコープにお
 
 実装では、通常のTimeRegionに加えて、ANDサブグループごとに同じ時間刻みの\lstinline|uint32_t|型の配列SubTimeRegionを用意する。各要素のビットにはANDサブグループに所属するの入力信号を割り当て、初期状態では割り当てたビットをすべてhigh。ヒットを記録する際には、設定した時間幅にわたって対応するビットをNOR演算でlowにする。その後、各SubTimeRegionを走査し、要素の値が0、すなわちANDサブグループ内のすべての信号がhighである時間ビンについて、そのANDサブグループの属するORグループに対応するTimeRegionのビットをビット論理和演算で1にする。
 
+表\ref{tab:logicfilter-region-lut}に、TimeRegionとSubTimeRegionの各時間ビンに記録する情報と、LUTを用いた判定の結果を示す。
+
+\begin{table}[H]
+  \centering
+  \caption{TimeRegionとSubTimeRegionにおけるLUTの入力と判定結果の比較}
+  \label{tab:logicfilter-region-lut}
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}l p{0.32\linewidth} p{0.38\linewidth}@{}}
+    \hline
+    配列 & LUTのインデックス & 判定結果とその用途 \\
+    \hline
+    TimeRegion & 各グループのhigh/lowを各ビットに記録した\texttt{uint32\_t}
+      & トリガーの論理式が成立するかどうか（fireの有無） \\
+    SubTimeRegion & 1つ以上のANDサブグループに属する各入力信号のhigh/lowを各ビットに記録した\texttt{uint8\_t}
+      & 各ANDサブグループの成立を示す\texttt{uint32\_t}。成立したサブグループに対応する親グループのビットを立てた\texttt{uint32\_t}と、同じ時間ビンのTimeRegionの要素とのビット論理和を取る \\
+    \hline
+  \end{tabular}
+\end{table}
+
 この処理を終えた後に、ORのグループ化の節で述べたLUTを用いたコインシデンス判定を行うことで、ストリップ両端のAND条件を課したうえでOR条件を課すトリガーロジックを実現できる。
 
 グループ同士の論理組み合わせが満たされるかどうかの判定にはLUTを利用することでRun中の論理組み合わせのインタプリットを避けて高いパフォーマンスを発揮することを期待した設計を維持しているものの、ANDサブグループの数だけAND条件が満たされているかどうか判定する処理\footnote{とはいえ、論理組み合わせのインタプリットは次の通り可能な限り減らしている。\lstinline|SubTimeRegion[i] == 0|ならANDがfireされており、それ以外ならfireされていない。}が追加される点には注意が必要である。
