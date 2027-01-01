@@ -321,6 +321,32 @@ ORのグループ化は多数のセグメントをもつホドスコープにお
   \end{tabular*}
 \end{table}
 
+ANDサブグループの成立を判定するタイミングについて、表\ref{tab:subtr-timing}に示す2つの方式を検討し、ヒット情報の記録時に判定する方式[2]を採用した。どちらの方式でも、成立したANDサブグループに対応するTimeRegionのビットを立てる。
+
+\begin{table}[H]
+  \centering
+  \caption{ANDサブグループの成立を判定するタイミングの比較}
+  \label{tab:subtr-timing}
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l
+    >{\raggedright\arraybackslash}p{0.30\linewidth}
+    >{\raggedright\arraybackslash}p{0.26\linewidth}
+    >{\raggedright\arraybackslash}p{0.26\linewidth}@{}}
+    \hline
+    方式 & 判定のタイミング & メリット & デメリット \\
+    \hline
+    {[1]} & 全ヒットの記録後にSubTimeRegionを走査し、各時間ビンで判定する
+      & 同じ時間ビンに複数のヒットを記録しても、LUTの参照はそのビンで1回で済む
+      & ヒットのない時間ビンも含めて全ビンを読み出す必要がある \\
+    \hline
+    {[2]} & SubTimeRegionにヒット情報を記録するたびに、更新した時間ビンで判定する
+      & ヒットのない時間ビンの判定を省ける
+      & 同じ時間ビンを複数回更新すると、そのたびにLUTを参照する \\
+    \hline
+  \end{tabular*}
+\end{table}
+
 この処理を終えた後に、ORのグループ化の節で述べたLUTを用いたコインシデンス判定を行うことで、ストリップ両端のAND条件を課したうえでOR条件を課すトリガーロジックを実現できる。
 
 グループ同士の論理組み合わせが満たされるかどうかの判定にはLUTを利用することでRun中の論理組み合わせのインタプリットを避けて高いパフォーマンスを発揮することを期待した設計を維持しているものの、ANDサブグループの数だけAND条件が満たされているかどうか判定する処理\footnote{とはいえ、論理組み合わせのインタプリットは次の通り可能な限り減らしている。\lstinline|SubTimeRegion[i] == 0|ならANDがfireされており、それ以外ならfireされていない。}が追加される点には注意が必要である。
