@@ -301,18 +301,21 @@ ORのグループ化は多数のセグメントをもつホドスコープにお
   \footnotesize
   \setlength{\tabcolsep}{2pt}
   \renewcommand{\arraystretch}{1.25}
-  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l l p{0.23\linewidth} l l p{0.25\linewidth}@{}}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l l
+    >{\raggedright\arraybackslash}p{0.23\linewidth}
+    >{\raggedright\arraybackslash}p{6.1zw} l
+    >{\raggedright\arraybackslash}p{0.25\linewidth}@{}}
     \hline
     配列 & 要素の型 & 各ビットの解釈 & 要素の用途 & LUTの中身 & LUTの出力の用途 \\
     \hline
     TimeRegion & \texttt{uint32\_t}
       & 各ORグループのhigh/low
-      & \shortstack[l]{LUTの\\インデックス} & \texttt{bool}
+      & LUTの\newline インデックス & \texttt{bool}
       & トリガーがfireするかどうかを判定する \\
     \hline
     SubTimeRegion & \texttt{uint8\_t}
       & 1つ以上のANDサブグループに属する2つ以上8つ以下の入力信号のhigh/low
-      & \shortstack[l]{LUTの\\インデックス} & \texttt{uint32\_t}
+      & LUTの\newline インデックス & \texttt{uint32\_t}
       & 成立したANDサブグループに対応するORグループのビットマスクを求め、TimeRegionの同じ時間ビンの値とビット論理和を取る \\
     \hline
   \end{tabular*}
