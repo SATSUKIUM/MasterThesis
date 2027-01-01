@@ -1,6 +1,6 @@
 \documentclass[../main.tex]{subfiles}
 \begin{document}
-\section{テスト実験データを用いたコインシデンス判定プロセスの性能評価}
+\section{First Level Filterの機能拡張と性能評価}
 \label{sec:LogicFilter}
 \begin{writingmemo}
 \begin{itemize}
@@ -75,7 +75,26 @@
 \end{itemize}
 \end{writingmemo}
 
-この章ではその役割から2段階に分けられるオンラインフィルターの前段部分であるFirst Level Filterとその性能評価について述べる。\ref{sec:marq-daq-introduction}節で述べた通り、MARQスペクトロメータの読み出しにはSPADI-Allianceの開発する連続読み出し式DAQソフトウェアフレームワークNestDAQを中心としたシステムを用いる。NestDAQ上で動作するユーザープロセス群もnestdaq-user-implという名前でSPADI-Allianceが提供しており、その中にFirst Level Filterの役割の一部を担うLogicFilterというプロセスがある。LogicFilterは連続読み出し式DAQのデータから検出器のコインシデンスを探し、High Level Filterが解析するイベントパケットを切り出すための時刻の基準を与えるものである。本研究では従来版\footnote{\url{https://github.com/spadi-alliance/nestdaq-user-impl} コミットハッシュ fc24bf4624a875047c513cb3419300d268878cbe}のLogicFilterの機能拡張とGPUオフロードによるパフォーマンス改善を行い、その性能評価を行った。
+\begin{writingmemo*}[二段LUTでなかなか上手くいっちゃったので、話の流れを再度整理する。]
+  \begin{itemize}
+    \item 「問題点$\rightarrow$取り組み$\rightarrow$結果」のつながりが成り立っているか考えないといけない
+    \item 問題点から導かれる改善要求
+    \begin{itemize}
+      \item 扱えるチャンネル数を増やす(現状少ない)
+      \item 今ある機能をスポイルしないこと
+      \begin{itemize}
+        \item パラメータの与え方や、内部の処理ワークフローや実装はなるべく従来のものを踏襲する
+        \item 今まで使ってきた人や、将来のメンテナンス性のためを思っている。
+      \end{itemize}
+    \end{itemize}
+    \item ANDサブグループは複数を一つのSubTimeRegionに詰め込んで、従来版のTimeRegionの判定と同じくLUTで評価を行う。\textgt{これは、SPADI-Aの打ち合わせにてLogicFilterはRAMへのアクセスが非常に多いため複数インスタンスでRAMの輻輳が起こりやすいという旨の報告があったためこうした}
+    \item $\uparrow$的な論調で書く
+  \end{itemize}
+\end{writingmemo*}
+
+この章ではその役割から2段階に分けられるオンラインフィルターの前段部分であるFirst Level Filterの機能拡張とその性能評価について述べる。
+
+\ref{sec:marq-daq-introduction}節で述べた通り、MARQスペクトロメータの読み出しにはSPADI-Allianceの開発する連続読み出し式DAQソフトウェアフレームワークNestDAQを中心としたシステムを用いる。NestDAQ上で動作するユーザープロセス群もnestdaq-user-implという名前でSPADI-Allianceが提供しており、その中にFirst Level Filterの役割の一部を担うLogicFilterというプロセスがある。LogicFilterは連続読み出し式DAQのデータから検出器のコインシデンスを探し、High Level Filterが解析するイベントパケットを切り出すための時刻の基準を与えるものである。従来版\footnote{\url{https://github.com/spadi-alliance/nestdaq-user-impl} コミットハッシュ fc24bf4624a875047c513cb3419300d268878cbe}のLogicFilterは扱えるチャンネル数が少ないことやそのパフォーマンスの低さやスケーラビリティの喪失といった課題があった。そこで、本研究では従来版のLogicFilterの抱える問題点を整理し、改善のためのアルゴリズムを検討した。本章ではLogicFilterの役割や従来版のコインシデンス判定アルゴリズムや処理方法について述べたのちに、改善のためのアルゴリズムを検討し、その実装と性能評価について述べる。
 
 以下ではコミットハッシュ fc24bf4624a875047c513cb3419300d268878cbeを従来版と呼ぶ。
 
@@ -90,12 +109,12 @@
 
 LogicFilterに期待される仕事は、実験を行うユーザーが設定した検出器のヒットの論理組み合わせを満たす時刻を出力することである。ハードウェアトリガーでいうところのLevel 0 トリガーのゲートを作る役割に相当する。まずは、どのようなアルゴリズムでLogicFilterがコインシデンス判定を行っているかについて述べる。
 
-まず、LogicFilterは検出器のヒット情報を細かい時間間隔のビンに丸め込む。LogicFilterではそれぞれのビンの内容は検出器のヒットの有無の情報である。次にすべてのビンの内容についてコインシデンスが成立しているかどうか判定することで、コインシデンスが成立する時刻の集合を得る。LogicFilterのコインシデンス判定時間間隔は4 nsとしている。ビンの内容のコインシデンスの成立可否には、事前に生成したルックアップテーブル(以降、LUTと表記する)を用いている。データ収集中に論理式を評価するのではなく事前に評価し保存したものを参照することで、非常に細かい時間間隔のコインシデンス判定によって発生するであろう負荷を回避する設計である。
+LogicFilterは検出器のヒット情報を細かい時間間隔のビンに丸め込む。それぞれのビンの内容は検出器のヒットの有無の情報である。次にすべてのビンの内容についてコインシデンスが成立しているかどうか判定することで、コインシデンスが成立する時刻の集合を得る。LogicFilterのコインシデンス判定時間間隔は4 nsとしている。ビンの内容のコインシデンスの成立可否には、事前に生成したルックアップテーブル(以降、LUTと表記する)を用いている。データ収集中に論理式を評価するのではなく事前に評価しRAMに保存したものを参照することで、非常に細かい時間間隔のコインシデンス判定によって発生するであろう負荷を回避する設計である。
 
 従来版のアルゴリズムについて簡潔に述べる。実装の詳細はspadi-alliance/nestdaq-user-implのコミットハッシュ fc24bf4624a875047c513cb3419300d268878cbe にある。
 
 \subsubsection{ヒット情報の記録方法}
-LogicFilterは内部に、検出器のヒットの有無の情報を持つTimeRegionという名前の\lstinline|uint32_t|型の配列がある。その配列の要素1つ(\lstinline|uint32_t|型の\lstinline|TimeRegion[i]|)が4 nsのビンに対応し、その各ビットが検出器のヒットの有無に相当する（図\ref{fig:logicfilter-time-region-bits}）。このようなTimeRegionの要素に対して例えば検出器$A$と検出器$B$のANDの条件でコインシデンス判定を行う際は図\ref{fig:logicfilter-time-region-and}に示したように\lstinline|TimeRegion[i]|の下位2ビットがどちらも立っている場合にコインシデンスが成立しているとみなすことができる。
+LogicFilterは内部に、検出器のヒットの有無の情報を保存するためのTimeRegionという名前の\lstinline|uint32_t|型の配列がある。その配列の要素1つ(\lstinline|uint32_t|型の\lstinline|TimeRegion[i]|)が4 nsのビンに対応し、その各ビットが検出器のヒットの有無に相当する（図\ref{fig:logicfilter-time-region-bits}）。このようなTimeRegionの要素に対して例えば検出器$A$と検出器$B$のANDの条件でコインシデンス判定を行う際は図\ref{fig:logicfilter-time-region-and}に示したように\lstinline|TimeRegion[i]|の下位2ビットがどちらも立っている場合にコインシデンスが成立しているとみなすことができる。
 % ↑IMEは「見なす」っていってるけど、「みなす」に統一したい
 
 \begin{figure}[H]
@@ -149,7 +168,7 @@ TimeRegionに丸め込まれたヒット情報を用いてコインシデンス�
 \end{figure}
 
 
-\subsection{従来版のLogicFilterのもつ課題とその解決策}
+\subsection{従来版のLogicFilterのもつ課題とその解決策}\label{sec:logicfilter-problems}
 \skipnextmemo
 \begin{writingmemo}
   \begin{itemize}
@@ -167,17 +186,19 @@ TimeRegionに丸め込まれたヒット情報を用いてコインシデンス�
 
 この章では従来版のLogicFilterの問題点を解決するために考察したアルゴリズムとその実装について述べ、次にその処理性能の評価方法と測定結果について述べる。
 
-TimeRegionにへのヒット情報の丸め込みとLUT参照を特徴とした従来版のLogicFilterはRun中のパフォーマンスに優れる反面、実用上扱えるチャンネル数に制限があった。式\eqref{eq:logicfilter-lut-size}のようにLUTのサイズは入力チャンネル数$N$に対して指数関数的に増加し、大規模なトリガー条件を課すにはLUT自体がコンピュータのRAMに収まらなくなることが想定されたからである。
-
-最大チャンネル数が32チャンネルであることは、E50実験の要求を下回っている。\footnote{また、SPADI-Alliance内外でもLogicFilterの対応チャンネル数が行いたい実験にフィットしないという意見が上がっていた。}
+TimeRegionにへのヒット情報の丸め込みとLUT参照を特徴とした従来版のLogicFilterはRun中に論理式を評価する必要がないという利点がある反面、実用上扱えるチャンネル数に制限があった。式\eqref{eq:logicfilter-lut-size}のようにLUTのサイズは入力チャンネル数$N$に対して指数関数的に増加し、大規模なトリガー条件を課すにはLUT自体がコンピュータのRAMに収まらなくなることが想定されたからである。
 
 \begin{align}\label{eq:logicfilter-lut-size}
-\text{LUTサイズ}=2^N\,\,\text(bits)
+\text{LUTサイズ}=2^N\,\,\text{(bits)}
 \end{align}
 
-LUTを用いたコインシデンス判定アルゴリズムのパフォーマンスが優れていることはすでに連続読み出し式データ収集のテスト実験で確認されていたため、LUTを用いながらもLUTのサイズを抑えることで扱えるチャンネル数を増やすことを検討した。\footnote{(ゴールを、「散乱ホドスコープに少なくとも1つ物理ヒットがある状況をトリガーできること」としてそれ意識しつつ検討を進めたことに言及しておくか悩む。こういう「気持ち」の部分って入れるんだろうか。)}次にその検討について述べる。
+最大チャンネル数が32チャンネルであることは、E50実験の要求を下回っている。さらに、他の計画されている実験グループでも、チャンネル数の制限が実験にフィットしないという意見があった。
 
-\subsubsection{ORのグループ化}
+また、従来版のLogicFilterは連続読み出し式DAQのテスト実験\cite{shirotori:t103}では小規模な計算機システムでパフォーマンス上の問題が顕在化しなかったが、SPADI-Alliance内の報告によるとLogicFilterの処理はRAMへのアクセスが非常に多く、複数インスタンスでRAMの輻輳が顕著になることが報告されていた。これは分散型DAQシステムの利点の一つであるスケーラビリティを損なうものである。
+
+従来の設計思想であるLUTを用いたコインシデンス判定を維持しつつ、対応チャンネル数を増やし、さらにRAMへのアクセスを減らす考察について述べる。前者は\ref{sec:logicfilter-or-grouping}, \ref{sec:logicfilter-and-subgrouping}でゴールを「チャンネル数の多い散乱ホドスコープに少なくとも1つ物理ヒットがあるイベントをトリガーできること」として考察し、後者は\ref{sec:logicfilter-skip-processing}で考察する。
+
+\subsubsection{ORのグループ化}\label{sec:logicfilter-or-grouping}
 従来版のLogicFilterは短い時間間隔の間の検出器のヒットの有無をビット列(\lstinline|uint32_t|)で管理し、それぞれのビットに1つの検出器を割り当てていた。ここで、複数の検出器に同じビットを割り当てるだけで一切のドローバックなく、それらの検出器の間には暗黙的なORロジックが適用されることに着目した。
 
 図\ref{fig:logicfilter-or-grouping}に、トリガー条件$A\land(B\lor C\lor D)$を例として示す。従来版では4つの検出器に個別のビットを割り当てるため、LUTには$2^4=16$要素が必要となる。一方、B, C, Dが同じビットを共有すれば、そのビットは少なくとも1つの検出器にヒットがある場合に1となる。したがって、同じビットを共有する信号の集合$G$を定義し、それに$B$, $C$, $D$が所属するようにすれば、トリガーロジックは$A \land G$と表現され、LUTの要素数は$2^2=4$に抑えられる。その集合をORグループと呼ぶ。
@@ -213,7 +234,7 @@ ORのグループ化は、例えばビームの標的よりも上流のタイミ
   \end{tabular}
 \end{table}
 
-しかしながら、この手法ではストリップ状の散乱ホドスコープの両端読み出しセンサのAND条件を課したうえで各セグメントのORのトリガーロジックを組む際にはLUTサイズ削減の効果を発揮しない。具体例として、図\ref{fig:logicfilter-segment-pair-layout}に、式\eqref{eq:logicfilter-segment-pair-trigger}にビームの当たる検出器を$A$、散乱ホドスコープの3つのセグメントの両端のセンサを$B_{1L}$, $B_{1R}$, $B_{2L}$, $B_{2R}$, $B_{3L}$, $B_{3R}$とすると、式\eqref{eq:logicfilter-segment-pair-trigger}のトリガーロジックでは3つのセグメントに同じビットを共有させるだけではストリップ両端のANDの条件を課すことができないためにLUTのサイズ削減の効果を発揮しない。
+しかしながら、この手法では例えばペアにAND条件を課した上で複数のペアのOR条件を課すような場合にはLUTサイズ削減の効果を発揮しない。具体例としては、図\ref{fig:logicfilter-segment-pair-layout}のように、ストリップ状の散乱ホドスコープのうち少なくとも1つのセグメントの両端の読み出しセンサが信号を検出するような条件を課すような場合である。ビームの当たる検出器を$A$、散乱ホドスコープの3つのセグメントの両端のセンサを$B_{1L}$, $B_{1R}$, $B_{2L}$, $B_{2R}$, $B_{3L}$, $B_{3R}$とすると、式\eqref{eq:logicfilter-segment-pair-trigger}のトリガーロジックでは3つのセグメントに同じビットを共有させるだけではストリップ両端のANDの条件を課すことができない。
 
 \begin{align}\label{eq:logicfilter-segment-pair-trigger}
   A\land\bigl((B_{1L}\land B_{1R})\lor(B_{2L}\land B_{2R})\lor(B_{3L}\land B_{3R})\bigr)
@@ -236,6 +257,16 @@ ORのグループ化は、例えばビームの標的よりも上流のタイミ
 
 \subsubsection{ANDのサブグループ化}
 \label{sec:logicfilter-and-subgrouping}
+\begin{writingmemo*}
+  \begin{itemize}
+    \item 以下の点について編集途中
+    \begin{itemize}
+      \item SubTimeRegionに複数のANDサブグループを詰め詰めに入れるというアイデア
+      \item これは、1. SubTimeRegionの要素をインデックスとしたLUTで飛ばすことで、複数のAND判定をまとめて行えるという利点があること 2. SubTimeRegionの中身を詰め詰めにすることでRAMのデータフェッチの効率をあげることができること、といった利点があることを述べる
+    \end{itemize}
+  \end{itemize}
+\end{writingmemo*}
+
 ORのグループ化は多数のセグメントをもつホドスコープにおいて限定的な条件下でLUTサイズ削減に貢献した。しかしながらストリップ両端のセンサーのANDの条件を課す際にはLUTのサイズ削減に寄与しない。そこで次のような手法を導入する。グループ同士の信号のコインシデンス判定の前に、セグメント内部のANDの条件が満たされているかどうか評価する処理を割り込ませる。処理の流れを詳しく述べる。
 
 セグメント内部のANDの条件が課されるべき信号の集合\footnote{ストリップ両端読み出しなら2つであるし、特殊な形状の検出器ならばそれ以上の個数もありえることを想定している。}をANDサブグループと呼ぶ。
@@ -335,6 +366,14 @@ trigger-signals = (0   0xc0a802a9 0 0)
 trigger-expression = 0 & (1 | 2)
 \end{lstlisting}
 上の例では、\lstinline|trigger-signals|の値を見やすさのため信号ごとに改行して示したが、設定時には括弧の組を半角スペースで区切った1つの文字列として与える。\lstinline|1-0|の2信号が$S_1$、\lstinline|1-1|の2信号が$S_2$を構成し、両サブグループの判定結果は同じグループ1にまとめられる。グループ2では、直接所属する$C_1$, $C_2$と、\lstinline|2-0|で指定した$S_3$の判定結果がORでまとめられる。
+
+\subsubsection{スキップ処理}\label{sec:logicfilter-skip-processing}
+\begin{writingmemo*}
+  \begin{itemize}
+    \item 4.2節の最初に、「SPADI-Aの内部打ち合わせにて、LogicFilterはRAMの輻輳によるスケーラビリティの喪失の懸念があることが指摘されたので、RAMからのデータフェッチを減らす思想でアルゴリズムを検討した」ことを述べないといけない
+    \item $\uparrow$は\ref{sec:logicfilter-problems}で述べた!
+  \end{itemize}
+\end{writingmemo*}
 
 \subsection{LogicFilterのGPUオフロードによる処理性能の改善}
 \label{sec:logicfilter-gpu}
